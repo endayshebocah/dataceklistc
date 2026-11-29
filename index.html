@@ -1225,6 +1225,51 @@
         </div>
     </div>
 
+    <!-- Modal Edit Lokasi TC -->
+    <div id="editTcLocationModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 no-print">
+        <div class="bg-white border border-slate-200 rounded-xl max-w-sm w-full p-4 shadow-2xl">
+            <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
+                <h3 class="text-sm font-extrabold text-slate-900 uppercase">Edit Lokasi TC</h3>
+                <button type="button" id="btnCloseEditTcLocationModal" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="editTcLocationForm" class="space-y-3">
+                <div>
+                    <label for="editTcLocationNameInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">NAMA LOKASI TC</label>
+                    <input 
+                        type="text" 
+                        id="editTcLocationNameInput" 
+                        required 
+                        class="w-full px-3 py-2 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
+                    >
+                </div>
+                <div>
+                    <label for="editTcAllowanceRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">TARIF UANG JAJAN (RP)</label>
+                    <div class="relative">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                        <input 
+                            type="number" 
+                            id="editTcAllowanceRateInput" 
+                            min="0" 
+                            step="500" 
+                            required 
+                            class="w-full pl-8 pr-3 py-2 text-xs font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
+                        >
+                    </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="btnCancelEditTcLocationModal" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-cyan-700 hover:bg-cyan-800 text-white cursor-pointer">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="portalAdminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950">
         <div class="bg-[#161e2e] border border-slate-700 rounded-xl max-w-sm w-full p-4 shadow-2xl text-white">
             <div class="flex items-center justify-between mb-3">
@@ -1558,6 +1603,10 @@
                 Pilih tindakan untuk seluruh peserta pada periode aktif:
             </p>
             <div class="space-y-2">
+                <button type="button" id="btnTriggerAutoPlotFromModal" class="w-full py-2.5 px-3 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-slate-950 transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>⚡</span>
+                    <span>Ploting Otomatis Sesuai Pesanan</span>
+                </button>
                 <button type="button" id="btnTriggerCheckAllFromModal" class="w-full py-2.5 px-3 rounded-lg text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
                     <span>☑️</span>
                     <span>Ceklis Semua Kotak</span>
@@ -2188,6 +2237,8 @@
         // MODAL PENGATURAN (KELOLA LOKASI TC & UBAH NOMINAL KOLOM RP)
         // =====================================================================
         const settingsModal = document.getElementById('settingsModal');
+        const editTcLocationModal = document.getElementById('editTcLocationModal');
+        let editingTcLocationKey = null;
 
         function renderSettingsLocationList() {
             const container = document.getElementById('settingsTcLocationList');
@@ -2211,21 +2262,95 @@
                             </div>
                             <p class="text-[10px] font-semibold text-slate-500">Uang Jajan: ${formatRupiah(loc.allowanceRate)}</p>
                         </div>
-                        ${canDelete ? `
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <button 
                                 type="button" 
-                                onclick="handleDeleteTcLocation('${escapeHtml(loc.key)}')" 
-                                class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer shrink-0"
+                                onclick="openEditTcLocationModal('${escapeHtml(loc.key)}')" 
+                                class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer"
                             >
-                                Hapus
+                                Edit
                             </button>
-                        ` : `
-                            <span class="text-[9px] font-semibold text-slate-400 shrink-0">Minimal 1</span>
-                        `}
+                            ${canDelete ? `
+                                <button 
+                                    type="button" 
+                                    onclick="handleDeleteTcLocation('${escapeHtml(loc.key)}')" 
+                                    class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer"
+                                >
+                                    Hapus
+                                </button>
+                            ` : `
+                                <span class="text-[9px] font-semibold text-slate-400">Minimal 1</span>
+                            `}
+                        </div>
                     </div>
                 `;
             }).join('');
         }
+
+        window.openEditTcLocationModal = function(locKey) {
+            const loc = TC_LOCATIONS[locKey];
+            if (!loc) return;
+            editingTcLocationKey = locKey;
+            document.getElementById('editTcLocationNameInput').value = loc.label;
+            document.getElementById('editTcAllowanceRateInput').value = Number(loc.allowanceRate) || 0;
+            editTcLocationModal.classList.remove('hidden');
+            editTcLocationModal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        function closeEditTcLocationModal() {
+            editingTcLocationKey = null;
+            editTcLocationModal.classList.add('hidden');
+            editTcLocationModal.classList.remove('flex');
+        }
+
+        document.getElementById('btnCloseEditTcLocationModal')?.addEventListener('click', closeEditTcLocationModal);
+        document.getElementById('btnCancelEditTcLocationModal')?.addEventListener('click', closeEditTcLocationModal);
+        editTcLocationModal?.addEventListener('click', (e) => {
+            if (e.target === editTcLocationModal) closeEditTcLocationModal();
+        });
+
+        document.getElementById('editTcLocationForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!editingTcLocationKey || !TC_LOCATIONS[editingTcLocationKey]) return;
+
+            const nextName = document.getElementById('editTcLocationNameInput').value.trim();
+            const nextRate = parseInt(document.getElementById('editTcAllowanceRateInput').value, 10);
+
+            if (!nextName) {
+                showToast("Nama lokasi TC tidak boleh kosong", true);
+                return;
+            }
+            if (isNaN(nextRate) || nextRate < 0) {
+                showToast("Masukkan nominal uang jajan yang valid", true);
+                return;
+            }
+
+            const duplicateExists = Object.values(TC_LOCATIONS).some(
+                loc => loc.key !== editingTcLocationKey && loc.label.trim().toUpperCase() === nextName.toUpperCase()
+            );
+            if (duplicateExists) {
+                showToast(`Nama lokasi "${nextName}" sudah digunakan`, true);
+                return;
+            }
+
+            TC_LOCATIONS[editingTcLocationKey].label = nextName;
+            TC_LOCATIONS[editingTcLocationKey].allowanceRate = nextRate;
+
+            if (editingTcLocationKey === activeTcLocation) {
+                const allowanceInput = document.getElementById('settingAllowanceRateInput');
+                const currentLocSpan = document.getElementById('settingCurrentLocName');
+                if (allowanceInput) allowanceInput.value = nextRate;
+                if (currentLocSpan) currentLocSpan.textContent = nextName;
+            }
+
+            closeEditTcLocationModal();
+            updateLocationBadgesUI();
+            renderSettingsLocationList();
+            if (isAdminLoggedIn) renderTable([]);
+            await persistGlobalSettingsToFirestore();
+            showToast(`Lokasi TC berhasil diperbarui menjadi "${nextName}"`);
+        });
 
         function openSettingsModal() {
             closeNavDrawer();
@@ -2260,12 +2385,13 @@
             if (!currentUser) return;
             setConnectionStatus('SYNCING');
             try {
+                // Simpan seluruh objek global_settings tanpa merge agar key lokasi TC yang dihapus benar-benar terhapus di Firestore
                 await setDoc(getGlobalSettingsDocRef(), {
                     cateringUnitRate: Number(cateringUnitRate) || 0,
                     tcLocations: TC_LOCATIONS,
                     updatedAt: Date.now(),
                     updatedBy: getCurrentActorLabel()
-                }, { merge: true });
+                });
                 setConnectionStatus('ONLINE');
             } catch (_) {
                 setConnectionStatus('OFFLINE');
@@ -3967,6 +4093,142 @@
             if (e.target === manageChecksModal) closeManageChecksModal();
         });
 
+        function parseDailyOrderSlots(rawVal) {
+            if (!rawVal) return { pagi: null, sore: null };
+            const str = String(rawVal).trim();
+            if (!str) return { pagi: null, sore: null };
+            const matches = str.match(/\d+/g);
+            if (!matches || matches.length === 0) return { pagi: null, sore: null };
+            const pagi = Math.max(0, parseInt(matches[0], 10) || 0);
+            const sore = matches.length >= 2 ? Math.max(0, parseInt(matches[1], 10) || 0) : pagi;
+            return { pagi, sore };
+        }
+
+        function computeAutoPlotPlan(targetDayKeys = null) {
+            const keysToProcess = targetDayKeys && targetDayKeys.length > 0
+                ? DAY_COLUMNS.filter(c => targetDayKeys.includes(c.key))
+                : DAY_COLUMNS;
+
+            const activeDays = keysToProcess.filter(col => {
+                const parsed = parseDailyOrderSlots(dailyOrdersData[col.key]);
+                return parsed.pagi !== null || parsed.sore !== null;
+            });
+
+            if (activeDays.length === 0) {
+                return { activeDays: [], participantUpdates: new Map(), summaryLines: [] };
+            }
+
+            const participantUpdates = new Map();
+            participantsData.forEach(p => {
+                participantUpdates.set(p.id, { ...(p.checks || getEmptyChecksObject()) });
+            });
+
+            const summaryLines = [];
+
+            activeDays.forEach(col => {
+                const { pagi: targetPagi, sore: targetSore } = parseDailyOrderSlots(dailyOrdersData[col.key]);
+
+                const applySlotQuota = (slotKey, rawTarget) => {
+                    if (rawTarget === null) return 0;
+
+                    // Peserta yang tidak berstatus absen/keluar pada hari tersebut
+                    const eligible = participantsData.filter(p => {
+                        const mark = statusMarksMap[p.id]?.[col.key];
+                        return !mark;
+                    });
+                    const fallbackPool = eligible.length > 0 ? eligible : participantsData;
+                    const quota = Math.min(rawTarget, fallbackPool.length);
+
+                    // Kosongkan dulu semua pada slot hari ini
+                    participantsData.forEach(p => {
+                        participantUpdates.get(p.id)[slotKey] = false;
+                    });
+
+                    // Pertahankan yang sebelumnya sudah tercentang (jika masih dalam kuota), lalu tambahkan dari urutan atas
+                    const alreadyChecked = fallbackPool.filter(p => !!(p.checks && p.checks[slotKey]));
+                    const notYetChecked = fallbackPool.filter(p => !(p.checks && p.checks[slotKey]));
+                    const chosen = [...alreadyChecked, ...notYetChecked].slice(0, quota);
+
+                    chosen.forEach(p => {
+                        participantUpdates.get(p.id)[slotKey] = true;
+                    });
+
+                    return chosen.length;
+                };
+
+                const appliedPagi = applySlotQuota(col.slot1, targetPagi);
+                const appliedSore = applySlotQuota(col.slot2, targetSore);
+                summaryLines.push(`${col.full}: ${appliedPagi}/${appliedSore}`);
+            });
+
+            return { activeDays, participantUpdates, summaryLines };
+        }
+
+        window.runAutoPlotChecks = function(targetDayKeys = null) {
+            if (isViewingArchiveMode && isArchiveReadOnly) {
+                showToast("Arsip dibuka dalam mode Lihat Saja (Read-Only)", true);
+                return;
+            }
+            if (!currentUser && !isViewingArchiveMode) {
+                showToast("Menunggu koneksi server...", true);
+                return;
+            }
+            if (participantsData.length === 0) {
+                showToast("Belum ada daftar peserta untuk di-ploting", true);
+                return;
+            }
+
+            const { activeDays, participantUpdates, summaryLines } = computeAutoPlotPlan(targetDayKeys);
+            if (activeDays.length === 0) {
+                showToast("Isi angka pada baris PESANAN HARIAN terlebih dahulu (contoh: 9/9)", true);
+                return;
+            }
+
+            openConfirmPopup({
+                title: 'Konfirmasi Ploting Otomatis',
+                message: 'Sesuaikan jumlah ceklis REKAP HARIAN agar sama dengan jumlah pada PESANAN HARIAN?',
+                detail: summaryLines.join(' • '),
+                confirmText: 'Ya, Jalankan Ploting',
+                confirmClass: 'bg-amber-500 hover:bg-amber-600 text-slate-950',
+                onConfirm: async () => {
+                    participantsData.forEach(p => {
+                        if (participantUpdates.has(p.id)) {
+                            p.checks = participantUpdates.get(p.id);
+                        }
+                    });
+
+                    if (isViewingArchiveMode) {
+                        renderTable([]);
+                        showToast("Ploting otomatis selesai diterapkan pada arsip");
+                        return;
+                    }
+
+                    setConnectionStatus('SYNCING');
+                    try {
+                        await commitChunkedOperations(participantsData, (batch, p) => {
+                            const nextChecks = participantUpdates.get(p.id) || getEmptyChecksObject();
+                            batch.update(getParticipantDocRef(p.id), {
+                                checks: nextChecks,
+                                updatedAt: Date.now(),
+                                updatedBy: getCurrentActorLabel()
+                            });
+                        });
+                        renderTable([]);
+                        setConnectionStatus('ONLINE');
+                        showToast(`Ploting otomatis berhasil (${summaryLines.join(', ')})`);
+                    } catch (_) {
+                        setConnectionStatus('OFFLINE');
+                        showToast("Gagal menerapkan ploting otomatis", true);
+                    }
+                }
+            });
+        };
+
+        document.getElementById('btnTriggerAutoPlotFromModal')?.addEventListener('click', () => {
+            closeManageChecksModal();
+            window.runAutoPlotChecks();
+        });
+
         document.getElementById('btnTriggerCheckAllFromModal')?.addEventListener('click', () => {
             closeManageChecksModal();
             if (!currentUser || participantsData.length === 0) return;
@@ -5594,8 +5856,18 @@
                 ordersRowHtml = `
                     <tr class="bg-amber-50/90 sticky-footer-row-2">
                         <td class="sticky-footer-col-no w-[24px] min-w-[24px] max-w-[24px] bg-amber-100 py-1.5 px-0 text-center text-[9px] border-r border-amber-200">-</td>
-                        <td class="sticky-footer-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-amber-100 py-1.5 px-1.5 text-left font-extrabold text-amber-950 uppercase text-[9.5px] sm:text-[10.5px] truncate border-r border-amber-200">
-                            PESANAN HARIAN
+                        <td class="sticky-footer-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-amber-100 py-1.5 px-1.5 text-left font-extrabold text-amber-950 uppercase text-[9.5px] sm:text-[10.5px] border-r border-amber-200">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="truncate">PESANAN HARIAN</span>
+                                <button
+                                    type="button"
+                                    onclick="runAutoPlotChecks()"
+                                    title="Ploting otomatis jumlah ceklis REKAP HARIAN agar sama dengan PESANAN HARIAN"
+                                    class="no-print shrink-0 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold text-[8.5px] px-1.5 py-0.5 rounded shadow-2xs transition cursor-pointer leading-none"
+                                >
+                                    ⚡ Ploting
+                                </button>
+                            </div>
                         </td>
                 `;
             } else {
@@ -5744,4 +6016,4 @@
         } catch (_) {}
     </script>
 </body>
-                                </html>
+    </html>
