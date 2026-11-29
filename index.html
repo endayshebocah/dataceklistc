@@ -2131,7 +2131,54 @@
 
         let undoHistoryStack = [];
         let redoHistoryStack = [];
-        const MAX_UNDO_HISTORY = 25;
+        const MAX_UNDO_HISTORY = 15;
+
+        const getHistoryDocRef = () => activeTcLocation === 'TC_PUSAT_JAKARTA'
+            ? doc(db, 'artifacts', appId, 'public', 'data', 'checklist_meta', 'history_stack')
+            : doc(db, 'artifacts', appId, 'public', 'data', 'checklist_meta', `history_stack_${activeTcLocation.toLowerCase()}`);
+
+        let unsubHistoryListener = null;
+
+        async function persistHistoryStacksToFirestore() {
+            if (!currentUser || isViewingArchiveMode) return;
+            try {
+                await setDoc(getHistoryDocRef(), {
+                    undoStackJson: JSON.stringify(undoHistoryStack.slice(-MAX_UNDO_HISTORY)),
+                    redoStackJson: JSON.stringify(redoHistoryStack.slice(-MAX_UNDO_HISTORY)),
+                    updatedAt: Date.now(),
+                    updatedBy: getCurrentActorLabel()
+                }, { merge: true });
+            } catch (err) {
+                console.warn("Gagal menyimpan riwayat Undo/Redo ke cloud:", err);
+            }
+        }
+
+        function subscribeToHistoryStacks() {
+            if (!currentUser) return;
+            if (typeof unsubHistoryListener === 'function') {
+                unsubHistoryListener();
+            }
+            unsubHistoryListener = onSnapshot(getHistoryDocRef(), (docSnap) => {
+                if (isViewingArchiveMode) return;
+                if (!docSnap.exists()) {
+                    undoHistoryStack = [];
+                    redoHistoryStack = [];
+                    updateUndoRedoButtonsUI();
+                    return;
+                }
+                const data = docSnap.data();
+                try {
+                    const parsedUndo = data.undoStackJson ? JSON.parse(data.undoStackJson) : [];
+                    const parsedRedo = data.redoStackJson ? JSON.parse(data.redoStackJson) : [];
+                    undoHistoryStack = Array.isArray(parsedUndo) ? parsedUndo : [];
+                    redoHistoryStack = Array.isArray(parsedRedo) ? parsedRedo : [];
+                } catch (_) {
+                    undoHistoryStack = [];
+                    redoHistoryStack = [];
+                }
+                updateUndoRedoButtonsUI();
+            });
+        }
 
         function cloneStateSnapshot(label = 'Perubahan terakhir') {
             return {
@@ -2197,6 +2244,7 @@
                 redoHistoryStack = [];
             }
             updateUndoRedoButtonsUI();
+            persistHistoryStacksToFirestore();
         }
 
         async function restoreStateSnapshot(targetSnapshot) {
@@ -2273,6 +2321,7 @@
 
             try {
                 await restoreStateSnapshot(prevSnapshot);
+                await persistHistoryStacksToFirestore();
                 showToast(`Undo berhasil: ${prevSnapshot.label}`);
             } catch (_) {
                 showToast("Gagal menyinkronkan Undo ke server", true);
@@ -2298,6 +2347,7 @@
 
             try {
                 await restoreStateSnapshot(nextSnapshot);
+                await persistHistoryStacksToFirestore();
                 showToast(`Redo berhasil: ${nextSnapshot.label}`);
             } catch (_) {
                 showToast("Gagal menyinkronkan Redo ke server", true);
@@ -3401,6 +3451,7 @@
                 subscribeToBoardMeta();
                 subscribeToParticipants();
                 subscribeToArchives();
+                subscribeToHistoryStacks();
             }
 
             showToast(`Membuka data ${getActiveLocationInfo().label}`);
@@ -3732,6 +3783,7 @@
             subscribeToParticipants();
             subscribeToAdmins();
             subscribeToArchives();
+            subscribeToHistoryStacks();
         });
 
         function setupPresenceHeartbeat() {
@@ -5285,10 +5337,96 @@
             fingerprintFileInput.click();
         });
 
+        function detectColumnDayMapping(rows2D) {
+            const colToDayKey = {};
+            const dayNumToDayKey = {};
+
+            // Petakan tanggal dari WEEK_DATES (Senin s/d Minggu) ke key d1..d7
+            WEEK_DATES.forEach((wd, idx) => {
+                const dayNum = parseInt(String(wd.fullDateLabel || '').split('/')[0], 10);
+                if (!isNaN(dayNum) && DAY_COLUMNS[idx]) {
+                    dayNumToDayKey[dayNum] = DAY_COLUMNS[idx].key;
+                }
+            });
+
+            // Cari baris header tanggal di 10 baris teratas sheet "Lap. Log Absen"
+            let bestHeaderRowIdx = -1;
+            let bestScore = 0;
+
+            for (let r = 0; r < Math.min(12, rows2D.length); r++) {
+                const row = rows2D[r] || [];
+                let score = 0;
+                for (let c = 0; c < row.length; c++) {
+                    const val = String(row[c] ?? '').trim();
+                    if (/^\d{1,2}$/.test(val)) {
+                        const num = parseInt(val, 10);
+                        if (num >= 1 && num <= 31) score++;
+                    } else if (/^\d{1,2}[\/\-]\d{1,2}/.test(val)) {
+                        score += 2;
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestHeaderRowIdx = r;
+                }
+            }
+
+            if (bestHeaderRowIdx !== -1 && bestScore >= 3) {
+                const headerRow = rows2D[bestHeaderRowIdx] || [];
+                for (let c = 0; c < headerRow.length; c++) {
+                    const raw = String(headerRow[c] ?? '').trim();
+                    if (!raw) continue;
+
+                    let dayNum = null;
+                    if (/^\d{1,2}$/.test(raw)) {
+                        dayNum = parseInt(raw, 10);
+                    } else {
+                        const dateMatch = raw.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/);
+                        if (dateMatch) {
+                            dayNum = parseInt(dateMatch[1], 10);
+                        }
+                    }
+
+                    if (dayNum !== null && dayNum >= 1 && dayNum <= 31 && dayNumToDayKey[dayNum]) {
+                        colToDayKey[c] = dayNumToDayKey[dayNum];
+                    }
+                }
+            }
+
+            return colToDayKey;
+        }
+
+        function parseAttendanceCellToSlots(cellVal) {
+            const str = String(cellVal ?? '').trim();
+            if (!str) return { pagi: false, sore: false };
+
+            // Ekstrak semua format jam (contoh: "07:45", "07.45", "16:30", atau "07:45 16:30")
+            const timeMatches = [...str.matchAll(/(\d{1,2})[:.](\d{2})/g)];
+
+            if (timeMatches.length >= 2) {
+                // Terdapat jam masuk dan jam pulang -> Pagi & Sore tercentang
+                return { pagi: true, sore: true };
+            }
+
+            if (timeMatches.length === 1) {
+                const hour = parseInt(timeMatches[0][1], 10);
+                // Jam sebelum pukul 12:00 masuk sesi Pagi; pukul 12:00 ke atas masuk sesi Sore
+                if (!isNaN(hour) && hour >= 12) {
+                    return { pagi: false, sore: true };
+                }
+                return { pagi: true, sore: false };
+            }
+
+            // Jika sel terisi namun bukan format jam standar, anggap hadir 1 sesi (Pagi)
+            return { pagi: true, sore: false };
+        }
+
         function extractFingerprintRecordsFromRows(rows2D) {
             if (!Array.isArray(rows2D) || rows2D.length === 0) return [];
             const extracted = [];
             const nameOccurrenceCounter = new Map();
+            const colToDayKey = detectColumnDayMapping(rows2D);
+            const hasMappedHeader = Object.keys(colToDayKey).length > 0;
 
             // Kolom K adalah indeks kolom ke-10 (A=0 ... K=10)
             const COL_K_INDEX = 10;
@@ -5310,24 +5448,44 @@
                 // Cek baris jam absen tepat di bawah baris nama (misal Baris 11 Samsul -> Baris 12 berisi jam absen)
                 const nextRow = rows2D[r + 1] || [];
                 let filledAttendanceCols = 0;
+                const autoChecks = getEmptyChecksObject();
+                let fallbackDayIdx = 0;
+
                 for (let c = 0; c < nextRow.length; c++) {
                     const cellVal = nextRow[c];
                     if (cellVal !== undefined && cellVal !== null && String(cellVal).trim() !== '') {
                         filledAttendanceCols++;
+
+                        const dayKey = hasMappedHeader
+                            ? colToDayKey[c]
+                            : (DAY_COLUMNS[fallbackDayIdx] ? DAY_COLUMNS[fallbackDayIdx].key : null);
+
+                        if (dayKey) {
+                            const slots = parseAttendanceCellToSlots(cellVal);
+                            if (slots.pagi) autoChecks[`${dayKey}_p`] = true;
+                            if (slots.sore) autoChecks[`${dayKey}_s`] = true;
+                        }
+                        fallbackDayIdx++;
                     }
                 }
 
                 // Jika baris jam absen di bawahnya kosong, jangan tarik data namanya
                 if (filledAttendanceCols === 0) continue;
 
+                autoChecks.fingerprintAllowanceCount = filledAttendanceCols;
+
                 // Hitung kemunculan nama agar jika ada kesamaan nama tetap ditarik sebagai entri tersendiri
                 const occurrence = (nameOccurrenceCounter.get(cleanedName) || 0) + 1;
                 nameOccurrenceCounter.set(cleanedName, occurrence);
 
+                const totalCheckedSlots = ALL_SLOT_KEYS.reduce((sum, k) => sum + (autoChecks[k] ? 1 : 0), 0);
+
                 extracted.push({
                     name: cleanedName,
                     occurrence,
-                    allowanceCount: filledAttendanceCols
+                    allowanceCount: filledAttendanceCols,
+                    autoChecks,
+                    totalCheckedSlots
                 });
             }
 
@@ -5396,9 +5554,9 @@
 
                 openConfirmPopup({
                     title: 'Konfirmasi Tarik Data PingerPrint',
-                    message: `Ditemukan ${validRecords.length} data absensi aktif pada sheet "Lap. Log Absen" (${newCount} baru, ${updateCount} diperbarui jumlah uang jajannya). Kesamaan nama tetap ditarik terpisah. Terapkan ke data ${getActiveLocationInfo().label}?`,
-                    detail: validRecords.slice(0, 6).map(r => `${r.name}${r.occurrence > 1 ? ` (#${r.occurrence})` : ''} (${r.allowanceCount} hari)`).join(', ') + (validRecords.length > 6 ? ` ... (+${validRecords.length - 6} lainnya)` : ''),
-                    confirmText: `Ya, Tarik (${validRecords.length})`,
+                    message: `Ditemukan ${validRecords.length} data absensi aktif pada sheet "Lap. Log Absen" (${newCount} baru, ${updateCount} diperbarui). Kotak ceklis Pagi/Sore & hitungan uang jajan akan terisi otomatis untuk ${getActiveLocationInfo().label}.`,
+                    detail: validRecords.slice(0, 6).map(r => `${r.name}${r.occurrence > 1 ? ` (#${r.occurrence})` : ''} (${r.allowanceCount} hr • ${r.totalCheckedSlots} ceklis)`).join(', ') + (validRecords.length > 6 ? ` ... (+${validRecords.length - 6} lainnya)` : ''),
+                    confirmText: `Ya, Tarik & Isi Ceklis (${validRecords.length})`,
                     confirmClass: 'bg-cyan-700 hover:bg-cyan-800 text-white',
                     onConfirm: async () => {
                         if (!currentUser) {
@@ -5412,8 +5570,12 @@
                             const baseTime = Date.now();
                             await commitChunkedOperations(mappedOperations, (batch, op, idx) => {
                                 if (op.matchedParticipant) {
+                                    const mergedChecks = {
+                                        ...(op.matchedParticipant.checks || getEmptyChecksObject()),
+                                        ...op.autoChecks
+                                    };
                                     batch.update(getParticipantDocRef(op.matchedParticipant.id), {
-                                        'checks.fingerprintAllowanceCount': op.allowanceCount,
+                                        checks: mergedChecks,
                                         updatedAt: baseTime + idx,
                                         updatedBy: getCurrentActorLabel()
                                     });
@@ -5421,11 +5583,9 @@
                                     const baseId = makeDeterministicParticipantId(op.name);
                                     const docId = op.occurrence > 1 ? `${baseId}_${op.occurrence}` : baseId;
                                     const ref = getParticipantDocRef(docId);
-                                    const initialChecks = getEmptyChecksObject();
-                                    initialChecks.fingerprintAllowanceCount = op.allowanceCount;
                                     batch.set(ref, {
                                         name: op.name,
-                                        checks: initialChecks,
+                                        checks: op.autoChecks,
                                         ket: '',
                                         ttdDataUrl: '',
                                         createdAt: baseTime + idx,
@@ -5440,7 +5600,7 @@
                                 updatedBy: getCurrentActorLabel()
                             }, { merge: true });
                             setConnectionStatus('ONLINE');
-                            showToast(`${validRecords.length} data dari sheet Lap. Log Absen berhasil ditarik`);
+                            showToast(`${validRecords.length} data Fingerprint berhasil ditarik & ceklis terisi otomatis`);
                         } catch (_) {
                             setConnectionStatus('OFFLINE');
                             showToast("Gagal menyimpan data dari Fingerprint", true);
