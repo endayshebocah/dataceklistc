@@ -851,6 +851,28 @@
                     <span id="connectionBadge" aria-label="Status Koneksi" title="Menghubungkan..." class="inline-flex items-center justify-center w-6 h-7 rounded-md bg-white border border-slate-200 shrink-0">
                         <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
                     </span>
+
+                    <button
+                        type="button"
+                        id="btnUndoAction"
+                        disabled
+                        title="Belum ada perubahan untuk di-undo"
+                        class="btn-3d bg-slate-200 text-slate-400 font-extrabold text-[10px] h-7 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-not-allowed leading-none shrink-0"
+                    >
+                        <i data-lucide="undo-2" class="w-3 h-3 shrink-0"></i>
+                        <span>Undo</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="btnRedoAction"
+                        disabled
+                        title="Belum ada perubahan untuk di-redo"
+                        class="btn-3d bg-slate-200 text-slate-400 font-extrabold text-[10px] h-7 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-not-allowed leading-none shrink-0"
+                    >
+                        <i data-lucide="redo-2" class="w-3 h-3 shrink-0"></i>
+                        <span>Redo</span>
+                    </button>
                 </div>
 
                 <!-- Tombol Navigasi, Tombol Simpan & Kolom Pencarian (Sudut Kiri di Desktop) -->
@@ -2107,6 +2129,184 @@
         let unsubParticipantsListener = null;
         let unsubArchivesListener = null;
 
+        let undoHistoryStack = [];
+        let redoHistoryStack = [];
+        const MAX_UNDO_HISTORY = 25;
+
+        function cloneStateSnapshot(label = 'Perubahan terakhir') {
+            return {
+                label,
+                participants: participantsData.map(p => ({
+                    id: p.id,
+                    name: p.name,
+                    checks: { ...(p.checks || getEmptyChecksObject()) },
+                    ket: p.ket || '',
+                    ttdDataUrl: p.ttdDataUrl || '',
+                    createdAt: p.createdAt || 0,
+                    updatedAt: p.updatedAt || 0,
+                    updatedBy: p.updatedBy || ''
+                })),
+                dailyOrders: { ...dailyOrdersData },
+                statusMarks: JSON.parse(JSON.stringify(statusMarksMap || {}))
+            };
+        }
+
+        function updateUndoRedoButtonsUI() {
+            const btnUndo = document.getElementById('btnUndoAction');
+            const btnRedo = document.getElementById('btnRedoAction');
+            const readOnly = isCurrentUserReadOnly();
+
+            if (btnUndo) {
+                const canUndo = undoHistoryStack.length > 0 && !readOnly;
+                btnUndo.disabled = !canUndo;
+                if (canUndo) {
+                    const latest = undoHistoryStack[undoHistoryStack.length - 1];
+                    btnUndo.title = `Undo: ${latest.label} (${undoHistoryStack.length} riwayat)`;
+                    btnUndo.className = 'btn-3d bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-[10px] h-7 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-pointer leading-none shrink-0';
+                } else {
+                    btnUndo.title = 'Belum ada perubahan untuk di-undo';
+                    btnUndo.className = 'btn-3d bg-slate-200 text-slate-400 font-extrabold text-[10px] h-7 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-not-allowed leading-none shrink-0';
+                }
+            }
+
+            if (btnRedo) {
+                const canRedo = redoHistoryStack.length > 0 && !readOnly;
+                btnRedo.disabled = !canRedo;
+                if (canRedo) {
+                    const latest = redoHistoryStack[redoHistoryStack.length - 1];
+                    btnRedo.title = `Redo: ${latest.label} (${redoHistoryStack.length} riwayat)`;
+                    btnRedo.className = 'btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-[10px] h-7 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-pointer leading-none shrink-0';
+                } else {
+                    btnRedo.title = 'Belum ada perubahan untuk di-redo';
+                    btnRedo.className = 'btn-3d bg-slate-200 text-slate-400 font-extrabold text-[10px] h-7 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-not-allowed leading-none shrink-0';
+                }
+            }
+        }
+
+        function updateUndoButtonUI() {
+            updateUndoRedoButtonsUI();
+        }
+
+        function pushUndoSnapshot(label = 'Perubahan terakhir', clearRedo = true) {
+            if (isCurrentUserReadOnly()) return;
+            undoHistoryStack.push(cloneStateSnapshot(label));
+            if (undoHistoryStack.length > MAX_UNDO_HISTORY) {
+                undoHistoryStack.shift();
+            }
+            if (clearRedo) {
+                redoHistoryStack = [];
+            }
+            updateUndoRedoButtonsUI();
+        }
+
+        async function restoreStateSnapshot(targetSnapshot) {
+            const prevParticipantIds = new Set(targetSnapshot.participants.map(p => p.id));
+            const currentOnlyParticipants = participantsData.filter(p => !prevParticipantIds.has(p.id));
+
+            participantsData = targetSnapshot.participants.map(p => ({
+                ...p,
+                checks: { ...(p.checks || getEmptyChecksObject()) }
+            }));
+            dailyOrdersData = { ...(targetSnapshot.dailyOrders || {}) };
+            statusMarksMap = JSON.parse(JSON.stringify(targetSnapshot.statusMarks || {}));
+
+            renderTable([]);
+
+            if (isViewingArchiveMode) {
+                return;
+            }
+
+            setConnectionStatus('SYNCING');
+            try {
+                if (currentOnlyParticipants.length > 0) {
+                    await commitChunkedOperations(currentOnlyParticipants, (batch, p) => {
+                        batch.delete(getParticipantDocRef(p.id));
+                    });
+                }
+
+                if (targetSnapshot.participants.length > 0) {
+                    await commitChunkedOperations(targetSnapshot.participants, (batch, p) => {
+                        batch.set(getParticipantDocRef(p.id), {
+                            name: p.name,
+                            checks: p.checks || getEmptyChecksObject(),
+                            ket: p.ket || '',
+                            ttdDataUrl: p.ttdDataUrl || '',
+                            createdAt: p.createdAt || Date.now(),
+                            updatedAt: Date.now(),
+                            updatedBy: getCurrentActorLabel()
+                        });
+                    });
+                }
+
+                await setDoc(getMetaDocRef(), {
+                    dailyOrders: dailyOrdersData,
+                    statusMarks: statusMarksMap,
+                    updatedAt: Date.now(),
+                    updatedBy: getCurrentActorLabel()
+                }, { merge: true });
+
+                setConnectionStatus('ONLINE');
+            } catch (_) {
+                setConnectionStatus('OFFLINE');
+                throw _;
+            }
+        }
+
+        async function executeUndoLastAction() {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat melakukan Undo", true);
+                return;
+            }
+            if (undoHistoryStack.length === 0) {
+                showToast("Tidak ada tindakan yang dapat di-undo", true);
+                return;
+            }
+            if (!currentUser && !isViewingArchiveMode) {
+                showToast("Menunggu koneksi server...", true);
+                return;
+            }
+
+            const currentState = cloneStateSnapshot(undoHistoryStack[undoHistoryStack.length - 1].label);
+            const prevSnapshot = undoHistoryStack.pop();
+            redoHistoryStack.push(currentState);
+            updateUndoRedoButtonsUI();
+
+            try {
+                await restoreStateSnapshot(prevSnapshot);
+                showToast(`Undo berhasil: ${prevSnapshot.label}`);
+            } catch (_) {
+                showToast("Gagal menyinkronkan Undo ke server", true);
+            }
+        }
+
+        async function executeRedoLastAction() {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat melakukan Redo", true);
+                return;
+            }
+            if (redoHistoryStack.length === 0) {
+                showToast("Tidak ada tindakan yang dapat di-redo", true);
+                return;
+            }
+            if (!currentUser && !isViewingArchiveMode) {
+                showToast("Menunggu koneksi server...", true);
+                return;
+            }
+
+            const nextSnapshot = redoHistoryStack.pop();
+            pushUndoSnapshot(nextSnapshot.label, false);
+
+            try {
+                await restoreStateSnapshot(nextSnapshot);
+                showToast(`Redo berhasil: ${nextSnapshot.label}`);
+            } catch (_) {
+                showToast("Gagal menyinkronkan Redo ke server", true);
+            }
+        }
+
+        document.getElementById('btnUndoAction')?.addEventListener('click', executeUndoLastAction);
+        document.getElementById('btnRedoAction')?.addEventListener('click', executeRedoLastAction);
+
         let isAdminLoggedIn = false;
         let loggedInAdminName = 'ADMIN';
         let isAdminReadOnlyMode = false;
@@ -3148,6 +3348,9 @@
             isViewingArchiveMode = false;
             activeArchiveId = null;
             isArchiveReadOnly = false;
+            undoHistoryStack = [];
+            redoHistoryStack = [];
+            updateUndoRedoButtonsUI();
             previousChecksSnapshot = {};
             participantsData = [];
             dailyOrdersData = {};
@@ -3392,6 +3595,7 @@
             const restrictedIds = [
                 'btnOpenBulkModal',
                 'btnSaveArchiveData',
+                'btnUndoAction',
                 'btnOpenSetPeriodModal',
                 'btnDrawerQuickCheckDays',
                 'btnOpenAdminModal',
@@ -3408,6 +3612,7 @@
                 el.classList.remove('hidden');
             });
 
+            updateUndoButtonUI();
             const legendEl = document.getElementById('statusColorLegend');
             if (legendEl && activeAdminSubTab !== 'UANG_JAJAN') {
                 legendEl.classList.remove('hidden');
@@ -3902,6 +4107,7 @@
                 confirmText: `Simpan ${activeStatusCategory}`,
                 confirmClass: 'bg-teal-600 hover:bg-teal-700 text-white',
                 onConfirm: async () => {
+                    pushUndoSnapshot(`Status ${activeStatusCategory} (${targetParticipant.name})`);
                     const existingMarks = { ...(statusMarksMap[targetParticipant.id] || {}) };
                     orderedDays.forEach(c => {
                         existingMarks[c.key] = activeStatusCategory;
@@ -4097,6 +4303,7 @@
                 confirmText: 'Ya, Terapkan Ceklis',
                 confirmClass: 'bg-sky-600 hover:bg-sky-700 text-white',
                 onConfirm: async () => {
+                    pushUndoSnapshot(`Ceklis Hari Cepat (${dayNamesText})`);
                     setConnectionStatus('SYNCING');
                     try {
                         await commitChunkedOperations(targetParticipants, (batch, p) => {
@@ -4805,6 +5012,7 @@
                 confirmText: 'Ya, Jalankan Ploting',
                 confirmClass: 'bg-amber-500 hover:bg-amber-600 text-slate-950',
                 onConfirm: async () => {
+                    pushUndoSnapshot('Ploting Otomatis Sesuai Pesanan');
                     participantsData.forEach(p => {
                         if (participantUpdates.has(p.id)) {
                             p.checks = participantUpdates.get(p.id);
@@ -4854,6 +5062,7 @@
                 confirmText: 'Ya, Ceklis Semua',
                 confirmClass: 'bg-emerald-700 hover:bg-emerald-800 text-white',
                 onConfirm: async () => {
+                    pushUndoSnapshot('Ceklis Semua Kotak');
                     setConnectionStatus('SYNCING');
                     try {
                         await commitChunkedOperations(participantsData, (batch, p) => {
@@ -4901,6 +5110,7 @@
                 confirmClass: 'bg-red-600 hover:bg-red-700 text-white',
                 onConfirm: async () => {
                     if (!currentUser) return;
+                    pushUndoSnapshot('Hapus Semua Baris Peserta');
                     setConnectionStatus('SYNCING');
                     try {
                         await commitChunkedOperations(participantsData, (batch, p) => {
@@ -5092,6 +5302,7 @@
                             showToast("Menunggu koneksi server...", true);
                             return;
                         }
+                        pushUndoSnapshot(`Tarik Data Fingerprint (${validRecords.length} data)`);
                         clearedAfterArchive = false;
                         setConnectionStatus('SYNCING');
                         try {
@@ -5280,6 +5491,7 @@
                     ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                     : 'bg-amber-600 hover:bg-amber-700 text-white',
                 onConfirm: async () => {
+                    pushUndoSnapshot(nextState ? `Centang Semua (${sessionLabel})` : `Kosongkan Semua (${sessionLabel})`);
                     targetList.forEach(p => {
                         p.checks = { ...(p.checks || getEmptyChecksObject()), [slotKey]: nextState };
                     });
@@ -5343,6 +5555,7 @@
                     ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
                     : 'bg-amber-600 hover:bg-amber-700 text-white',
                 onConfirm: async () => {
+                    pushUndoSnapshot(`${newValue ? 'Centang' : 'Hapus Centang'} ${participantName} (${slotLabel})`);
                     if (participant) {
                         participant.checks = { ...(participant.checks || getEmptyChecksObject()), [slotKey]: newValue };
                     }
@@ -5377,7 +5590,10 @@
             }
             const val = inputEl.value.trim();
             const target = participantsData.find(p => p.id === participantId);
-            if (target) target.ket = val;
+            if (target && (target.ket || '') !== val) {
+                pushUndoSnapshot(`Ubah Keterangan (${target.name})`);
+                target.ket = val;
+            }
             if (!currentUser || isViewingArchiveMode) return;
             try {
                 await updateDoc(getParticipantDocRef(participantId), {
@@ -5415,6 +5631,9 @@
             const trimmed = inputEl.value.trim();
             if (inputEl.value !== trimmed) {
                 inputEl.value = trimmed;
+            }
+            if ((dailyOrdersData[dayKey] || '') !== trimmed) {
+                pushUndoSnapshot(`Ubah Pesanan Harian (${dayKey.toUpperCase()})`);
             }
             dailyOrdersData[dayKey] = trimmed;
             recomputeDailyOrdersFooter();
@@ -5515,6 +5734,7 @@
             }
 
             closeBulkModal();
+            pushUndoSnapshot(`Tambah ${uniqueNewNames.length} Peserta`);
             clearedAfterArchive = false;
             setConnectionStatus('SYNCING');
             try {
@@ -5567,6 +5787,8 @@
         document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
             if (!currentUser || !deleteTargetId) return;
             const targetId = deleteTargetId;
+            const deletedParticipant = participantsData.find(p => p.id === targetId);
+            pushUndoSnapshot(`Hapus Peserta (${deletedParticipant ? deletedParticipant.name : 'Peserta'})`);
             closeDeleteModal();
             setConnectionStatus('SYNCING');
             try {
@@ -5597,6 +5819,7 @@
 
         document.getElementById('btnConfirmReset').addEventListener('click', async () => {
             if (!currentUser) return;
+            pushUndoSnapshot('Reset Semua Centang');
             closeResetModal();
             setConnectionStatus('SYNCING');
             try {
@@ -5648,6 +5871,10 @@
             if (!newName) return;
 
             const targetId = editParticipantTargetId;
+            const targetParticipant = participantsData.find(p => p.id === targetId);
+            if (targetParticipant && targetParticipant.name !== newName) {
+                pushUndoSnapshot(`Ubah Nama (${targetParticipant.name} → ${newName})`);
+            }
             closeEditParticipantModal();
             setConnectionStatus('SYNCING');
             try {
@@ -6082,4 +6309,4 @@
         } catch (_) {}
     </script>
 </body>
-    </html>
+                            </html>
