@@ -1062,6 +1062,11 @@
                     <span>Atur Ceklis</span>
                 </button>
 
+                <button type="button" id="btnOpenSummaryRecapModal" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs py-2.5 px-3 rounded-lg text-left transition cursor-pointer flex items-center gap-2">
+                    <span>📊</span>
+                    <span>Rekapan</span>
+                </button>
+
                 <button type="button" id="btnDrawerSettings" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs py-2.5 px-3 rounded-lg text-left transition cursor-pointer flex items-center gap-2">
                     <span>⚙️</span>
                     <span>Pengaturan</span>
@@ -1267,6 +1272,98 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Rekapan Pengeluaran (Lokasi TC, Rentang Tanggal, Total Catering & Uang Jajan) -->
+    <div id="summaryRecapModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 no-print">
+        <div class="bg-white border border-slate-200 rounded-xl max-w-md w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">📊</span>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900 uppercase">Rekapan Pengeluaran</h3>
+                        <p class="text-[10px] text-slate-500">Ringkasan pengeluaran Catering &amp; Uang Jajan berdasarkan Lokasi TC &amp; tanggal.</p>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseSummaryRecapModal" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-3.5 pr-0.5">
+                <!-- Dropdown Lokasi TC -->
+                <div>
+                    <label for="recapLocationSelect" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                        📍 LOKASI TC
+                    </label>
+                    <select 
+                        id="recapLocationSelect" 
+                        class="w-full px-3 py-2 text-xs font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-600 cursor-pointer"
+                    ></select>
+                </div>
+
+                <!-- Rentang Tanggal Mulai & Selesai -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="recapStartDateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                            RENTANG TANGGAL MULAI
+                        </label>
+                        <input 
+                            type="date" 
+                            id="recapStartDateInput" 
+                            class="w-full px-2.5 py-1.5 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-600"
+                        >
+                    </div>
+                    <div>
+                        <label for="recapEndDateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                            RENTANG TANGGAL SELESAI
+                        </label>
+                        <input 
+                            type="date" 
+                            id="recapEndDateInput" 
+                            class="w-full px-2.5 py-1.5 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-600"
+                        >
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span id="recapFilterStatusInfo" class="text-[10px] font-semibold text-slate-500">Memuat data rekapan...</span>
+                    <button type="button" id="btnResetRecapDates" class="text-[10px] font-bold text-teal-700 hover:text-teal-900 underline cursor-pointer">
+                        Semua Tanggal
+                    </button>
+                </div>
+
+                <!-- Kartu Total Pengeluaran Catering & Uang Jajan -->
+                <div class="space-y-2.5 pt-1">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wide">📋 Total Pengeluaran Catering</span>
+                            <span id="recapCateringDetailBadge" class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0 Porsi</span>
+                        </div>
+                        <p id="recapTotalCateringAmount" class="text-lg sm:text-xl font-extrabold text-emerald-950">Rp 0</p>
+                    </div>
+
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-extrabold text-indigo-800 uppercase tracking-wide">💵 Total Pengeluaran Uang Jajan</span>
+                            <span id="recapAllowanceDetailBadge" class="text-[10px] font-bold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">0 Hari</span>
+                        </div>
+                        <p id="recapTotalAllowanceAmount" class="text-lg sm:text-xl font-extrabold text-indigo-950">Rp 0</p>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-xl p-3 flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase text-slate-300">Grand Total Pengeluaran</span>
+                        <span id="recapGrandTotalAmount" class="text-sm sm:text-base font-extrabold text-amber-300">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 mt-3 border-t border-slate-100 flex justify-end">
+                <button type="button" id="btnFooterCloseSummaryRecap" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
         </div>
     </div>
 
@@ -2502,6 +2599,187 @@
                 }
             });
         };
+
+        // =====================================================================
+        // MODAL REKAPAN PENGELUARAN (MENU NAVIGASI -> REKAPAN)
+        // =====================================================================
+        const summaryRecapModal = document.getElementById('summaryRecapModal');
+        const recapLocationSelect = document.getElementById('recapLocationSelect');
+        const recapStartDateInput = document.getElementById('recapStartDateInput');
+        const recapEndDateInput = document.getElementById('recapEndDateInput');
+
+        function populateRecapLocationDropdown() {
+            if (!recapLocationSelect) return;
+            const entries = Object.values(TC_LOCATIONS);
+            const optionsHtml = entries.map(loc =>
+                `<option value="${escapeHtml(loc.key)}">${escapeHtml(loc.label)}</option>`
+            ).join('');
+            recapLocationSelect.innerHTML = optionsHtml + `<option value="ALL_LOCATIONS">Semua Lokasi TC</option>`;
+            recapLocationSelect.value = TC_LOCATIONS[activeTcLocation] ? activeTcLocation : (entries[0]?.key || 'ALL_LOCATIONS');
+        }
+
+        function isDateRangeOverlapping(itemStartIso, itemEndIso, filterStartIso, filterEndIso) {
+            if (!filterStartIso && !filterEndIso) return true;
+            const s = itemStartIso || itemEndIso || '';
+            const e = itemEndIso || itemStartIso || '';
+            if (!s && !e) return true;
+            if (filterStartIso && e && e < filterStartIso) return false;
+            if (filterEndIso && s && s > filterEndIso) return false;
+            return true;
+        }
+
+        async function calculateAndRenderSummaryRecap() {
+            const selectedLocKey = recapLocationSelect ? recapLocationSelect.value : activeTcLocation;
+            const filterStart = recapStartDateInput ? recapStartDateInput.value : '';
+            const filterEnd = recapEndDateInput ? recapEndDateInput.value : '';
+
+            const statusEl = document.getElementById('recapFilterStatusInfo');
+            const cateringAmountEl = document.getElementById('recapTotalCateringAmount');
+            const cateringBadgeEl = document.getElementById('recapCateringDetailBadge');
+            const allowanceAmountEl = document.getElementById('recapTotalAllowanceAmount');
+            const allowanceBadgeEl = document.getElementById('recapAllowanceDetailBadge');
+            const grandTotalEl = document.getElementById('recapGrandTotalAmount');
+
+            if (statusEl) statusEl.textContent = 'Menghitung total pengeluaran...';
+
+            const targetLocationKeys = selectedLocKey === 'ALL_LOCATIONS'
+                ? Object.keys(TC_LOCATIONS)
+                : [selectedLocKey];
+
+            let totalCateringPorsi = 0;
+            let totalCateringRp = 0;
+            let totalAllowanceHari = 0;
+            let totalAllowanceRp = 0;
+            let countedPeriodSources = 0;
+
+            for (const locKey of targetLocationKeys) {
+                const locCfg = TC_LOCATIONS[locKey] || DEFAULT_TC_LOCATIONS.TC_PUSAT_JAKARTA;
+                const allowanceRateForLoc = Number(locCfg.allowanceRate) || 0;
+
+                // 1. Ambil data aktif lokasi tersebut
+                let activePartList = [];
+                let activeLocPeriod = { start: '', end: '' };
+
+                if (locKey === activeTcLocation && !isViewingArchiveMode) {
+                    activePartList = participantsData;
+                    activeLocPeriod = periodRange;
+                } else if (currentUser) {
+                    try {
+                        const partCol = locKey === 'TC_PUSAT_JAKARTA'
+                            ? collection(db, 'artifacts', appId, 'public', 'data', 'checklist_participants')
+                            : collection(db, 'artifacts', appId, 'public', 'data', `checklist_participants_${locKey.toLowerCase()}`);
+                        const expectedMetaId = locKey === 'TC_PUSAT_JAKARTA' ? 'config' : `config_${locKey.toLowerCase()}`;
+
+                        const [pSnap, mSnap] = await Promise.all([
+                            getDocs(partCol),
+                            getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'checklist_meta'))
+                        ]);
+                        pSnap.forEach(d => {
+                            const data = d.data();
+                            activePartList.push({ checks: data.checks || {} });
+                        });
+                        mSnap.forEach(d => {
+                            if (d.id === expectedMetaId) {
+                                const pr = d.data().periodRange || {};
+                                activeLocPeriod = { start: pr.start || '', end: pr.end || '' };
+                            }
+                        });
+                    } catch (_) {}
+                }
+
+                if (activePartList.length > 0 && isDateRangeOverlapping(activeLocPeriod.start, activeLocPeriod.end, filterStart, filterEnd)) {
+                    countedPeriodSources++;
+                    activePartList.forEach(p => {
+                        const checksObj = p.checks || {};
+                        const porsi = ALL_SLOT_KEYS.reduce((acc, k) => acc + (checksObj[k] ? 1 : 0), 0);
+                        const hariUangJajan = getParticipantAllowanceDayCount(checksObj);
+                        totalCateringPorsi += porsi;
+                        totalCateringRp += porsi * cateringUnitRate;
+                        totalAllowanceHari += hariUangJajan;
+                        totalAllowanceRp += hariUangJajan * allowanceRateForLoc;
+                    });
+                }
+
+                // 2. Ambil data arsip lokasi tersebut
+                let locArchives = [];
+                if (locKey === activeTcLocation && archivesList.length > 0) {
+                    locArchives = archivesList;
+                } else if (currentUser) {
+                    try {
+                        const arcCol = locKey === 'TC_PUSAT_JAKARTA'
+                            ? collection(db, 'artifacts', appId, 'public', 'data', 'checklist_archives')
+                            : collection(db, 'artifacts', appId, 'public', 'data', `checklist_archives_${locKey.toLowerCase()}`);
+                        const aSnap = await getDocs(arcCol);
+                        aSnap.forEach(d => {
+                            locArchives.push(d.data());
+                        });
+                    } catch (_) {}
+                }
+
+                locArchives.forEach(arc => {
+                    if (!isDateRangeOverlapping(arc.startDate || '', arc.endDate || '', filterStart, filterEnd)) return;
+                    countedPeriodSources++;
+                    const rows = Array.isArray(arc.rows) ? arc.rows : [];
+                    rows.forEach(r => {
+                        const porsi = Math.max(0, parseInt(r.count, 10) || 0);
+                        const rowRate = typeof r.rate === 'number' ? r.rate : cateringUnitRate;
+                        const rowTotal = typeof r.total === 'number' ? r.total : (porsi * rowRate);
+                        totalCateringPorsi += porsi;
+                        totalCateringRp += rowTotal;
+
+                        // Estimasi hari uang jajan dari arsip (maksimal 6 hari kerja atau proporsi ceklis)
+                        const estDays = Math.min(6, Math.ceil(porsi / 2));
+                        totalAllowanceHari += estDays;
+                        totalAllowanceRp += estDays * allowanceRateForLoc;
+                    });
+                });
+            }
+
+            if (cateringBadgeEl) cateringBadgeEl.textContent = `${totalCateringPorsi.toLocaleString('id-ID')} Porsi`;
+            if (cateringAmountEl) cateringAmountEl.textContent = formatRupiah(totalCateringRp);
+            if (allowanceBadgeEl) allowanceBadgeEl.textContent = `${totalAllowanceHari.toLocaleString('id-ID')} Hari`;
+            if (allowanceAmountEl) allowanceAmountEl.textContent = formatRupiah(totalAllowanceRp);
+            if (grandTotalEl) grandTotalEl.textContent = formatRupiah(totalCateringRp + totalAllowanceRp);
+
+            if (statusEl) {
+                const locLabelText = selectedLocKey === 'ALL_LOCATIONS'
+                    ? 'Semua Lokasi TC'
+                    : (TC_LOCATIONS[selectedLocKey]?.label || selectedLocKey);
+                statusEl.textContent = `${locLabelText} • ${countedPeriodSources} periode rekapan terhitung`;
+            }
+        }
+
+        function openSummaryRecapModal() {
+            closeNavDrawer();
+            populateRecapLocationDropdown();
+            if (recapStartDateInput) recapStartDateInput.value = periodRange.start || '';
+            if (recapEndDateInput) recapEndDateInput.value = periodRange.end || '';
+            summaryRecapModal.classList.remove('hidden');
+            summaryRecapModal.classList.add('flex');
+            lucide.createIcons();
+            calculateAndRenderSummaryRecap();
+        }
+
+        function closeSummaryRecapModal() {
+            summaryRecapModal.classList.add('hidden');
+            summaryRecapModal.classList.remove('flex');
+        }
+
+        document.getElementById('btnOpenSummaryRecapModal')?.addEventListener('click', openSummaryRecapModal);
+        document.getElementById('btnCloseSummaryRecapModal')?.addEventListener('click', closeSummaryRecapModal);
+        document.getElementById('btnFooterCloseSummaryRecap')?.addEventListener('click', closeSummaryRecapModal);
+        summaryRecapModal?.addEventListener('click', (e) => {
+            if (e.target === summaryRecapModal) closeSummaryRecapModal();
+        });
+
+        recapLocationSelect?.addEventListener('change', calculateAndRenderSummaryRecap);
+        recapStartDateInput?.addEventListener('change', calculateAndRenderSummaryRecap);
+        recapEndDateInput?.addEventListener('change', calculateAndRenderSummaryRecap);
+        document.getElementById('btnResetRecapDates')?.addEventListener('click', () => {
+            if (recapStartDateInput) recapStartDateInput.value = '';
+            if (recapEndDateInput) recapEndDateInput.value = '';
+            calculateAndRenderSummaryRecap();
+        });
 
         // =====================================================================
         // MODAL PEMILIH LOKASI TC
