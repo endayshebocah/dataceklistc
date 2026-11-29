@@ -1529,7 +1529,7 @@
                         <option value="VIEW_ONLY">Hanya Lihat Saja (Read-Only)</option>
                     </select>
                 </div>
-                <button type="submit" class="w-full py-1.5 px-3 rounded text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer">
+                <button type="submit" id="btnSubmitAddAdmin" class="w-full py-1.5 px-3 rounded text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer">
                     + Simpan Admin &amp; PIN
                 </button>
             </form>
@@ -3627,6 +3627,31 @@
                 el.classList.remove('hidden');
             });
 
+            // Nonaktifkan tombol di dalam modal Atur Ceklis & Baris (Ploting, Ceklis Semua, Kosongkan Semua Centang, Hapus Semua Baris)
+            const manageCheckActionIds = [
+                'btnTriggerAutoPlotFromModal',
+                'btnTriggerCheckAllFromModal',
+                'btnTriggerClearAllFromModal',
+                'btnTriggerDeleteAllRowsFromModal',
+                'btnConfirmReset',
+                'btnConfirmDelete',
+                'btnSubmitBulk',
+                'btnSaveEditParticipant',
+                'btnSubmitStatusInput',
+                'btnSubmitQuickCheckDays',
+                'btnSubmitAddAdmin'
+            ];
+
+            manageCheckActionIds.forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.disabled = readOnly;
+                btn.classList.toggle('opacity-50', readOnly);
+                btn.classList.toggle('cursor-not-allowed', readOnly);
+                btn.classList.toggle('pointer-events-none', readOnly);
+                btn.title = readOnly ? 'Mode Lihat Saja: fitur dinonaktifkan' : '';
+            });
+
             updateUndoRedoButtonsUI();
             const legendEl = document.getElementById('statusColorLegend');
             if (legendEl && activeAdminSubTab !== 'UANG_JAJAN') {
@@ -4915,6 +4940,7 @@
         const manageChecksModal = document.getElementById('manageChecksModal');
         function openManageChecksModal() {
             closeNavDrawer();
+            applyAdminReadOnlyRestrictions();
             manageChecksModal.classList.remove('hidden');
             manageChecksModal.classList.add('flex');
             lucide.createIcons();
@@ -5062,11 +5088,19 @@
         };
 
         document.getElementById('btnTriggerAutoPlotFromModal')?.addEventListener('click', () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: fitur dinonaktifkan", true);
+                return;
+            }
             closeManageChecksModal();
             window.runAutoPlotChecks();
         });
 
         document.getElementById('btnTriggerCheckAllFromModal')?.addEventListener('click', () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: fitur dinonaktifkan", true);
+                return;
+            }
             closeManageChecksModal();
             if (!currentUser || participantsData.length === 0) return;
 
@@ -5101,6 +5135,10 @@
         });
 
         document.getElementById('btnTriggerClearAllFromModal')?.addEventListener('click', () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: fitur kosongkan ceklis dinonaktifkan", true);
+                return;
+            }
             closeManageChecksModal();
             if (participantsData.length === 0) {
                 showToast("Belum ada data peserta untuk di-reset", true);
@@ -5111,6 +5149,10 @@
         });
 
         document.getElementById('btnTriggerDeleteAllRowsFromModal')?.addEventListener('click', () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: fitur hapus dinonaktifkan", true);
+                return;
+            }
             closeManageChecksModal();
             if (participantsData.length === 0) {
                 showToast("Belum ada baris peserta untuk dihapus", true);
@@ -5381,6 +5423,7 @@
 
         document.getElementById('btnOpenAdminModal').addEventListener('click', () => {
             closeNavDrawer();
+            applyAdminReadOnlyRestrictions();
             renderAdminList();
             adminManageModal.classList.remove('hidden');
             adminManageModal.classList.add('flex');
@@ -5399,6 +5442,10 @@
 
         document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menambah admin", true);
+                return;
+            }
             if (!currentUser) return;
             const name = newAdminNameInput.value.trim().toUpperCase();
             const pin = newAdminPinInput.value.trim();
@@ -5430,6 +5477,10 @@
         });
 
         window.deleteAdminItem = async function(adminId) {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menghapus admin", true);
+                return;
+            }
             if (!currentUser || !adminId) return;
             try {
                 await deleteDoc(getAdminDocRef(adminId));
@@ -5448,11 +5499,16 @@
                 return;
             }
 
+            const readOnly = isCurrentUserReadOnly();
             container.innerHTML = adminsList.map(adm => {
                 const isViewOnly = adm.accessMode === 'VIEW_ONLY';
                 const badgeHtml = isViewOnly
                     ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Hanya Lihat Saja</span>`
                     : `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Akses Penuh</span>`;
+
+                const deleteBtnClass = readOnly
+                    ? 'px-2.5 py-1 text-[10px] font-bold bg-red-100 text-red-400 rounded opacity-50 cursor-not-allowed pointer-events-none shrink-0'
+                    : 'px-2.5 py-1 text-[10px] font-bold bg-red-100 hover:bg-red-200 text-red-700 rounded cursor-pointer shrink-0';
 
                 return `
                     <div class="px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
@@ -5462,7 +5518,7 @@
                                 ${badgeHtml}
                             </div>
                         </div>
-                        <button type="button" onclick="deleteAdminItem('${adm.id}')" class="px-2.5 py-1 text-[10px] font-bold bg-red-100 hover:bg-red-200 text-red-700 rounded cursor-pointer shrink-0">
+                        <button type="button" ${readOnly ? 'disabled title="Mode Lihat Saja: tombol hapus dinonaktifkan"' : `onclick="deleteAdminItem('${adm.id}')"`} class="${deleteBtnClass}">
                             Hapus
                         </button>
                     </div>
@@ -5806,6 +5862,10 @@
         document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
 
         document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: fitur hapus dinonaktifkan", true);
+                return;
+            }
             if (!currentUser || !deleteTargetId) return;
             const targetId = deleteTargetId;
             const deletedParticipant = participantsData.find(p => p.id === targetId);
@@ -5839,6 +5899,10 @@
         document.getElementById('btnCancelReset').addEventListener('click', closeResetModal);
 
         document.getElementById('btnConfirmReset').addEventListener('click', async () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: fitur kosongkan ceklis dinonaktifkan", true);
+                return;
+            }
             if (!currentUser) return;
             pushUndoSnapshot('Reset Semua Centang');
             closeResetModal();
