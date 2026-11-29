@@ -3478,7 +3478,15 @@
             }
 
             btnGeneralConfirmOk.textContent = confirmText;
-            btnGeneralConfirmOk.className = `px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${confirmClass}`;
+            const isReadOnlyLocked = isCurrentUserReadOnly();
+            btnGeneralConfirmOk.disabled = isReadOnlyLocked;
+            if (isReadOnlyLocked) {
+                btnGeneralConfirmOk.className = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-300 text-slate-500 cursor-not-allowed opacity-70 transition';
+                btnGeneralConfirmOk.title = 'Mode Lihat Saja: tombol simpan dinonaktifkan';
+            } else {
+                btnGeneralConfirmOk.className = `px-4 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${confirmClass}`;
+                btnGeneralConfirmOk.title = '';
+            }
 
             pendingConfirmCallback = onConfirm;
             pendingCancelCallback = onCancel;
@@ -3498,6 +3506,10 @@
         }
 
         async function executeGeneralConfirmAction() {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menyimpan perubahan", true);
+                return;
+            }
             const confirmCb = pendingConfirmCallback;
             pendingConfirmCallback = null;
             pendingCancelCallback = null;
@@ -3520,7 +3532,9 @@
             if (e.key === 'Enter') {
                 e.preventDefault();
                 e.stopPropagation();
-                executeGeneralConfirmAction();
+                if (!isCurrentUserReadOnly()) {
+                    executeGeneralConfirmAction();
+                }
             } else if (e.key === 'Escape') {
                 e.preventDefault();
                 e.stopPropagation();
@@ -3596,6 +3610,7 @@
                 'btnOpenBulkModal',
                 'btnSaveArchiveData',
                 'btnUndoAction',
+                'btnRedoAction',
                 'btnOpenSetPeriodModal',
                 'btnDrawerQuickCheckDays',
                 'btnOpenAdminModal',
@@ -3608,11 +3623,11 @@
             restrictedIds.forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                // Tetap tampilkan semua tombol fitur (hidden: false)
+                // Tetap tampilkan semua tombol fitur
                 el.classList.remove('hidden');
             });
 
-            updateUndoButtonUI();
+            updateUndoRedoButtonsUI();
             const legendEl = document.getElementById('statusColorLegend');
             if (legendEl && activeAdminSubTab !== 'UANG_JAJAN') {
                 legendEl.classList.remove('hidden');
@@ -5525,7 +5540,7 @@
         window.handleToggleCheckbox = function(participantId, slotKey, checkboxEl) {
             if (isCurrentUserReadOnly()) {
                 checkboxEl.checked = !checkboxEl.checked;
-                showToast("Mode Lihat Saja: tidak dapat mengubah data apapun", true);
+                showToast("Mode Lihat Saja: Tidak dapat merubah data ceklis", true);
                 return;
             }
             if (!currentUser) {
@@ -5585,7 +5600,7 @@
 
         window.handleSaveKet = async function(participantId, inputEl) {
             if (isCurrentUserReadOnly()) {
-                showToast("Mode Lihat Saja: tidak dapat mengubah data apapun", true);
+                showToast("Mode Lihat Saja: Tidak dapat merubah keterangan", true);
                 return;
             }
             const val = inputEl.value.trim();
@@ -5611,6 +5626,12 @@
         };
 
         window.handleDailyOrderFocus = function(dayKey) {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: Tidak dapat merubah pesanan harian", true);
+                const inputEl = document.getElementById(`dailyOrderInput_${dayKey}`);
+                if (inputEl) inputEl.blur();
+                return;
+            }
             activeDailyOrderKey = dayKey;
             const inputEl = document.getElementById(`dailyOrderInput_${dayKey}`);
             const tableContainer = document.querySelector('#adminWorkspace .table-container');
@@ -6101,12 +6122,12 @@
                             <input 
                                 type="text" 
                                 inputmode="text"
-                                ${isCurrentUserReadOnly() ? 'readonly' : ''}
+                                ${isCurrentUserReadOnly() ? 'readonly disabled' : ''}
                                 value="${escapeHtml(participant.ket)}"
                                 placeholder="..."
                                 title="${participant.updatedBy ? `Terakhir diubah oleh ${escapeHtml(participant.updatedBy)}${participant.updatedAt ? ' (' + new Date(participant.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ')' : ''}` : 'Keterangan'}"
                                 onblur="handleSaveKet('${participant.id}', this)"
-                                class="w-full min-w-[64px] text-center bg-transparent ${isCurrentUserReadOnly() ? 'cursor-default' : 'hover:bg-white focus:bg-white border border-transparent focus:border-blue-500'} rounded px-1 py-0.5 text-[10px] sm:text-[11px] text-slate-800 focus:outline-none"
+                                class="w-full min-w-[64px] text-center bg-transparent ${isCurrentUserReadOnly() ? 'cursor-not-allowed opacity-75' : 'hover:bg-white focus:bg-white border border-transparent focus:border-blue-500'} rounded px-1 py-0.5 text-[10px] sm:text-[11px] text-slate-800 focus:outline-none"
                             >
                         </td>
                     </tr>
@@ -6186,13 +6207,13 @@
                                 type="text" 
                                 inputmode="text"
                                 autocapitalize="characters"
-                                ${isCurrentUserReadOnly() ? 'readonly' : ''}
+                                ${isCurrentUserReadOnly() ? 'readonly disabled' : ''}
                                 value="${escapeHtml(rawOrderVal)}"
                                 placeholder="70/90"
                                 onfocus="handleDailyOrderFocus('${col.key}')"
                                 oninput="handleDailyOrderChange('${col.key}', this)"
                                 onblur="handleDailyOrderBlur('${col.key}', this)"
-                                class="w-full min-w-[36px] bg-white border border-amber-300 rounded px-1 py-0.5 text-center text-[9.5px] sm:text-[10.5px] font-bold text-amber-950 focus:outline-none focus:border-amber-600"
+                                class="w-full min-w-[36px] bg-white border border-amber-300 rounded px-1 py-0.5 text-center text-[9.5px] sm:text-[10.5px] font-bold text-amber-950 focus:outline-none focus:border-amber-600 ${isCurrentUserReadOnly() ? 'cursor-not-allowed opacity-75' : ''}"
                             >
                         </td>
                     `;
@@ -6309,4 +6330,4 @@
         } catch (_) {}
     </script>
 </body>
-                            </html>
+    </html>
