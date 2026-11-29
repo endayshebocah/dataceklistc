@@ -826,9 +826,9 @@
             </div>
 
             <!-- Toolbar Atas dengan Tata Letak Rapi & Segmented Control -->
-            <div class="mb-2 flex flex-col sm:flex-row sm:items-stretch justify-between bg-white border border-slate-300 rounded-lg px-2 py-1.5 shadow-2xs no-print gap-2">
-                <!-- Wadah Pembungkus Tombol Utama, Lokasi TC & Indikator Terhubung -->
-                <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto bg-slate-50 border border-slate-300 rounded-lg p-1 shadow-inner min-w-0">
+            <div class="mb-2 flex flex-col sm:flex-row sm:items-center justify-between bg-white border border-slate-300 rounded-lg px-2 py-1.5 shadow-2xs no-print gap-2">
+                <!-- Wadah Pembungkus Tombol Utama, Lokasi TC & Indikator Terhubung (Sudut Kanan di Desktop) -->
+                <div class="sm:order-2 flex items-center gap-1.5 flex-nowrap overflow-x-auto bg-slate-50 border border-slate-300 rounded-lg p-1 shadow-inner min-w-0 shrink-0">
                     <button 
                         type="button" 
                         id="btnOpenBulkModal"
@@ -838,7 +838,7 @@
                         <span>Tambah Peserta</span>
                     </button>
 
-                    <!-- Tombol Lokasi TC (Menampilkan Pilihan TC Pusat Jakarta & TC Panimbang) -->
+                    <!-- Tombol Lokasi TC (Menampilkan Pilihan Lokasi TC) -->
                     <button
                         type="button"
                         id="btnOpenLocationModal"
@@ -854,8 +854,8 @@
                     </span>
                 </div>
 
-                <!-- Tombol Navigasi, Tombol Simpan & Kolom Pencarian di Sisi Kanan -->
-                <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <!-- Tombol Navigasi, Tombol Simpan & Kolom Pencarian (Sudut Kiri di Desktop) -->
+                <div class="sm:order-1 flex items-center gap-1.5 w-full sm:w-auto">
                     <button 
                         type="button" 
                         id="btnOpenNavDrawer"
@@ -5738,4 +5738,4 @@
         } catch (_) {}
     </script>
 </body>
-                        </html>
+                </html>
