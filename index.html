@@ -1200,7 +1200,7 @@
                                 >
                             </div>
                         </div>
-                        <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                        <button type="submit" id="btnSaveRateSettings" class="w-full py-2 px-3 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
                             Simpan Perubahan Tarif Rp
                         </button>
                     </form>
@@ -1241,7 +1241,7 @@
                                 >
                             </div>
                         </div>
-                        <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs font-extrabold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
+                        <button type="submit" id="btnAddTcLocationSubmit" class="w-full py-2 px-3 rounded-lg text-xs font-extrabold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
                             + Tambah Lokasi TC
                         </button>
                     </form>
@@ -2871,9 +2871,17 @@
                 return;
             }
 
+            const readOnly = isCurrentUserReadOnly();
             container.innerHTML = entries.map(loc => {
                 const isActive = loc.key === activeTcLocation;
                 const canDelete = entries.length > 1;
+                const editBtnClass = readOnly
+                    ? 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-100 text-amber-400 opacity-50 cursor-not-allowed pointer-events-none'
+                    : 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer';
+                const deleteBtnClass = readOnly
+                    ? 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-100 text-rose-400 opacity-50 cursor-not-allowed pointer-events-none'
+                    : 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer';
+
                 return `
                     <div class="flex items-center justify-between gap-2 bg-white border ${isActive ? 'border-cyan-400 bg-cyan-50/40' : 'border-slate-200'} rounded-lg px-2.5 py-2">
                         <div class="min-w-0">
@@ -2886,16 +2894,16 @@
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button 
                                 type="button" 
-                                onclick="openEditTcLocationModal('${escapeHtml(loc.key)}')" 
-                                class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer"
+                                ${readOnly ? 'disabled title="Mode Lihat Saja: tombol edit dinonaktifkan"' : `onclick="openEditTcLocationModal('${escapeHtml(loc.key)}')"`}
+                                class="${editBtnClass}"
                             >
                                 Edit
                             </button>
                             ${canDelete ? `
                                 <button 
                                     type="button" 
-                                    onclick="handleDeleteTcLocation('${escapeHtml(loc.key)}')" 
-                                    class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer"
+                                    ${readOnly ? 'disabled title="Mode Lihat Saja: tombol hapus dinonaktifkan"' : `onclick="handleDeleteTcLocation('${escapeHtml(loc.key)}')"`}
+                                    class="${deleteBtnClass}"
                                 >
                                     Hapus
                                 </button>
@@ -2909,6 +2917,10 @@
         }
 
         window.openEditTcLocationModal = function(locKey) {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengedit lokasi TC", true);
+                return;
+            }
             const loc = TC_LOCATIONS[locKey];
             if (!loc) return;
             editingTcLocationKey = locKey;
@@ -2933,6 +2945,10 @@
 
         document.getElementById('editTcLocationForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menyimpan perubahan lokasi", true);
+                return;
+            }
             if (!editingTcLocationKey || !TC_LOCATIONS[editingTcLocationKey]) return;
 
             const nextName = document.getElementById('editTcLocationNameInput').value.trim();
@@ -2975,6 +2991,7 @@
 
         function openSettingsModal() {
             closeNavDrawer();
+            applyAdminReadOnlyRestrictions();
             const locInfo = getActiveLocationInfo();
             const cateringInput = document.getElementById('settingCateringRateInput');
             const allowanceInput = document.getElementById('settingAllowanceRateInput');
@@ -3021,6 +3038,10 @@
 
         document.getElementById('rateSettingsForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menyimpan perubahan tarif", true);
+                return;
+            }
             const newCateringVal = parseInt(document.getElementById('settingCateringRateInput').value, 10);
             const newAllowanceVal = parseInt(document.getElementById('settingAllowanceRateInput').value, 10);
 
@@ -3043,6 +3064,10 @@
 
         document.getElementById('addTcLocationForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menambah lokasi TC", true);
+                return;
+            }
             const rawName = document.getElementById('newTcLocationNameInput').value.trim();
             const rawRate = parseInt(document.getElementById('newTcAllowanceRateInput').value, 10);
 
@@ -3086,6 +3111,10 @@
         });
 
         window.handleDeleteTcLocation = function(locKey) {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menghapus lokasi TC", true);
+                return;
+            }
             const targetLoc = TC_LOCATIONS[locKey];
             if (!targetLoc) return;
 
@@ -3639,7 +3668,9 @@
                 'btnSaveEditParticipant',
                 'btnSubmitStatusInput',
                 'btnSubmitQuickCheckDays',
-                'btnSubmitAddAdmin'
+                'btnSubmitAddAdmin',
+                'btnSaveRateSettings',
+                'btnAddTcLocationSubmit'
             ];
 
             manageCheckActionIds.forEach(id => {
@@ -3650,6 +3681,21 @@
                 btn.classList.toggle('cursor-not-allowed', readOnly);
                 btn.classList.toggle('pointer-events-none', readOnly);
                 btn.title = readOnly ? 'Mode Lihat Saja: fitur dinonaktifkan' : '';
+            });
+
+            // Nonaktifkan input di dalam modal Pengaturan Aplikasi saat mode Lihat Saja
+            const settingsInputIds = [
+                'settingCateringRateInput',
+                'settingAllowanceRateInput',
+                'newTcLocationNameInput',
+                'newTcAllowanceRateInput'
+            ];
+            settingsInputIds.forEach(id => {
+                const inp = document.getElementById(id);
+                if (!inp) return;
+                inp.disabled = readOnly;
+                inp.classList.toggle('opacity-60', readOnly);
+                inp.classList.toggle('cursor-not-allowed', readOnly);
             });
 
             updateUndoRedoButtonsUI();
