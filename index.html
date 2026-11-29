@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <title>Ceklis Harian Real-Time Multi-User</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -15,11 +15,15 @@
     <!-- SheetJS (XLSX) untuk membaca file Excel Fingerprint (.xls / .xlsx) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <meta name="theme-color" id="appThemeColorMeta" content="#f1f5f9">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <style>
         html, body {
             font-family: 'Inter', sans-serif;
             background-color: #f1f5f9;
             color: #0f172a;
+            min-height: 100dvh;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -806,7 +810,7 @@
     <!-- ===================================================================== -->
     <!-- HALAMAN UTAMA ADMIN (TERBUKA SETELAH LOGIN AKSES ADMIN)              -->
     <!-- ===================================================================== -->
-    <div id="adminWorkspace" class="hidden min-h-screen flex-col">
+    <div id="adminWorkspace" class="hidden min-h-[100dvh] bg-[#f1f5f9] flex-col pb-[env(safe-area-inset-bottom)]">
 
         <main class="flex-1 max-w-7xl w-full mx-auto px-2 py-2 sm:px-4 sm:py-2.5 flex flex-col">
             <!-- Header Khusus Tampilan Cetak -->
@@ -5740,4 +5744,4 @@
         } catch (_) {}
     </script>
 </body>
-                    </html>
+                                </html>
