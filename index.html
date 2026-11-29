@@ -1144,52 +1144,7 @@
             </div>
 
             <div class="flex-1 overflow-y-auto space-y-4 pr-0.5">
-                <!-- Bagian 1: Pengaturan Nominal Kolom Rp -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-                    <h4 class="text-xs font-extrabold text-slate-900 uppercase mb-2 flex items-center gap-1.5">
-                        <span>💰</span>
-                        <span>Ubah Nominal Kolom Rp</span>
-                    </h4>
-                    <form id="rateSettingsForm" class="space-y-2.5">
-                        <div>
-                            <label for="settingCateringRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
-                                TARIF CATERING (<span id="settingCurrentCateringLocName" class="text-emerald-700">TC Pusat Jakarta</span>)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
-                                <input 
-                                    type="number" 
-                                    id="settingCateringRateInput" 
-                                    min="0" 
-                                    step="500"
-                                    required
-                                    class="w-full pl-8 pr-3 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
-                                >
-                            </div>
-                        </div>
-                        <div>
-                            <label for="settingAllowanceRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
-                                TARIF UANG JAJAN (<span id="settingCurrentLocName" class="text-cyan-700">TC Pusat Jakarta</span>)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
-                                <input 
-                                    type="number" 
-                                    id="settingAllowanceRateInput" 
-                                    min="0" 
-                                    step="500"
-                                    required
-                                    class="w-full pl-8 pr-3 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
-                                >
-                            </div>
-                        </div>
-                        <button type="submit" id="btnSaveRateSettings" class="w-full py-2 px-3 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
-                            Simpan Perubahan Tarif Rp
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Bagian 2: Tambah & Hapus Lokasi TC -->
+                <!-- Bagian: Tambah, Edit & Hapus Lokasi TC -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                     <h4 class="text-xs font-extrabold text-slate-900 uppercase mb-2 flex items-center gap-1.5">
                         <span>📍</span>
@@ -3245,14 +3200,6 @@
 
             if (editingTcLocationKey === activeTcLocation) {
                 cateringUnitRate = nextCateringRate;
-                const cateringInput = document.getElementById('settingCateringRateInput');
-                const allowanceInput = document.getElementById('settingAllowanceRateInput');
-                const currentCateringLocSpan = document.getElementById('settingCurrentCateringLocName');
-                const currentLocSpan = document.getElementById('settingCurrentLocName');
-                if (cateringInput) cateringInput.value = nextCateringRate;
-                if (allowanceInput) allowanceInput.value = nextRate;
-                if (currentCateringLocSpan) currentCateringLocSpan.textContent = nextName;
-                if (currentLocSpan) currentLocSpan.textContent = nextName;
             }
 
             closeEditTcLocationModal();
@@ -3266,17 +3213,6 @@
         function openSettingsModal() {
             closeNavDrawer();
             applyAdminReadOnlyRestrictions();
-            const locInfo = getActiveLocationInfo();
-            const cateringInput = document.getElementById('settingCateringRateInput');
-            const allowanceInput = document.getElementById('settingAllowanceRateInput');
-            const currentCateringLocSpan = document.getElementById('settingCurrentCateringLocName');
-            const currentLocSpan = document.getElementById('settingCurrentLocName');
-
-            if (cateringInput) cateringInput.value = getActiveLocationCateringRate();
-            if (allowanceInput) allowanceInput.value = Number(locInfo.allowanceRate) || 0;
-            if (currentCateringLocSpan) currentCateringLocSpan.textContent = locInfo.label;
-            if (currentLocSpan) currentLocSpan.textContent = locInfo.label;
-
             renderSettingsLocationList();
             settingsModal.classList.remove('hidden');
             settingsModal.classList.add('flex');
@@ -3311,33 +3247,6 @@
                 setConnectionStatus('OFFLINE');
             }
         }
-
-        document.getElementById('rateSettingsForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (isCurrentUserReadOnly()) {
-                showToast("Mode Lihat Saja: tidak dapat menyimpan perubahan tarif", true);
-                return;
-            }
-            const newCateringVal = parseInt(document.getElementById('settingCateringRateInput').value, 10);
-            const newAllowanceVal = parseInt(document.getElementById('settingAllowanceRateInput').value, 10);
-
-            if (isNaN(newCateringVal) || newCateringVal < 0 || isNaN(newAllowanceVal) || newAllowanceVal < 0) {
-                showToast("Masukkan nominal Rp yang valid", true);
-                return;
-            }
-
-            cateringUnitRate = newCateringVal;
-            if (TC_LOCATIONS[activeTcLocation]) {
-                TC_LOCATIONS[activeTcLocation].cateringRate = newCateringVal;
-                TC_LOCATIONS[activeTcLocation].allowanceRate = newAllowanceVal;
-            }
-
-            updateLocationBadgesUI();
-            renderSettingsLocationList();
-            if (isAdminLoggedIn) renderTable([]);
-            await persistGlobalSettingsToFirestore();
-            showToast(`Nominal kolom Rp untuk ${getActiveLocationInfo().label} berhasil diperbarui`);
-        });
 
         document.getElementById('addTcLocationForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -3419,16 +3328,6 @@
                     } else {
                         updateLocationBadgesUI();
                     }
-
-                    const locInfo = getActiveLocationInfo();
-                    const cateringInput = document.getElementById('settingCateringRateInput');
-                    const allowanceInput = document.getElementById('settingAllowanceRateInput');
-                    const currentCateringLocSpan = document.getElementById('settingCurrentCateringLocName');
-                    const currentLocSpan = document.getElementById('settingCurrentLocName');
-                    if (cateringInput) cateringInput.value = getActiveLocationCateringRate();
-                    if (allowanceInput) allowanceInput.value = Number(locInfo.allowanceRate) || 0;
-                    if (currentCateringLocSpan) currentCateringLocSpan.textContent = locInfo.label;
-                    if (currentLocSpan) currentLocSpan.textContent = locInfo.label;
 
                     renderSettingsLocationList();
                     await persistGlobalSettingsToFirestore();
@@ -3952,7 +3851,6 @@
                 'btnSubmitStatusInput',
                 'btnSubmitQuickCheckDays',
                 'btnSubmitAddAdmin',
-                'btnSaveRateSettings',
                 'btnAddTcLocationSubmit'
             ];
 
