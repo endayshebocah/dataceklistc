@@ -446,22 +446,101 @@
                 font-weight: 800 !important;
             }
             #checklistTable thead .print-day-name {
-                font-size: 9px !important;
+                font-size: 7.5px !important;
                 font-weight: 900 !important;
                 color: #000000 !important;
+                line-height: 1.1 !important;
             }
             #checklistTable thead .print-date-text {
-                font-size: 8.5px !important;
-                font-weight: 800 !important;
+                font-size: 6.5px !important;
+                font-weight: 700 !important;
                 color: #000000 !important;
-                letter-spacing: 0.01em !important;
+                letter-spacing: -0.02em !important;
+                line-height: 1.1 !important;
             }
             #checklistTable thead tr#tableSubHeaderRow th {
                 background-color: #f1f5f9 !important;
                 color: #000000 !important;
-                font-size: 8px !important;
+                font-size: 6.5px !important;
                 font-weight: 800 !important;
-                padding: 3px 2px !important;
+                padding: 2.5px 0.5px !important;
+                letter-spacing: -0.02em !important;
+                overflow: hidden !important;
+                text-overflow: clip !important;
+            }
+            #checklistTable th:nth-child(1),
+            #checklistTable td:nth-child(1) {
+                width: 20px !important;
+                min-width: 20px !important;
+                max-width: 20px !important;
+                padding-left: 1px !important;
+                padding-right: 1px !important;
+                font-size: 7.5px !important;
+            }
+            #checklistTable th:nth-child(2),
+            #checklistTable td:nth-child(2) {
+                width: 17% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                font-size: 7.5px !important;
+                padding-left: 3px !important;
+                padding-right: 3px !important;
+            }
+            #checklistTable th.print-day-group {
+                width: 6.6% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                padding-left: 1px !important;
+                padding-right: 1px !important;
+                overflow: hidden !important;
+            }
+            #checklistTable th.print-slot-col,
+            #checklistTable td.print-slot-col {
+                width: 3.3% !important;
+                min-width: 0 !important;
+                max-width: none !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+            #checklistTable th.print-jmlh-col,
+            #checklistTable td.print-jmlh-col {
+                width: 4.2% !important;
+                min-width: 0 !important;
+                font-size: 7px !important;
+                padding-left: 1px !important;
+                padding-right: 1px !important;
+            }
+            #checklistTable th.print-rate-col,
+            #checklistTable td.print-rate-col {
+                width: 7.5% !important;
+                min-width: 0 !important;
+                font-size: 7px !important;
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+            #checklistTable th.print-total-col,
+            #checklistTable td.print-total-col {
+                width: 8% !important;
+                min-width: 0 !important;
+                font-size: 7px !important;
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+            #checklistTable th.print-ttd-col,
+            #checklistTable td.print-ttd-col {
+                width: 5.5% !important;
+                min-width: 0 !important;
+                font-size: 7px !important;
+                padding-left: 1px !important;
+                padding-right: 1px !important;
+            }
+            #checklistTable th:last-child,
+            #checklistTable td:last-child {
+                width: auto !important;
+                min-width: 0 !important;
+                font-size: 7px !important;
+                padding-left: 2px !important;
+                padding-right: 2px !important;
             }
             #checklistTable tfoot td {
                 background-color: #f1f5f9 !important;
@@ -808,7 +887,7 @@
             </div>
 
             <!-- Bar Judul, Periode & Legenda Warna Status -->
-            <div class="mb-1.5 px-0.5 flex flex-col sm:flex-row sm:items-end justify-between gap-1.5">
+            <div class="mb-1.5 px-0.5 flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 no-print">
                 <div>
                     <h1 id="tableSectionTitle" class="hidden text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-900 leading-tight">
                         Rekapan Pembayaran Catering — TC Pusat Jakarta
@@ -984,6 +1063,11 @@
                     <span>Atur Ceklis</span>
                 </button>
 
+                <button type="button" id="btnDrawerSettings" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs py-2.5 px-3 rounded-lg text-left transition cursor-pointer flex items-center gap-2">
+                    <span>⚙️</span>
+                    <span>Pengaturan</span>
+                </button>
+
                 <button type="button" id="btnDrawerPrint" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 px-3 rounded-lg text-left transition cursor-pointer flex items-center gap-2">
                     <span>🖨️</span>
                     <span>Cetak / Print</span>
@@ -1029,29 +1113,115 @@
                 </button>
             </div>
             <div class="space-y-2.5">
-                <button
-                    type="button"
-                    data-tc-location="TC_PUSAT_JAKARTA"
-                    class="btn-choose-tc-location w-full p-3 rounded-xl border-2 text-left transition cursor-pointer flex items-center justify-between"
-                >
-                    <div>
-                        <p class="text-xs font-extrabold text-slate-900 uppercase">TC Pusat Jakarta</p>
-                        <p class="text-[10px] text-slate-500 mt-0.5">Data Ceklis Nasi &amp; Uang Jajan Pusat Jakarta (Rp 15.000)</p>
-                    </div>
-                    <span class="tc-location-check text-xs font-extrabold text-cyan-700">✓ Aktif</span>
-                </button>
+                <div id="locationSelectListContainer" class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5"></div>
+            </div>
+        </div>
+    </div>
 
-                <button
-                    type="button"
-                    data-tc-location="TC_PANIMBANG"
-                    class="btn-choose-tc-location w-full p-3 rounded-xl border-2 text-left transition cursor-pointer flex items-center justify-between"
-                >
+    <!-- Modal Pengaturan (Kelola Lokasi TC & Ubah Nominal Rp) -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 no-print">
+        <div class="bg-white border border-slate-200 rounded-xl max-w-md w-full p-4 sm:p-5 shadow-2xl max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">⚙️</span>
                     <div>
-                        <p class="text-xs font-extrabold text-slate-900 uppercase">TC Panimbang</p>
-                        <p class="text-[10px] text-slate-500 mt-0.5">Data Ceklis Nasi &amp; Uang Jajan Panimbang (Rp 25.000)</p>
+                        <h3 class="text-sm font-extrabold text-slate-900 uppercase">Pengaturan Aplikasi</h3>
+                        <p class="text-[10px] text-slate-500">Kelola lokasi TC &amp; nominal tarif kolom Rp.</p>
                     </div>
-                    <span class="tc-location-check text-xs font-extrabold text-cyan-700 hidden">✓ Aktif</span>
+                </div>
+                <button type="button" id="btnCloseSettingsModal" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto space-y-4 pr-0.5">
+                <!-- Bagian 1: Pengaturan Nominal Kolom Rp -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <h4 class="text-xs font-extrabold text-slate-900 uppercase mb-2 flex items-center gap-1.5">
+                        <span>💰</span>
+                        <span>Ubah Nominal Kolom Rp</span>
+                    </h4>
+                    <form id="rateSettingsForm" class="space-y-2.5">
+                        <div>
+                            <label for="settingCateringRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                                TARIF CATERING (PER PORSI / CEKLIS)
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                <input 
+                                    type="number" 
+                                    id="settingCateringRateInput" 
+                                    min="0" 
+                                    step="500"
+                                    required
+                                    class="w-full pl-8 pr-3 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                                >
+                            </div>
+                        </div>
+                        <div>
+                            <label for="settingAllowanceRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                                TARIF UANG JAJAN (<span id="settingCurrentLocName" class="text-cyan-700">TC Pusat Jakarta</span>)
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                                <input 
+                                    type="number" 
+                                    id="settingAllowanceRateInput" 
+                                    min="0" 
+                                    step="500"
+                                    required
+                                    class="w-full pl-8 pr-3 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
+                                >
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+                            Simpan Perubahan Tarif Rp
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bagian 2: Tambah & Hapus Lokasi TC -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <h4 class="text-xs font-extrabold text-slate-900 uppercase mb-2 flex items-center gap-1.5">
+                        <span>📍</span>
+                        <span>Kelola Lokasi TC</span>
+                    </h4>
+                    <form id="addTcLocationForm" class="space-y-2 mb-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label for="newTcLocationNameInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                                    NAMA LOKASI TC
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="newTcLocationNameInput" 
+                                    placeholder="Contoh: TC Bandung" 
+                                    required
+                                    class="w-full px-2.5 py-1.5 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
+                                >
+                            </div>
+                            <div>
+                                <label for="newTcAllowanceRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                                    UANG JAJAN (RP)
+                                </label>
+                                <input 
+                                    type="number" 
+                                    id="newTcAllowanceRateInput" 
+                                    value="15000"
+                                    min="0"
+                                    step="500"
+                                    required
+                                    class="w-full px-2.5 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
+                                >
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2 px-3 rounded-lg text-xs font-extrabold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
+                            + Tambah Lokasi TC
+                        </button>
+                    </form>
+
+                    <div id="settingsTcLocationList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1637,11 +1807,11 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        const CATERING_UNIT_RATE = 13000;
+        let cateringUnitRate = 13000;
         const DEFAULT_FALLBACK_PIN = '11111';
 
-        // Konfigurasi Lokasi TC (TC Pusat Jakarta & TC Panimbang)
-        const TC_LOCATIONS = {
+        // Konfigurasi Default Lokasi TC (Dapat ditambah & dihapus melalui menu Pengaturan)
+        const DEFAULT_TC_LOCATIONS = {
             TC_PUSAT_JAKARTA: {
                 key: 'TC_PUSAT_JAKARTA',
                 label: 'TC Pusat Jakarta',
@@ -1654,23 +1824,88 @@
             }
         };
 
+        let TC_LOCATIONS = { ...DEFAULT_TC_LOCATIONS };
+        try {
+            const savedLocMapRaw = localStorage.getItem(`ceklis_tc_locations_map_${appId}`);
+            if (savedLocMapRaw) {
+                const parsedMap = JSON.parse(savedLocMapRaw);
+                if (parsedMap && typeof parsedMap === 'object' && Object.keys(parsedMap).length > 0) {
+                    TC_LOCATIONS = parsedMap;
+                }
+            }
+            const savedCateringRate = localStorage.getItem(`ceklis_catering_rate_${appId}`);
+            if (savedCateringRate && !isNaN(Number(savedCateringRate))) {
+                cateringUnitRate = Number(savedCateringRate);
+            }
+        } catch (_) {}
+
         let activeTcLocation = 'TC_PUSAT_JAKARTA';
         try {
             const savedLoc = localStorage.getItem(`ceklis_active_tc_location_${appId}`);
             if (savedLoc && TC_LOCATIONS[savedLoc]) {
                 activeTcLocation = savedLoc;
+            } else {
+                activeTcLocation = Object.keys(TC_LOCATIONS)[0] || 'TC_PUSAT_JAKARTA';
             }
         } catch (_) {}
 
+        function saveTcLocationsLocal() {
+            try {
+                localStorage.setItem(`ceklis_tc_locations_map_${appId}`, JSON.stringify(TC_LOCATIONS));
+                localStorage.setItem(`ceklis_catering_rate_${appId}`, String(cateringUnitRate));
+            } catch (_) {}
+        }
+
         function getActiveLocationInfo() {
-            return TC_LOCATIONS[activeTcLocation] || TC_LOCATIONS.TC_PUSAT_JAKARTA;
+            if (TC_LOCATIONS[activeTcLocation]) {
+                return TC_LOCATIONS[activeTcLocation];
+            }
+            const firstKey = Object.keys(TC_LOCATIONS)[0];
+            if (firstKey) {
+                activeTcLocation = firstKey;
+                return TC_LOCATIONS[firstKey];
+            }
+            return DEFAULT_TC_LOCATIONS.TC_PUSAT_JAKARTA;
         }
 
         function getActiveUnitRate() {
             if (activeAdminSubTab === 'UANG_JAJAN') {
-                return getActiveLocationInfo().allowanceRate;
+                return Number(getActiveLocationInfo().allowanceRate) || 0;
             }
-            return CATERING_UNIT_RATE;
+            return Number(cateringUnitRate) || 0;
+        }
+
+        function renderLocationSelectModalList() {
+            const container = document.getElementById('locationSelectListContainer');
+            if (!container) return;
+
+            const entries = Object.values(TC_LOCATIONS);
+            container.innerHTML = entries.map(loc => {
+                const isSelected = loc.key === activeTcLocation;
+                const borderCls = isSelected
+                    ? 'border-cyan-600 bg-cyan-50/70'
+                    : 'border-slate-200 bg-white hover:bg-slate-50';
+                return `
+                    <button
+                        type="button"
+                        data-tc-location="${escapeHtml(loc.key)}"
+                        class="btn-choose-tc-location w-full p-3 rounded-xl border-2 text-left transition cursor-pointer flex items-center justify-between ${borderCls}"
+                    >
+                        <div class="min-w-0 pr-2">
+                            <p class="text-xs font-extrabold text-slate-900 uppercase truncate">${escapeHtml(loc.label)}</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Data Ceklis Nasi &amp; Uang Jajan (${formatRupiah(loc.allowanceRate)})</p>
+                        </div>
+                        <span class="tc-location-check text-xs font-extrabold text-cyan-700 shrink-0 ${isSelected ? '' : 'hidden'}">✓ Aktif</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('.btn-choose-tc-location').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetLoc = btn.getAttribute('data-tc-location');
+                    switchTcLocation(targetLoc);
+                });
+            });
         }
 
         function updateLocationBadgesUI() {
@@ -1682,21 +1917,7 @@
             if (adminLbl) adminLbl.textContent = locInfo.label;
             if (drawerLbl) drawerLbl.textContent = locInfo.label;
 
-            document.querySelectorAll('.btn-choose-tc-location').forEach(btn => {
-                const btnLoc = btn.getAttribute('data-tc-location');
-                const checkBadge = btn.querySelector('.tc-location-check');
-                const isSelected = btnLoc === activeTcLocation;
-                if (isSelected) {
-                    btn.classList.add('border-cyan-600', 'bg-cyan-50/70');
-                    btn.classList.remove('border-slate-200', 'bg-white', 'hover:bg-slate-50');
-                    if (checkBadge) checkBadge.classList.remove('hidden');
-                } else {
-                    btn.classList.remove('border-cyan-600', 'bg-cyan-50/70');
-                    btn.classList.add('border-slate-200', 'bg-white', 'hover:bg-slate-50');
-                    if (checkBadge) checkBadge.classList.add('hidden');
-                }
-            });
-
+            renderLocationSelectModalList();
             applyAdminSubTabMode();
         }
 
@@ -1962,8 +2183,203 @@
             ? doc(db, 'artifacts', appId, 'public', 'data', 'checklist_archives', archiveId)
             : doc(db, 'artifacts', appId, 'public', 'data', `checklist_archives_${activeTcLocation.toLowerCase()}`, archiveId);
 
+        const getGlobalSettingsDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'checklist_meta', 'global_settings');
+
         // =====================================================================
-        // MODAL PEMILIH LOKASI TC (TC PUSAT JAKARTA & TC PANIMBANG)
+        // MODAL PENGATURAN (KELOLA LOKASI TC & UBAH NOMINAL KOLOM RP)
+        // =====================================================================
+        const settingsModal = document.getElementById('settingsModal');
+
+        function renderSettingsLocationList() {
+            const container = document.getElementById('settingsTcLocationList');
+            if (!container) return;
+
+            const entries = Object.values(TC_LOCATIONS);
+            if (entries.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-slate-500 text-center py-2">Belum ada lokasi TC.</p>`;
+                return;
+            }
+
+            container.innerHTML = entries.map(loc => {
+                const isActive = loc.key === activeTcLocation;
+                const canDelete = entries.length > 1;
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-white border ${isActive ? 'border-cyan-400 bg-cyan-50/40' : 'border-slate-200'} rounded-lg px-2.5 py-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-xs font-extrabold text-slate-900 uppercase truncate">${escapeHtml(loc.label)}</p>
+                                ${isActive ? '<span class="text-[9px] font-bold bg-cyan-100 text-cyan-800 px-1.5 py-0.5 rounded">Aktif</span>' : ''}
+                            </div>
+                            <p class="text-[10px] font-semibold text-slate-500">Uang Jajan: ${formatRupiah(loc.allowanceRate)}</p>
+                        </div>
+                        ${canDelete ? `
+                            <button 
+                                type="button" 
+                                onclick="handleDeleteTcLocation('${escapeHtml(loc.key)}')" 
+                                class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer shrink-0"
+                            >
+                                Hapus
+                            </button>
+                        ` : `
+                            <span class="text-[9px] font-semibold text-slate-400 shrink-0">Minimal 1</span>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openSettingsModal() {
+            closeNavDrawer();
+            const locInfo = getActiveLocationInfo();
+            const cateringInput = document.getElementById('settingCateringRateInput');
+            const allowanceInput = document.getElementById('settingAllowanceRateInput');
+            const currentLocSpan = document.getElementById('settingCurrentLocName');
+
+            if (cateringInput) cateringInput.value = Number(cateringUnitRate) || 0;
+            if (allowanceInput) allowanceInput.value = Number(locInfo.allowanceRate) || 0;
+            if (currentLocSpan) currentLocSpan.textContent = locInfo.label;
+
+            renderSettingsLocationList();
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        }
+
+        document.getElementById('btnDrawerSettings')?.addEventListener('click', openSettingsModal);
+        document.getElementById('btnCloseSettingsModal')?.addEventListener('click', closeSettingsModal);
+        settingsModal?.addEventListener('click', (e) => {
+            if (e.target === settingsModal) closeSettingsModal();
+        });
+
+        async function persistGlobalSettingsToFirestore() {
+            saveTcLocationsLocal();
+            if (!currentUser) return;
+            setConnectionStatus('SYNCING');
+            try {
+                await setDoc(getGlobalSettingsDocRef(), {
+                    cateringUnitRate: Number(cateringUnitRate) || 0,
+                    tcLocations: TC_LOCATIONS,
+                    updatedAt: Date.now(),
+                    updatedBy: getCurrentActorLabel()
+                }, { merge: true });
+                setConnectionStatus('ONLINE');
+            } catch (_) {
+                setConnectionStatus('OFFLINE');
+            }
+        }
+
+        document.getElementById('rateSettingsForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newCateringVal = parseInt(document.getElementById('settingCateringRateInput').value, 10);
+            const newAllowanceVal = parseInt(document.getElementById('settingAllowanceRateInput').value, 10);
+
+            if (isNaN(newCateringVal) || newCateringVal < 0 || isNaN(newAllowanceVal) || newAllowanceVal < 0) {
+                showToast("Masukkan nominal Rp yang valid", true);
+                return;
+            }
+
+            cateringUnitRate = newCateringVal;
+            if (TC_LOCATIONS[activeTcLocation]) {
+                TC_LOCATIONS[activeTcLocation].allowanceRate = newAllowanceVal;
+            }
+
+            updateLocationBadgesUI();
+            renderSettingsLocationList();
+            if (isAdminLoggedIn) renderTable([]);
+            await persistGlobalSettingsToFirestore();
+            showToast(`Nominal kolom Rp berhasil diperbarui`);
+        });
+
+        document.getElementById('addTcLocationForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const rawName = document.getElementById('newTcLocationNameInput').value.trim();
+            const rawRate = parseInt(document.getElementById('newTcAllowanceRateInput').value, 10);
+
+            if (!rawName) {
+                showToast("Masukkan nama lokasi TC terlebih dahulu", true);
+                return;
+            }
+            if (isNaN(rawRate) || rawRate < 0) {
+                showToast("Masukkan nominal uang jajan yang valid", true);
+                return;
+            }
+
+            const locKey = rawName
+                .toUpperCase()
+                .replace(/[^A-Z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '');
+
+            if (!locKey) {
+                showToast("Nama lokasi TC tidak valid", true);
+                return;
+            }
+
+            if (TC_LOCATIONS[locKey]) {
+                showToast(`Lokasi "${rawName}" sudah ada dalam daftar`, true);
+                return;
+            }
+
+            TC_LOCATIONS[locKey] = {
+                key: locKey,
+                label: rawName,
+                allowanceRate: rawRate
+            };
+
+            document.getElementById('newTcLocationNameInput').value = '';
+            document.getElementById('newTcAllowanceRateInput').value = '15000';
+
+            updateLocationBadgesUI();
+            renderSettingsLocationList();
+            await persistGlobalSettingsToFirestore();
+            showToast(`Lokasi "${rawName}" berhasil ditambahkan`);
+        });
+
+        window.handleDeleteTcLocation = function(locKey) {
+            const targetLoc = TC_LOCATIONS[locKey];
+            if (!targetLoc) return;
+
+            const allKeys = Object.keys(TC_LOCATIONS);
+            if (allKeys.length <= 1) {
+                showToast("Minimal harus tersisa 1 lokasi TC", true);
+                return;
+            }
+
+            openConfirmPopup({
+                title: 'Hapus Lokasi TC?',
+                message: `Apakah Anda yakin ingin menghapus lokasi "${targetLoc.label}" dari daftar pilihan lokasi TC?`,
+                detail: `Lokasi: ${targetLoc.label} • Uang Jajan: ${formatRupiah(targetLoc.allowanceRate)}`,
+                confirmText: 'Ya, Hapus Lokasi',
+                confirmClass: 'bg-rose-600 hover:bg-rose-700 text-white',
+                onConfirm: async () => {
+                    delete TC_LOCATIONS[locKey];
+                    const remainingKeys = Object.keys(TC_LOCATIONS);
+
+                    if (activeTcLocation === locKey && remainingKeys.length > 0) {
+                        await switchTcLocation(remainingKeys[0]);
+                    } else {
+                        updateLocationBadgesUI();
+                    }
+
+                    const locInfo = getActiveLocationInfo();
+                    const allowanceInput = document.getElementById('settingAllowanceRateInput');
+                    const currentLocSpan = document.getElementById('settingCurrentLocName');
+                    if (allowanceInput) allowanceInput.value = Number(locInfo.allowanceRate) || 0;
+                    if (currentLocSpan) currentLocSpan.textContent = locInfo.label;
+
+                    renderSettingsLocationList();
+                    await persistGlobalSettingsToFirestore();
+                    showToast(`Lokasi "${targetLoc.label}" berhasil dihapus`);
+                }
+            });
+        };
+
+        // =====================================================================
+        // MODAL PEMILIH LOKASI TC
         // =====================================================================
         const locationSelectModal = document.getElementById('locationSelectModal');
 
@@ -2281,6 +2697,7 @@
             setConnectionStatus('ONLINE');
 
             setupPresenceHeartbeat();
+            subscribeToGlobalSettings();
             subscribeToBoardMeta();
             subscribeToParticipants();
             subscribeToAdmins();
@@ -2289,57 +2706,53 @@
 
         function setupPresenceHeartbeat() {
             if (!currentUser) return;
-            const myPresenceRef = getPresenceDocRef(currentUser.uid);
+            const presenceRef = getPresenceDocRef(currentUser.uid);
 
-            const pingPresence = async () => {
+            const sendHeartbeat = () => {
                 if (!currentUser) return;
-                try {
-                    await setDoc(myPresenceRef, {
-                        uid: currentUser.uid,
-                        lastSeen: Date.now()
-                    }, { merge: true });
-                } catch (_) {}
+                setDoc(presenceRef, {
+                    uid: currentUser.uid,
+                    actor: getCurrentActorLabel(),
+                    lastSeen: Date.now()
+                }, { merge: true }).catch(() => {});
             };
 
-            const cleanupStalePresence = async () => {
-                if (!currentUser || !isAdminLoggedIn) return;
-                try {
-                    const snap = await getDocs(getPresenceColRef());
-                    const staleCutoff = Date.now() - (10 * 60 * 1000);
-                    const staleIds = [];
-                    snap.forEach(d => {
-                        const data = d.data();
-                        if (d.id !== currentUser.uid && (!data || !data.lastSeen || data.lastSeen < staleCutoff)) {
-                            staleIds.push(d.id);
-                        }
-                    });
-                    if (staleIds.length > 0) {
-                        await commitChunkedOperations(staleIds, (batch, staleId) => {
-                            batch.delete(getPresenceDocRef(staleId));
-                        });
-                    }
-                } catch (_) {}
-            };
-
-            pingPresence();
-            cleanupStalePresence();
-            clearInterval(presenceInterval);
-            presenceInterval = setInterval(() => {
-                pingPresence();
-                cleanupStalePresence();
-            }, 25000);
+            sendHeartbeat();
+            if (presenceInterval) clearInterval(presenceInterval);
+            presenceInterval = setInterval(sendHeartbeat, 25000);
 
             onSnapshot(getPresenceColRef(), (snapshot) => {
                 const now = Date.now();
                 let activeCount = 0;
-                snapshot.forEach(docSnap => {
+                snapshot.forEach((docSnap) => {
                     const data = docSnap.data();
-                    if (data && data.lastSeen && (now - data.lastSeen) < 65000) {
+                    if (data && typeof data.lastSeen === 'number' && (now - data.lastSeen) < 65000) {
                         activeCount++;
                     }
                 });
                 const countEl = document.getElementById('onlineUsersCount');
-                if (countEl) countEl.textContent = Math.max(1, activeCount);
+                if (countEl) countEl.textContent = String(Math.max(1, activeCount));
+            }, () => {});
+        }
+
+        function subscribeToGlobalSettings() {
+            if (!currentUser) return;
+            onSnapshot(getGlobalSettingsDocRef(), (docSnap) => {
+                if (!docSnap.exists()) return;
+                const data = docSnap.data();
+                if (typeof data.cateringUnitRate === 'number' && data.cateringUnitRate >= 0) {
+                    cateringUnitRate = data.cateringUnitRate;
+                }
+                if (data.tcLocations && typeof data.tcLocations === 'object' && Object.keys(data.tcLocations).length > 0) {
+                    TC_LOCATIONS = data.tcLocations;
+                    if (!TC_LOCATIONS[activeTcLocation]) {
+                        activeTcLocation = Object.keys(TC_LOCATIONS)[0];
+                    }
+                }
+                saveTcLocationsLocal();
+                updateLocationBadgesUI();
+                renderSettingsLocationList();
+                if (isAdminLoggedIn) renderTable([]);
             });
         }
 
@@ -4096,8 +4509,8 @@
                         no: idx + 1,
                         name: p.name,
                         count,
-                        rate: CATERING_UNIT_RATE,
-                        total: count * CATERING_UNIT_RATE,
+                        rate: cateringUnitRate,
+                        total: count * cateringUnitRate,
                         ket: p.ket || '',
                         ttdDataUrl: p.ttdDataUrl || ''
                     };
@@ -4108,7 +4521,7 @@
                 openConfirmPopup({
                     title: `Konfirmasi Simpan Arsip (${getActiveLocationInfo().label})`,
                     message: 'Simpan snapshot data rekapitulasi ke Arsip Rekapan lalu kosongkan semua nama, ceklis, TTD, KET, dan pesanan harian?',
-                    detail: `Periode: ${currentPeriodText} • Peserta: ${participantsData.length} • Total: ${formatRupiah(totalChecks * CATERING_UNIT_RATE)}`,
+                    detail: `Periode: ${currentPeriodText} • Peserta: ${participantsData.length} • Total: ${formatRupiah(totalChecks * cateringUnitRate)}`,
                     confirmText: 'Ya, Simpan & Kosongkan',
                     confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
                     onConfirm: async () => {
@@ -4126,7 +4539,7 @@
                                 savedBy: loggedInAdminName,
                                 totalParticipants: participantsData.length,
                                 totalChecks,
-                                totalAmount: totalChecks * CATERING_UNIT_RATE,
+                                totalAmount: totalChecks * cateringUnitRate,
                                 rows: snapshotRows,
                                 dailyOrdersSnapshot: { ...dailyOrdersData },
                                 statusMarksSnapshot: JSON.parse(JSON.stringify(statusMarksMap || {}))
@@ -4140,7 +4553,7 @@
                                 savedBy: loggedInAdminName,
                                 totalParticipants: participantsData.length,
                                 totalChecks,
-                                totalAmount: totalChecks * CATERING_UNIT_RATE,
+                                totalAmount: totalChecks * cateringUnitRate,
                                 rows: snapshotRows,
                                 dailyOrdersSnapshot: { ...dailyOrdersData },
                                 statusMarksSnapshot: JSON.parse(JSON.stringify(statusMarksMap || {}))
@@ -5325,4 +5738,4 @@
         } catch (_) {}
     </script>
 </body>
-                </html>
+                        </html>
