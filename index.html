@@ -201,17 +201,6 @@
             background-color: #f43f5e;
         }
 
-        .status-marked-cuti .custom-checkbox {
-            border-color: #4f46e5;
-        }
-        .status-marked-cuti .custom-checkbox:not(:checked)::before {
-            content: "";
-            width: 7px;
-            height: 7px;
-            border-radius: 9999px;
-            background-color: #6366f1;
-        }
-
         .status-marked-resign .custom-checkbox {
             border-color: #9333ea;
         }
@@ -238,7 +227,6 @@
         .status-marked-izin .custom-checkbox:checked::before,
         .status-marked-sakit .custom-checkbox:checked::before,
         .status-marked-alfa .custom-checkbox:checked::before,
-        .status-marked-cuti .custom-checkbox:checked::before,
         .status-marked-resign .custom-checkbox:checked::before,
         .status-marked-lulus .custom-checkbox:checked::before {
             content: "";
@@ -253,7 +241,6 @@
         .status-marked-izin .custom-checkbox:checked::before { background-color: #14b8a6; }
         .status-marked-sakit .custom-checkbox:checked::before { background-color: #f59e0b; }
         .status-marked-alfa .custom-checkbox:checked::before { background-color: #f43f5e; }
-        .status-marked-cuti .custom-checkbox:checked::before { background-color: #6366f1; }
         .status-marked-resign .custom-checkbox:checked::before { background-color: #a855f7; }
         .status-marked-lulus .custom-checkbox:checked::before { background-color: #2563eb; }
 
@@ -848,10 +835,6 @@
                         <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
                     </button>
 
-                    <span id="connectionBadge" aria-label="Status Koneksi" title="Menghubungkan..." class="inline-flex items-center justify-center w-6 h-7 rounded-md bg-white border border-slate-200 shrink-0">
-                        <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                    </span>
-
                     <button
                         type="button"
                         id="btnUndoAction"
@@ -910,9 +893,6 @@
             <!-- Bar Judul, Periode & Legenda Warna Status -->
             <div class="mb-1.5 px-0.5 flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 no-print">
                 <div>
-                    <h1 id="tableSectionTitle" class="hidden text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-900 leading-tight">
-                        Rekapan Pembayaran Catering — TC Pusat Jakarta
-                    </h1>
                     <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
                         <button 
                             type="button" 
@@ -922,6 +902,9 @@
                             <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
                             <span>Atur</span>
                         </button>
+                        <span id="connectionBadge" aria-label="Status Koneksi" title="Menghubungkan..." class="inline-flex items-center justify-center shrink-0">
+                            <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                        </span>
                         <p id="tableSectionPeriod" class="text-[10px] sm:text-[11px] font-semibold text-slate-600 leading-tight">
                             Periode : -
                         </p>
@@ -1170,7 +1153,7 @@
                     <form id="rateSettingsForm" class="space-y-2.5">
                         <div>
                             <label for="settingCateringRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
-                                TARIF CATERING (PER PORSI / CEKLIS)
+                                TARIF CATERING (<span id="settingCurrentCateringLocName" class="text-emerald-700">TC Pusat Jakarta</span>)
                             </label>
                             <div class="relative">
                                 <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
@@ -1213,17 +1196,31 @@
                         <span>Kelola Lokasi TC</span>
                     </h4>
                     <form id="addTcLocationForm" class="space-y-2 mb-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label for="newTcLocationNameInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                                NAMA LOKASI TC
+                            </label>
+                            <input 
+                                type="text" 
+                                id="newTcLocationNameInput" 
+                                placeholder="Contoh: TC Bandung" 
+                                required
+                                class="w-full px-2.5 py-1.5 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
+                            >
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label for="newTcLocationNameInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
-                                    NAMA LOKASI TC
+                                <label for="newTcCateringRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">
+                                    CATERING (RP)
                                 </label>
                                 <input 
-                                    type="text" 
-                                    id="newTcLocationNameInput" 
-                                    placeholder="Contoh: TC Bandung" 
+                                    type="number" 
+                                    id="newTcCateringRateInput" 
+                                    value="13000"
+                                    min="0"
+                                    step="500"
                                     required
-                                    class="w-full px-2.5 py-1.5 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
+                                    class="w-full px-2.5 py-1.5 text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600"
                                 >
                             </div>
                             <div>
@@ -1270,6 +1267,20 @@
                         required 
                         class="w-full px-3 py-2 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-cyan-600"
                     >
+                </div>
+                <div>
+                    <label for="editTcCateringRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">TARIF CATERING (RP)</label>
+                    <div class="relative">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">Rp</span>
+                        <input 
+                            type="number" 
+                            id="editTcCateringRateInput" 
+                            min="0" 
+                            step="500" 
+                            required 
+                            class="w-full pl-8 pr-3 py-2 text-xs font-extrabold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600"
+                        >
+                    </div>
                 </div>
                 <div>
                     <label for="editTcAllowanceRateInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">TARIF UANG JAJAN (RP)</label>
@@ -1554,11 +1565,7 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-100">
-                <button type="button" id="btnSyncLocalArchiveBackup" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 inline-flex items-center gap-1.5 transition cursor-pointer">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    <span>Sinkronkan Cadangan Lokal</span>
-                </button>
-                <button type="button" id="btnFooterCloseArchiveModal" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                <button type="button" id="btnFooterCloseArchiveModal" class="ml-auto px-4 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
                     Tutup
                 </button>
             </div>
@@ -1581,35 +1588,6 @@
                     Batal
                 </button>
             </div>
-        </div>
-    </div>
-
-    <div id="archiveEditRangeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80">
-        <div class="bg-white border border-slate-200 rounded-xl max-w-sm w-full p-4 shadow-2xl">
-            <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-100">
-                <h3 class="text-sm font-extrabold text-slate-900">Edit Rentang Arsip</h3>
-                <button type="button" id="btnCloseArchiveEditRange" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form id="archiveEditRangeForm" class="space-y-3">
-                <div>
-                    <label for="editArchiveStartInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">MULAI TANGGAL</label>
-                    <input type="date" id="editArchiveStartInput" required class="w-full px-2.5 py-1.5 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
-                </div>
-                <div>
-                    <label for="editArchiveEndInput" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">SELESAI TANGGAL</label>
-                    <input type="date" id="editArchiveEndInput" required class="w-full px-2.5 py-1.5 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600">
-                </div>
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" id="btnCancelArchiveEditRange" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white cursor-pointer">
-                        Simpan Rentang
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 
@@ -1732,10 +1710,6 @@
                 Pilih tindakan untuk seluruh peserta pada periode aktif:
             </p>
             <div class="space-y-2">
-                <button type="button" id="btnTriggerAutoPlotFromModal" class="w-full py-2.5 px-3 rounded-lg text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-slate-950 transition cursor-pointer flex items-center justify-center gap-1.5">
-                    <span>⚡</span>
-                    <span>Ploting Otomatis Sesuai Pesanan</span>
-                </button>
                 <button type="button" id="btnTriggerCheckAllFromModal" class="w-full py-2.5 px-3 rounded-lg text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
                     <span>☑️</span>
                     <span>Ceklis Semua Kotak</span>
@@ -1792,34 +1766,6 @@
                 </button>
                 <button type="button" id="btnGeneralConfirmOk" class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
                     Ya, Konfirmasi
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div id="quickActionMenuModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75">
-        <div class="bg-white border border-slate-300 rounded-xl max-w-xs w-full p-4 shadow-2xl">
-            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200">
-                <h3 class="text-sm font-extrabold text-slate-900">Menu Aksi Cepat</h3>
-                <button type="button" id="btnCloseQuickActionMenu" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div class="space-y-2">
-                <button type="button" data-status-category="IZIN" class="btn-select-status-category w-full py-2.5 px-3 rounded-lg text-xs font-extrabold uppercase bg-teal-600 hover:bg-teal-700 text-white transition cursor-pointer">
-                    IZIN
-                </button>
-                <button type="button" data-status-category="SAKIT" class="btn-select-status-category w-full py-2.5 px-3 rounded-lg text-xs font-extrabold uppercase bg-amber-500 hover:bg-amber-600 text-white transition cursor-pointer">
-                    SAKIT
-                </button>
-                <button type="button" data-status-category="ALFA" class="btn-select-status-category w-full py-2.5 px-3 rounded-lg text-xs font-extrabold uppercase bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">
-                    ALFA
-                </button>
-                <button type="button" data-status-category="RESIGN" class="btn-select-status-category w-full py-2.5 px-3 rounded-lg text-xs font-extrabold uppercase bg-purple-600 hover:bg-purple-700 text-white transition cursor-pointer">
-                    RESIGN
-                </button>
-                <button type="button" data-status-category="LULUS" class="btn-select-status-category w-full py-2.5 px-3 rounded-lg text-xs font-extrabold uppercase bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer">
-                    LULUS
                 </button>
             </div>
         </div>
@@ -1992,11 +1938,13 @@
             TC_PUSAT_JAKARTA: {
                 key: 'TC_PUSAT_JAKARTA',
                 label: 'TC Pusat Jakarta',
+                cateringRate: 13000,
                 allowanceRate: 15000
             },
             TC_PANIMBANG: {
                 key: 'TC_PANIMBANG',
                 label: 'TC Panimbang',
+                cateringRate: 13000,
                 allowanceRate: 25000
             }
         };
@@ -2014,6 +1962,11 @@
             if (savedCateringRate && !isNaN(Number(savedCateringRate))) {
                 cateringUnitRate = Number(savedCateringRate);
             }
+            Object.values(TC_LOCATIONS).forEach(loc => {
+                if (typeof loc.cateringRate !== 'number' || isNaN(loc.cateringRate)) {
+                    loc.cateringRate = cateringUnitRate;
+                }
+            });
         } catch (_) {}
 
         let activeTcLocation = 'TC_PUSAT_JAKARTA';
@@ -2029,7 +1982,7 @@
         function saveTcLocationsLocal() {
             try {
                 localStorage.setItem(`ceklis_tc_locations_map_${appId}`, JSON.stringify(TC_LOCATIONS));
-                localStorage.setItem(`ceklis_catering_rate_${appId}`, String(cateringUnitRate));
+                localStorage.setItem(`ceklis_catering_rate_${appId}`, String(getActiveLocationCateringRate()));
             } catch (_) {}
         }
 
@@ -2045,11 +1998,19 @@
             return DEFAULT_TC_LOCATIONS.TC_PUSAT_JAKARTA;
         }
 
+        function getActiveLocationCateringRate(locKey = activeTcLocation) {
+            const loc = TC_LOCATIONS[locKey];
+            if (loc && typeof loc.cateringRate === 'number' && !isNaN(loc.cateringRate)) {
+                return Number(loc.cateringRate);
+            }
+            return Number(cateringUnitRate) || 0;
+        }
+
         function getActiveUnitRate() {
             if (activeAdminSubTab === 'UANG_JAJAN') {
                 return Number(getActiveLocationInfo().allowanceRate) || 0;
             }
-            return Number(cateringUnitRate) || 0;
+            return getActiveLocationCateringRate();
         }
 
         function renderLocationSelectModalList() {
@@ -2059,6 +2020,7 @@
             const entries = Object.values(TC_LOCATIONS);
             container.innerHTML = entries.map(loc => {
                 const isSelected = loc.key === activeTcLocation;
+                const locCateringRate = getActiveLocationCateringRate(loc.key);
                 const borderCls = isSelected
                     ? 'border-cyan-600 bg-cyan-50/70'
                     : 'border-slate-200 bg-white hover:bg-slate-50';
@@ -2070,7 +2032,7 @@
                     >
                         <div class="min-w-0 pr-2">
                             <p class="text-xs font-extrabold text-slate-900 uppercase truncate">${escapeHtml(loc.label)}</p>
-                            <p class="text-[10px] text-slate-500 mt-0.5">Data Ceklis Nasi &amp; Uang Jajan (${formatRupiah(loc.allowanceRate)})</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Catering: ${formatRupiah(locCateringRate)} &bull; Uang Jajan: ${formatRupiah(loc.allowanceRate)}</p>
                         </div>
                         <span class="tc-location-check text-xs font-extrabold text-cyan-700 shrink-0 ${isSelected ? '' : 'hidden'}">✓ Aktif</span>
                     </button>
@@ -2110,7 +2072,6 @@
         let selectedStatusDays = new Set();
         let selectedQuickCheckDays = new Set();
         let activeArchiveForOpen = null;
-        let activeArchiveForEditRange = null;
         let isViewingArchiveMode = false;
         let activeArchiveId = null;
         let isArchiveReadOnly = false;
@@ -2122,7 +2083,6 @@
         let pendingCancelCallback = null;
         let boardTitle = 'CEKLIS HARIAN BERSAMA';
         let presenceInterval = null;
-        let clearedAfterArchive = false;
         let isArchivingInProgress = false;
 
         let unsubMetaListener = null;
@@ -2228,10 +2188,6 @@
                     btnRedo.className = 'btn-3d bg-slate-200 text-slate-400 font-extrabold text-[10px] h-7 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-not-allowed leading-none shrink-0';
                 }
             }
-        }
-
-        function updateUndoButtonUI() {
-            updateUndoRedoButtonsUI();
         }
 
         function pushUndoSnapshot(label = 'Perubahan terakhir', clearRedo = true) {
@@ -2445,6 +2401,7 @@
                         onConfirm: async () => {
                             setConnectionStatus('SYNCING');
                             try {
+                                const locCateringRate = getActiveLocationCateringRate();
                                 const updatedRows = participantsData.map((p, i) => {
                                     const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks?.[k] ? 1 : 0), 0);
                                     return {
@@ -2452,8 +2409,8 @@
                                         name: p.name,
                                         checks: p.checks || getEmptyChecksObject(),
                                         count,
-                                        rate: cateringUnitRate,
-                                        total: count * cateringUnitRate,
+                                        rate: locCateringRate,
+                                        total: count * locCateringRate,
                                         ket: p.ket || '',
                                         ttdDataUrl: p.ttdDataUrl || ''
                                     };
@@ -2496,6 +2453,7 @@
                         try {
                             pushUndoSnapshot(`Simpan Arsip & Kosongkan Dashboard (${periodLbl})`);
 
+                            const locCateringRate = getActiveLocationCateringRate();
                             const archiveRows = participantsData.map((p, i) => {
                                 const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks?.[k] ? 1 : 0), 0);
                                 const allowanceDays = getParticipantAllowanceDayCount(p.checks);
@@ -2505,8 +2463,8 @@
                                     checks: p.checks || getEmptyChecksObject(),
                                     count,
                                     allowanceDays,
-                                    rate: cateringUnitRate,
-                                    total: count * cateringUnitRate,
+                                    rate: locCateringRate,
+                                    total: count * locCateringRate,
                                     ket: p.ket || '',
                                     ttdDataUrl: p.ttdDataUrl || ''
                                 };
@@ -2544,7 +2502,6 @@
                             await setDoc(getMetaDocRef(), {
                                 dailyOrders: {},
                                 statusMarks: {},
-                                clearedAfterArchive: true,
                                 updatedAt: Date.now(),
                                 updatedBy: getCurrentActorLabel()
                             }, { merge: true });
@@ -2576,20 +2533,31 @@
                 const savedDateStr = arc.savedAt
                     ? new Date(arc.savedAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                     : '-';
+                const totalPeserta = arc.totalParticipants || (Array.isArray(arc.rows) ? arc.rows.length : 0);
+                const totalCeklis = arc.totalChecks || 0;
+                const totalRp = formatRupiah(arc.totalAmount || 0);
+
                 return `
-                    <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="border border-slate-200 rounded-xl p-3 bg-white shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-slate-900 uppercase truncate">${escapeHtml(arc.periodLabel || 'Periode Tanpa Judul')}</p>
-                            <p class="text-[10px] text-slate-500 mt-0.5">
-                                ${arc.totalParticipants} Peserta • ${arc.totalChecks} Ceklis • <strong class="text-emerald-700">${formatRupiah(arc.totalAmount)}</strong>
+                            <p class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase truncate">
+                                ${escapeHtml(arc.periodLabel || 'Periode Arsip')}
                             </p>
-                            <p class="text-[9px] text-slate-400 mt-0.5">Disimpan: ${savedDateStr} oleh ${escapeHtml(arc.savedBy || 'ADMIN')}</p>
+                            <p class="text-[11px] font-bold text-slate-600 mt-0.5">
+                                ${totalPeserta} Peserta &bull; ${totalCeklis} Ceklis &bull; <span class="text-emerald-700">${totalRp}</span>
+                            </p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">
+                                Disimpan: ${savedDateStr} oleh ${escapeHtml(arc.savedBy || 'ADMIN')}
+                            </p>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
                             <button type="button" onclick="promptOpenArchive('${arc.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold bg-cyan-600 hover:bg-cyan-700 text-white cursor-pointer">
                                 Buka
                             </button>
                             ${!isAdminReadOnlyMode ? `
+                                <button type="button" onclick="promptRestoreArchiveToActive('${arc.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                                    Pulihkan ke Aktif
+                                </button>
                                 <button type="button" onclick="promptDeleteArchive('${arc.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer">
                                     Hapus
                                 </button>
@@ -2603,82 +2571,112 @@
         const archiveModal = document.getElementById('archiveModal');
         const archiveOpenModeModal = document.getElementById('archiveOpenModeModal');
 
-        document.getElementById('btnOpenArchiveModal')?.addEventListener('click', () => {
+        function openArchiveModal() {
             closeNavDrawer();
             renderArchiveList();
-            archiveModal.classList.remove('hidden');
-            archiveModal.classList.add('flex');
+            archiveModal?.classList.remove('hidden');
+            archiveModal?.classList.add('flex');
             lucide.createIcons();
-        });
+        }
 
-        const closeArchiveModal = () => {
-            archiveModal.classList.add('hidden');
-            archiveModal.classList.remove('flex');
-        };
+        function closeArchiveModal() {
+            archiveModal?.classList.add('hidden');
+            archiveModal?.classList.remove('flex');
+        }
+
+        function closeArchiveOpenModeModal() {
+            activeArchiveForOpen = null;
+            archiveOpenModeModal?.classList.add('hidden');
+            archiveOpenModeModal?.classList.remove('flex');
+        }
+
+        document.getElementById('btnOpenArchiveModal')?.addEventListener('click', openArchiveModal);
         document.getElementById('btnCloseArchiveModal')?.addEventListener('click', closeArchiveModal);
         document.getElementById('btnFooterCloseArchiveModal')?.addEventListener('click', closeArchiveModal);
+        archiveModal?.addEventListener('click', (e) => {
+            if (e.target === archiveModal) closeArchiveModal();
+        });
+
+        document.getElementById('btnCancelArchiveOpenMode')?.addEventListener('click', closeArchiveOpenModeModal);
+        archiveOpenModeModal?.addEventListener('click', (e) => {
+            if (e.target === archiveOpenModeModal) closeArchiveOpenModeModal();
+        });
 
         window.promptOpenArchive = function(archiveId) {
             const target = archivesList.find(a => a.id === archiveId);
             if (!target) return;
             activeArchiveForOpen = target;
-            document.getElementById('archiveOpenModePeriodLabel').textContent = target.periodLabel || '-';
-            closeArchiveModal();
-            archiveOpenModeModal.classList.remove('hidden');
-            archiveOpenModeModal.classList.add('flex');
+            const lbl = document.getElementById('archiveOpenModePeriodLabel');
+            if (lbl) lbl.textContent = target.periodLabel || 'Periode Arsip';
+            const btnEditArchive = document.getElementById('btnOpenArchiveEditable');
+            if (btnEditArchive) {
+                btnEditArchive.classList.toggle('hidden', isAdminReadOnlyMode);
+            }
+            archiveOpenModeModal?.classList.remove('hidden');
+            archiveOpenModeModal?.classList.add('flex');
         };
 
-        function loadArchiveIntoWorkspace(arc, readOnly) {
-            if (!arc) return;
+        function loadArchiveIntoWorkspace(target, readOnlyFlag) {
+            if (!target) return;
+            closeArchiveOpenModeModal();
+            closeArchiveModal();
+
             isViewingArchiveMode = true;
-            activeArchiveId = arc.id;
-            isArchiveReadOnly = readOnly || isAdminReadOnlyMode;
-            periodRange = { start: arc.startDate || '', end: arc.endDate || '' };
-            dailyOrdersData = { ...(arc.dailyOrdersSnapshot || {}) };
-            statusMarksMap = { ...(arc.statusMarksSnapshot || {}) };
-            participantsData = (arc.rows || []).map((r, i) => ({
-                id: `arc_row_${i}_${makeDeterministicParticipantId(r.name)}`,
-                name: (r.name || '').toUpperCase(),
-                checks: r.checks || getEmptyChecksObject(),
+            activeArchiveId = target.id;
+            isArchiveReadOnly = !!readOnlyFlag || isAdminReadOnlyMode;
+
+            periodRange = {
+                start: target.startDate || '',
+                end: target.endDate || ''
+            };
+            WEEK_DATES = getCurrentWeekDates(periodRange.start);
+            dailyOrdersData = target.dailyOrdersSnapshot && typeof target.dailyOrdersSnapshot === 'object'
+                ? { ...target.dailyOrdersSnapshot }
+                : {};
+            statusMarksMap = target.statusMarksSnapshot && typeof target.statusMarksSnapshot === 'object'
+                ? { ...target.statusMarksSnapshot }
+                : {};
+
+            const rows = Array.isArray(target.rows) ? target.rows : [];
+            participantsData = rows.map((r, idx) => ({
+                id: `arc_${target.id}_${idx}`,
+                name: String(r.name || '').toUpperCase(),
+                checks: {
+                    ...getEmptyChecksObject(),
+                    ...(r.checks && typeof r.checks === 'object' ? r.checks : {})
+                },
                 ket: r.ket || '',
                 ttdDataUrl: r.ttdDataUrl || '',
-                createdAt: i
+                createdAt: idx,
+                updatedAt: target.savedAt || 0,
+                updatedBy: target.savedBy || 'ARSIP'
             }));
 
             const banner = document.getElementById('archiveModeBanner');
             const bannerText = document.getElementById('archiveModeBannerText');
-            if (banner) {
+            if (banner && bannerText) {
+                bannerText.textContent = `ARSIP: ${target.periodLabel || 'Periode'} (${isArchiveReadOnly ? 'Lihat Saja' : 'Mode Edit'})`;
                 banner.classList.remove('hidden');
                 banner.classList.add('flex');
             }
-            if (bannerText) {
-                bannerText.textContent = `ARSIP: ${arc.periodLabel} (${isArchiveReadOnly ? 'Lihat Saja' : 'Mode Edit'})`;
-            }
 
             updateSaveArchiveButtonLabel();
-            syncPeriodInputsUI();
+            updateFormattedDateBadges();
+            updateUndoRedoButtonsUI();
             renderTable([]);
+            showToast(`Membuka arsip "${target.periodLabel || 'Periode'}"`);
         }
 
         document.getElementById('btnOpenArchiveReadOnly')?.addEventListener('click', () => {
-            archiveOpenModeModal.classList.add('hidden');
-            archiveOpenModeModal.classList.remove('flex');
-            loadArchiveIntoWorkspace(activeArchiveForOpen, true);
+            if (activeArchiveForOpen) loadArchiveIntoWorkspace(activeArchiveForOpen, true);
         });
 
         document.getElementById('btnOpenArchiveEditable')?.addEventListener('click', () => {
             if (isAdminReadOnlyMode) {
-                showToast("Akun Anda hanya memiliki akses Lihat Saja", true);
+                showToast("Mode Lihat Saja: tidak dapat mengedit data arsip", true);
                 return;
             }
-            archiveOpenModeModal.classList.add('hidden');
-            archiveOpenModeModal.classList.remove('flex');
-            loadArchiveIntoWorkspace(activeArchiveForOpen, false);
-        });
-
-        document.getElementById('btnCancelArchiveOpenMode')?.addEventListener('click', () => {
-            archiveOpenModeModal.classList.add('hidden');
-            archiveOpenModeModal.classList.remove('flex');
+            if (activeArchiveForOpen) loadArchiveIntoWorkspace(activeArchiveForOpen, false);
         });
 
         document.getElementById('btnExitArchiveMode')?.addEventListener('click', () => {
@@ -2691,28 +2689,214 @@
                 banner.classList.remove('flex');
             }
             updateSaveArchiveButtonLabel();
+            updateUndoRedoButtonsUI();
             subscribeToBoardMeta();
             subscribeToParticipants();
             showToast("Kembali ke data periode aktif");
         });
 
         window.promptDeleteArchive = function(archiveId) {
-            if (isAdminReadOnlyMode) return;
+            if (isAdminReadOnlyMode) {
+                showToast("Mode Lihat Saja: tidak dapat menghapus arsip", true);
+                return;
+            }
             const target = archivesList.find(a => a.id === archiveId);
             if (!target) return;
+
             openConfirmPopup({
                 title: 'Hapus Arsip Rekapan?',
-                message: 'Hapus permanen data arsip ini?',
-                detail: target.periodLabel || '-',
+                message: 'Arsip rekapan ini akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.',
+                detail: `${target.periodLabel || 'Periode Arsip'} • ${target.totalParticipants || 0} Peserta`,
                 confirmText: 'Ya, Hapus Arsip',
                 confirmClass: 'bg-rose-600 hover:bg-rose-700 text-white',
                 onConfirm: async () => {
                     if (!currentUser) return;
+                    setConnectionStatus('SYNCING');
                     try {
                         await deleteDoc(getArchiveDocRef(archiveId));
+                        if (activeArchiveId === archiveId) {
+                            document.getElementById('btnExitArchiveMode')?.click();
+                        }
+                        setConnectionStatus('ONLINE');
                         showToast("Arsip berhasil dihapus");
                     } catch (_) {
+                        setConnectionStatus('OFFLINE');
                         showToast("Gagal menghapus arsip", true);
+                    }
+                }
+            });
+        };
+
+        window.promptRestoreArchiveToActive = function(archiveId) {
+            if (isAdminReadOnlyMode) {
+                showToast("Mode Lihat Saja: tidak dapat memulihkan arsip", true);
+                return;
+            }
+            const target = archivesList.find(a => a.id === archiveId);
+            if (!target) return;
+
+            const hasCurrentActiveData = participantsData.length > 0 && !isViewingArchiveMode;
+            const currentActivePeriodLbl = formatPeriodLabel(periodRange.start, periodRange.end);
+
+            openConfirmPopup({
+                title: 'Pulihkan Arsip ke Periode Aktif?',
+                message: hasCurrentActiveData
+                    ? `Pemberitahuan: Data periode aktif sebelumnya (${currentActivePeriodLbl}) akan otomatis diarsipkan terlebih dahulu ke Arsip Rekapan agar tidak hilang, kemudian arsip "${target.periodLabel || 'Arsip'}" dipulihkan ke dashboard aktif dan dihapus dari daftar arsip.`
+                    : `Pemberitahuan: Apabila terdapat data periode sebelumnya pada dashboard aktif, data tersebut akan diarsipkan terlebih dahulu. Seluruh data peserta, ceklis, TTD, pesanan harian, dan rentang tanggal dari arsip "${target.periodLabel || 'Arsip'}" akan dipulihkan ke periode aktif dan dihapus dari daftar arsip.`,
+                detail: hasCurrentActiveData
+                    ? `Diarsipkan Otomatis: ${currentActivePeriodLbl} (${participantsData.length} Peserta) • Dipulihkan: ${target.periodLabel || 'Periode Arsip'} (${target.totalParticipants || (target.rows || []).length} Peserta)`
+                    : `Dipulihkan: ${target.periodLabel || 'Periode Arsip'} • ${target.totalParticipants || (target.rows || []).length} Peserta`,
+                confirmText: 'Ya, Arsipkan & Pulihkan',
+                confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                onConfirm: async () => {
+                    if (!currentUser) {
+                        showToast("Menunggu koneksi server...", true);
+                        return;
+                    }
+
+                    // Keluar dari mode pratinjau arsip jika sedang terbuka
+                    if (isViewingArchiveMode) {
+                        isViewingArchiveMode = false;
+                        activeArchiveId = null;
+                        isArchiveReadOnly = false;
+                        const banner = document.getElementById('archiveModeBanner');
+                        if (banner) {
+                            banner.classList.add('hidden');
+                            banner.classList.remove('flex');
+                        }
+                        updateSaveArchiveButtonLabel();
+                    }
+
+                    closeArchiveModal();
+                    pushUndoSnapshot(`Pulihkan Arsip (${target.periodLabel || 'Arsip'})`);
+                    setConnectionStatus('SYNCING');
+
+                    try {
+                        let autoArchivedCurrent = false;
+
+                        // Jika dashboard periode aktif saat ini memiliki data, simpan dulu ke Arsip Rekapan agar tidak hilang
+                        if (participantsData.length > 0) {
+                            const locCateringRate = getActiveLocationCateringRate();
+                            const currentArchiveRows = participantsData.map((p, i) => {
+                                const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks?.[k] ? 1 : 0), 0);
+                                const allowanceDays = getParticipantAllowanceDayCount(p.checks);
+                                return {
+                                    no: i + 1,
+                                    name: p.name,
+                                    checks: p.checks || getEmptyChecksObject(),
+                                    count,
+                                    allowanceDays,
+                                    rate: locCateringRate,
+                                    total: count * locCateringRate,
+                                    ket: p.ket || '',
+                                    ttdDataUrl: p.ttdDataUrl || ''
+                                };
+                            });
+                            const currTotalChecks = currentArchiveRows.reduce((s, r) => s + r.count, 0);
+                            const currTotalAmount = currentArchiveRows.reduce((s, r) => s + r.total, 0);
+
+                            await addDoc(getArchivesColRef(), {
+                                periodLabel: currentActivePeriodLbl,
+                                startDate: periodRange.start || '',
+                                endDate: periodRange.end || '',
+                                savedAt: Date.now(),
+                                savedBy: getCurrentActorLabel(),
+                                totalParticipants: currentArchiveRows.length,
+                                totalChecks: currTotalChecks,
+                                totalAmount: currTotalAmount,
+                                rows: currentArchiveRows,
+                                dailyOrdersSnapshot: dailyOrdersData,
+                                statusMarksSnapshot: statusMarksMap
+                            });
+                            autoArchivedCurrent = true;
+
+                            await commitChunkedOperations(participantsData, (batch, p) => {
+                                batch.delete(getParticipantDocRef(p.id));
+                            });
+                        }
+
+                        const rowsToRestore = Array.isArray(target.rows) ? target.rows : [];
+                        const baseTime = Date.now();
+                        const nameOccurrenceMap = new Map();
+
+                        const preparedDocs = rowsToRestore.map((r, idx) => {
+                            const cleanName = String(r.name || '').trim().toUpperCase();
+                            const countOcc = (nameOccurrenceMap.get(cleanName) || 0) + 1;
+                            nameOccurrenceMap.set(cleanName, countOcc);
+
+                            const baseId = makeDeterministicParticipantId(cleanName || `PESERTA_${idx + 1}`);
+                            const docId = countOcc > 1 ? `${baseId}_${countOcc}` : baseId;
+                            const restoredChecks = {
+                                ...getEmptyChecksObject(),
+                                ...(r.checks && typeof r.checks === 'object' ? r.checks : {})
+                            };
+                            if (typeof r.allowanceDays === 'number' && typeof restoredChecks.fingerprintAllowanceCount !== 'number') {
+                                restoredChecks.fingerprintAllowanceCount = r.allowanceDays;
+                            }
+
+                            return {
+                                docId,
+                                name: cleanName,
+                                checks: restoredChecks,
+                                ket: r.ket || '',
+                                ttdDataUrl: r.ttdDataUrl || '',
+                                createdAt: baseTime + idx
+                            };
+                        });
+
+                        if (preparedDocs.length > 0) {
+                            await commitChunkedOperations(preparedDocs, (batch, item) => {
+                                batch.set(getParticipantDocRef(item.docId), {
+                                    name: item.name,
+                                    checks: item.checks,
+                                    ket: item.ket,
+                                    ttdDataUrl: item.ttdDataUrl,
+                                    createdAt: item.createdAt,
+                                    updatedAt: baseTime,
+                                    updatedBy: getCurrentActorLabel()
+                                });
+                            });
+                        }
+
+                        const restoredPeriod = {
+                            start: target.startDate || '',
+                            end: target.endDate || ''
+                        };
+                        const restoredDailyOrders = target.dailyOrdersSnapshot && typeof target.dailyOrdersSnapshot === 'object'
+                            ? { ...target.dailyOrdersSnapshot }
+                            : {};
+                        const restoredStatusMarks = target.statusMarksSnapshot && typeof target.statusMarksSnapshot === 'object'
+                            ? { ...target.statusMarksSnapshot }
+                            : {};
+
+                        periodRange = restoredPeriod;
+                        dailyOrdersData = restoredDailyOrders;
+                        statusMarksMap = restoredStatusMarks;
+                        previousChecksSnapshot = {};
+
+                        await Promise.all([
+                            setDoc(getMetaDocRef(), {
+                                periodRange: restoredPeriod,
+                                dailyOrders: restoredDailyOrders,
+                                statusMarks: restoredStatusMarks,
+                                updatedAt: Date.now(),
+                                updatedBy: getCurrentActorLabel()
+                            }, { merge: true }),
+                            deleteDoc(getArchiveDocRef(archiveId))
+                        ]);
+
+                        subscribeToBoardMeta();
+                        subscribeToParticipants();
+                        syncPeriodInputsUI();
+                        setConnectionStatus('ONLINE');
+                        showToast(
+                            autoArchivedCurrent
+                                ? `Periode aktif "${currentActivePeriodLbl}" otomatis diarsipkan & "${target.periodLabel}" dipulihkan`
+                                : `Arsip "${target.periodLabel}" dipulihkan ke aktif & dihapus dari daftar arsip`
+                        );
+                    } catch (_) {
+                        setConnectionStatus('OFFLINE');
+                        showToast("Gagal memulihkan arsip ke periode aktif", true);
                     }
                 }
             });
@@ -2811,16 +2995,16 @@
         function formatPeriodLabel(startStr, endStr) {
             const sLabel = formatIndonesianShortDate(startStr);
             const eLabel = formatIndonesianShortDate(endStr);
-            if (sLabel && eLabel) return `${sLabel} - ${eLabel}`;
-            if (sLabel) return sLabel;
-            if (eLabel) return eLabel;
-            return `${WEEK_DATES[0].fullDateLabel} - ${WEEK_DATES[6].fullDateLabel}`;
+            if (sLabel && eLabel) return `Periode ${sLabel} s/d ${eLabel}`;
+            if (sLabel) return `Periode ${sLabel}`;
+            if (eLabel) return `Periode ${eLabel}`;
+            return `Periode ${WEEK_DATES[0].dateLabel} ${WEEK_DATES[0].slashDateLabel.slice(-2)} s/d ${WEEK_DATES[6].dateLabel} ${WEEK_DATES[6].slashDateLabel.slice(-2)}`;
         }
 
         function updateFormattedDateBadges() {
             const sectionPeriodEl = document.getElementById('tableSectionPeriod');
             if (sectionPeriodEl) {
-                sectionPeriodEl.textContent = `Periode : ${formatPeriodLabel(periodRange.start, periodRange.end)}`;
+                sectionPeriodEl.textContent = formatPeriodLabel(periodRange.start, periodRange.end);
             }
         }
 
@@ -2866,6 +3050,10 @@
 
         document.getElementById('setPeriodForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengubah periode", true);
+                return;
+            }
             const nextStart = periodStartEl ? periodStartEl.value : '';
             const nextEnd = periodEndEl ? periodEndEl.value : '';
 
@@ -2952,6 +3140,7 @@
             container.innerHTML = entries.map(loc => {
                 const isActive = loc.key === activeTcLocation;
                 const canDelete = entries.length > 1;
+                const locCateringRate = getActiveLocationCateringRate(loc.key);
                 const editBtnClass = readOnly
                     ? 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-100 text-amber-400 opacity-50 cursor-not-allowed pointer-events-none'
                     : 'px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer';
@@ -2966,7 +3155,7 @@
                                 <p class="text-xs font-extrabold text-slate-900 uppercase truncate">${escapeHtml(loc.label)}</p>
                                 ${isActive ? '<span class="text-[9px] font-bold bg-cyan-100 text-cyan-800 px-1.5 py-0.5 rounded">Aktif</span>' : ''}
                             </div>
-                            <p class="text-[10px] font-semibold text-slate-500">Uang Jajan: ${formatRupiah(loc.allowanceRate)}</p>
+                            <p class="text-[10px] font-semibold text-slate-500">Catering: ${formatRupiah(locCateringRate)} &bull; Uang Jajan: ${formatRupiah(loc.allowanceRate)}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button 
@@ -3002,6 +3191,7 @@
             if (!loc) return;
             editingTcLocationKey = locKey;
             document.getElementById('editTcLocationNameInput').value = loc.label;
+            document.getElementById('editTcCateringRateInput').value = getActiveLocationCateringRate(locKey);
             document.getElementById('editTcAllowanceRateInput').value = Number(loc.allowanceRate) || 0;
             editTcLocationModal.classList.remove('hidden');
             editTcLocationModal.classList.add('flex');
@@ -3029,14 +3219,15 @@
             if (!editingTcLocationKey || !TC_LOCATIONS[editingTcLocationKey]) return;
 
             const nextName = document.getElementById('editTcLocationNameInput').value.trim();
+            const nextCateringRate = parseInt(document.getElementById('editTcCateringRateInput').value, 10);
             const nextRate = parseInt(document.getElementById('editTcAllowanceRateInput').value, 10);
 
             if (!nextName) {
                 showToast("Nama lokasi TC tidak boleh kosong", true);
                 return;
             }
-            if (isNaN(nextRate) || nextRate < 0) {
-                showToast("Masukkan nominal uang jajan yang valid", true);
+            if (isNaN(nextCateringRate) || nextCateringRate < 0 || isNaN(nextRate) || nextRate < 0) {
+                showToast("Masukkan nominal tarif Catering & Uang Jajan yang valid", true);
                 return;
             }
 
@@ -3049,12 +3240,18 @@
             }
 
             TC_LOCATIONS[editingTcLocationKey].label = nextName;
+            TC_LOCATIONS[editingTcLocationKey].cateringRate = nextCateringRate;
             TC_LOCATIONS[editingTcLocationKey].allowanceRate = nextRate;
 
             if (editingTcLocationKey === activeTcLocation) {
+                cateringUnitRate = nextCateringRate;
+                const cateringInput = document.getElementById('settingCateringRateInput');
                 const allowanceInput = document.getElementById('settingAllowanceRateInput');
+                const currentCateringLocSpan = document.getElementById('settingCurrentCateringLocName');
                 const currentLocSpan = document.getElementById('settingCurrentLocName');
+                if (cateringInput) cateringInput.value = nextCateringRate;
                 if (allowanceInput) allowanceInput.value = nextRate;
+                if (currentCateringLocSpan) currentCateringLocSpan.textContent = nextName;
                 if (currentLocSpan) currentLocSpan.textContent = nextName;
             }
 
@@ -3072,10 +3269,12 @@
             const locInfo = getActiveLocationInfo();
             const cateringInput = document.getElementById('settingCateringRateInput');
             const allowanceInput = document.getElementById('settingAllowanceRateInput');
+            const currentCateringLocSpan = document.getElementById('settingCurrentCateringLocName');
             const currentLocSpan = document.getElementById('settingCurrentLocName');
 
-            if (cateringInput) cateringInput.value = Number(cateringUnitRate) || 0;
+            if (cateringInput) cateringInput.value = getActiveLocationCateringRate();
             if (allowanceInput) allowanceInput.value = Number(locInfo.allowanceRate) || 0;
+            if (currentCateringLocSpan) currentCateringLocSpan.textContent = locInfo.label;
             if (currentLocSpan) currentLocSpan.textContent = locInfo.label;
 
             renderSettingsLocationList();
@@ -3102,7 +3301,7 @@
             try {
                 // Simpan seluruh objek global_settings tanpa merge agar key lokasi TC yang dihapus benar-benar terhapus di Firestore
                 await setDoc(getGlobalSettingsDocRef(), {
-                    cateringUnitRate: Number(cateringUnitRate) || 0,
+                    cateringUnitRate: getActiveLocationCateringRate(),
                     tcLocations: TC_LOCATIONS,
                     updatedAt: Date.now(),
                     updatedBy: getCurrentActorLabel()
@@ -3129,6 +3328,7 @@
 
             cateringUnitRate = newCateringVal;
             if (TC_LOCATIONS[activeTcLocation]) {
+                TC_LOCATIONS[activeTcLocation].cateringRate = newCateringVal;
                 TC_LOCATIONS[activeTcLocation].allowanceRate = newAllowanceVal;
             }
 
@@ -3136,7 +3336,7 @@
             renderSettingsLocationList();
             if (isAdminLoggedIn) renderTable([]);
             await persistGlobalSettingsToFirestore();
-            showToast(`Nominal kolom Rp berhasil diperbarui`);
+            showToast(`Nominal kolom Rp untuk ${getActiveLocationInfo().label} berhasil diperbarui`);
         });
 
         document.getElementById('addTcLocationForm')?.addEventListener('submit', async (e) => {
@@ -3146,14 +3346,15 @@
                 return;
             }
             const rawName = document.getElementById('newTcLocationNameInput').value.trim();
+            const rawCateringRate = parseInt(document.getElementById('newTcCateringRateInput').value, 10);
             const rawRate = parseInt(document.getElementById('newTcAllowanceRateInput').value, 10);
 
             if (!rawName) {
                 showToast("Masukkan nama lokasi TC terlebih dahulu", true);
                 return;
             }
-            if (isNaN(rawRate) || rawRate < 0) {
-                showToast("Masukkan nominal uang jajan yang valid", true);
+            if (isNaN(rawCateringRate) || rawCateringRate < 0 || isNaN(rawRate) || rawRate < 0) {
+                showToast("Masukkan nominal tarif Catering & Uang Jajan yang valid", true);
                 return;
             }
 
@@ -3175,10 +3376,12 @@
             TC_LOCATIONS[locKey] = {
                 key: locKey,
                 label: rawName,
+                cateringRate: rawCateringRate,
                 allowanceRate: rawRate
             };
 
             document.getElementById('newTcLocationNameInput').value = '';
+            document.getElementById('newTcCateringRateInput').value = '13000';
             document.getElementById('newTcAllowanceRateInput').value = '15000';
 
             updateLocationBadgesUI();
@@ -3204,7 +3407,7 @@
             openConfirmPopup({
                 title: 'Hapus Lokasi TC?',
                 message: `Apakah Anda yakin ingin menghapus lokasi "${targetLoc.label}" dari daftar pilihan lokasi TC?`,
-                detail: `Lokasi: ${targetLoc.label} • Uang Jajan: ${formatRupiah(targetLoc.allowanceRate)}`,
+                detail: `Lokasi: ${targetLoc.label} • Catering: ${formatRupiah(getActiveLocationCateringRate(locKey))} • Uang Jajan: ${formatRupiah(targetLoc.allowanceRate)}`,
                 confirmText: 'Ya, Hapus Lokasi',
                 confirmClass: 'bg-rose-600 hover:bg-rose-700 text-white',
                 onConfirm: async () => {
@@ -3218,9 +3421,13 @@
                     }
 
                     const locInfo = getActiveLocationInfo();
+                    const cateringInput = document.getElementById('settingCateringRateInput');
                     const allowanceInput = document.getElementById('settingAllowanceRateInput');
+                    const currentCateringLocSpan = document.getElementById('settingCurrentCateringLocName');
                     const currentLocSpan = document.getElementById('settingCurrentLocName');
+                    if (cateringInput) cateringInput.value = getActiveLocationCateringRate();
                     if (allowanceInput) allowanceInput.value = Number(locInfo.allowanceRate) || 0;
+                    if (currentCateringLocSpan) currentCateringLocSpan.textContent = locInfo.label;
                     if (currentLocSpan) currentLocSpan.textContent = locInfo.label;
 
                     renderSettingsLocationList();
@@ -3284,6 +3491,7 @@
 
             for (const locKey of targetLocationKeys) {
                 const locCfg = TC_LOCATIONS[locKey] || DEFAULT_TC_LOCATIONS.TC_PUSAT_JAKARTA;
+                const cateringRateForLoc = getActiveLocationCateringRate(locKey);
                 const allowanceRateForLoc = Number(locCfg.allowanceRate) || 0;
 
                 // 1. Ambil data aktif lokasi tersebut
@@ -3324,7 +3532,7 @@
                         const porsi = ALL_SLOT_KEYS.reduce((acc, k) => acc + (checksObj[k] ? 1 : 0), 0);
                         const hariUangJajan = getParticipantAllowanceDayCount(checksObj);
                         totalCateringPorsi += porsi;
-                        totalCateringRp += porsi * cateringUnitRate;
+                        totalCateringRp += porsi * cateringRateForLoc;
                         totalAllowanceHari += hariUangJajan;
                         totalAllowanceRp += hariUangJajan * allowanceRateForLoc;
                     });
@@ -3352,15 +3560,19 @@
                     const rows = Array.isArray(arc.rows) ? arc.rows : [];
                     rows.forEach(r => {
                         const porsi = Math.max(0, parseInt(r.count, 10) || 0);
-                        const rowRate = typeof r.rate === 'number' ? r.rate : cateringUnitRate;
+                        const rowRate = typeof r.rate === 'number' ? r.rate : cateringRateForLoc;
                         const rowTotal = typeof r.total === 'number' ? r.total : (porsi * rowRate);
                         totalCateringPorsi += porsi;
                         totalCateringRp += rowTotal;
 
-                        // Estimasi hari uang jajan dari arsip (maksimal 6 hari kerja atau proporsi ceklis)
-                        const estDays = Math.min(6, Math.ceil(porsi / 2));
-                        totalAllowanceHari += estDays;
-                        totalAllowanceRp += estDays * allowanceRateForLoc;
+                        // Gunakan nilai asli allowanceDays atau checks dari arsip jika tersedia
+                        const exactArchiveDays = typeof r.allowanceDays === 'number'
+                            ? r.allowanceDays
+                            : (r.checks && typeof r.checks === 'object'
+                                ? getParticipantAllowanceDayCount(r.checks)
+                                : Math.min(6, Math.ceil(porsi / 2)));
+                        totalAllowanceHari += exactArchiveDays;
+                        totalAllowanceRp += exactArchiveDays * allowanceRateForLoc;
                     });
                 });
             }
@@ -3483,13 +3695,6 @@
 
             showToast(`Membuka data ${getActiveLocationInfo().label}`);
         }
-
-        document.querySelectorAll('.btn-choose-tc-location').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const targetLoc = btn.getAttribute('data-tc-location');
-                switchTcLocation(targetLoc);
-            });
-        });
 
         function makeDeterministicParticipantId(name) {
             const normalized = String(name || '')
@@ -3735,8 +3940,8 @@
             });
 
             // Nonaktifkan tombol di dalam modal Atur Ceklis & Baris (Ploting, Ceklis Semua, Kosongkan Semua Centang, Hapus Semua Baris)
+            // Nonaktifkan tombol di dalam modal Atur Ceklis & Baris (Ceklis Semua, Kosongkan Semua Centang, Hapus Semua Baris)
             const manageCheckActionIds = [
-                'btnTriggerAutoPlotFromModal',
                 'btnTriggerCheckAllFromModal',
                 'btnTriggerClearAllFromModal',
                 'btnTriggerDeleteAllRowsFromModal',
@@ -3761,25 +3966,24 @@
                 btn.title = readOnly ? 'Mode Lihat Saja: fitur dinonaktifkan' : '';
             });
 
-            // Nonaktifkan input di dalam modal Pengaturan Aplikasi saat mode Lihat Saja
-            const settingsInputIds = [
-                'settingCateringRateInput',
-                'settingAllowanceRateInput',
-                'newTcLocationNameInput',
-                'newTcAllowanceRateInput'
-            ];
-            settingsInputIds.forEach(id => {
-                const inp = document.getElementById(id);
-                if (!inp) return;
-                inp.disabled = readOnly;
-                inp.classList.toggle('opacity-60', readOnly);
-                inp.classList.toggle('cursor-not-allowed', readOnly);
-            });
-
-            updateUndoRedoButtonsUI();
-            const legendEl = document.getElementById('statusColorLegend');
-            if (legendEl && activeAdminSubTab !== 'UANG_JAJAN') {
-                legendEl.classList.remove('hidden');
+            // Nonaktifkan tombol simpan periode & kunci nama portal saat mode Lihat Saja
+            const periodSubmitBtn = document.querySelector('#setPeriodForm button[type="submit"]');
+            if (periodSubmitBtn) {
+                periodSubmitBtn.disabled = readOnly;
+                periodSubmitBtn.classList.toggle('opacity-50', readOnly);
+                periodSubmitBtn.classList.toggle('cursor-not-allowed', readOnly);
+            }
+            const btnLockPortal = document.getElementById('btnToggleLockNameCol');
+            if (btnLockPortal) {
+                btnLockPortal.disabled = readOnly;
+                btnLockPortal.classList.toggle('opacity-50', readOnly);
+                btnLockPortal.classList.toggle('cursor-not-allowed', readOnly);
+            }
+            const btnPullFp = document.getElementById('btnDrawerPullFingerprint');
+            if (btnPullFp) {
+                btnPullFp.disabled = readOnly;
+                btnPullFp.classList.toggle('opacity-50', readOnly);
+                btnPullFp.classList.toggle('cursor-not-allowed', readOnly);
             }
         }
 
@@ -3854,10 +4058,16 @@
                 }
                 if (data.tcLocations && typeof data.tcLocations === 'object' && Object.keys(data.tcLocations).length > 0) {
                     TC_LOCATIONS = data.tcLocations;
+                    Object.values(TC_LOCATIONS).forEach(loc => {
+                        if (typeof loc.cateringRate !== 'number' || isNaN(loc.cateringRate)) {
+                            loc.cateringRate = cateringUnitRate;
+                        }
+                    });
                     if (!TC_LOCATIONS[activeTcLocation]) {
                         activeTcLocation = Object.keys(TC_LOCATIONS)[0];
                     }
                 }
+                cateringUnitRate = getActiveLocationCateringRate();
                 saveTcLocationsLocal();
                 updateLocationBadgesUI();
                 renderSettingsLocationList();
@@ -3979,6 +4189,10 @@
                         if (updatedMatch) {
                             portalSelectedParticipant = updatedMatch;
                             renderPortalParticipantCard();
+                        } else {
+                            portalSelectedParticipant = null;
+                            document.getElementById('portalParticipantCard')?.classList.add('hidden');
+                            document.getElementById('portalAllowanceResult')?.classList.add('hidden');
                         }
                     }
 
@@ -4021,17 +4235,6 @@
             } catch (_) {}
         }
 
-        function loadArchivesLocalBackup() {
-            try {
-                const raw = localStorage.getItem(`ceklis_archives_backup_${appId}_${activeTcLocation}`);
-                if (!raw) return [];
-                const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) ? parsed : [];
-            } catch (_) {
-                return [];
-            }
-        }
-
         function subscribeToArchives() {
             if (!currentUser) return;
             if (typeof unsubArchivesListener === 'function') {
@@ -4067,9 +4270,8 @@
         }
 
         // =====================================================================
-        // POPUP MENU AKSI CEPAT & INPUT STATUS HARIAN
+        // POPUP INPUT STATUS HARIAN
         // =====================================================================
-        const quickActionMenuModal = document.getElementById('quickActionMenuModal');
         const statusInputModal = document.getElementById('statusInputModal');
         const statusNoUrutInput = document.getElementById('statusNoUrutInput');
         const statusParticipantPreview = document.getElementById('statusParticipantPreview');
@@ -4097,13 +4299,6 @@
                 titleColor: 'text-rose-700',
                 cellClass: 'status-marked-alfa'
             },
-            CUTI: {
-                activeBtn: 'bg-indigo-600 text-white border-indigo-700',
-                inactiveBtn: 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-300',
-                submitBtn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
-                titleColor: 'text-indigo-700',
-                cellClass: 'status-marked-cuti'
-            },
             RESIGN: {
                 activeBtn: 'bg-purple-600 text-white border-purple-700',
                 inactiveBtn: 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-300',
@@ -4119,16 +4314,6 @@
                 cellClass: 'status-marked-lulus'
             }
         };
-
-        function closeQuickActionMenu() {
-            quickActionMenuModal.classList.add('hidden');
-            quickActionMenuModal.classList.remove('flex');
-        }
-
-        document.getElementById('btnCloseQuickActionMenu').addEventListener('click', closeQuickActionMenu);
-        quickActionMenuModal.addEventListener('click', (e) => {
-            if (e.target === quickActionMenuModal) closeQuickActionMenu();
-        });
 
         function updateStatusNoUrutPreview() {
             const rawNo = parseInt(statusNoUrutInput.value.trim(), 10);
@@ -4198,7 +4383,6 @@
             statusParticipantPreview.textContent = '';
             renderStatusDayButtons();
 
-            closeQuickActionMenu();
             statusInputModal.classList.remove('hidden');
             statusInputModal.classList.add('flex');
             statusNoUrutInput.focus();
@@ -4209,13 +4393,6 @@
             statusInputModal.classList.add('hidden');
             statusInputModal.classList.remove('flex');
         }
-
-        document.querySelectorAll('.btn-select-status-category').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const cat = btn.getAttribute('data-status-category');
-                openStatusInputModal(cat);
-            });
-        });
 
         document.querySelectorAll('.btn-legend-status').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -4392,7 +4569,6 @@
             renderQuickCheckDayButtons();
 
             closeNavDrawer();
-            closeQuickActionMenu();
             quickCheckDaysModal.classList.remove('hidden');
             quickCheckDaysModal.classList.add('flex');
             lucide.createIcons();
@@ -4404,7 +4580,6 @@
         }
 
         document.getElementById('btnDrawerQuickCheckDays')?.addEventListener('click', openQuickCheckDaysModal);
-        document.getElementById('btnOpenQuickCheckDaysModal')?.addEventListener('click', openQuickCheckDaysModal);
         document.getElementById('btnCloseQuickCheckDaysModal').addEventListener('click', closeQuickCheckDaysModal);
         document.getElementById('btnCancelQuickCheckDays').addEventListener('click', closeQuickCheckDaysModal);
 
@@ -4882,12 +5057,8 @@
             const btnAllowance = document.getElementById('btnSwitchToAllowance');
             const checkCatering = document.getElementById('checkIconCatering');
             const checkAllowance = document.getElementById('checkIconAllowance');
-            const btnToolbarCatering = document.getElementById('btnToolbarCatering');
-            const btnToolbarAllowance = document.getElementById('btnToolbarAllowance');
             const legendEl = document.getElementById('statusColorLegend');
-            const sectionTitleEl = document.getElementById('tableSectionTitle');
             const tableEl = document.getElementById('checklistTable');
-            const locInfo = getActiveLocationInfo();
 
             if (activeAdminSubTab === 'UANG_JAJAN') {
                 if (btnToggle) {
@@ -4904,17 +5075,7 @@
                 if (checkCatering) checkCatering.classList.add('hidden');
                 if (checkAllowance) checkAllowance.classList.remove('hidden');
 
-                if (btnToolbarCatering) {
-                    btnToolbarCatering.className = 'px-2.5 py-1 rounded text-[10px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer leading-none whitespace-nowrap';
-                }
-                if (btnToolbarAllowance) {
-                    btnToolbarAllowance.className = 'px-2.5 py-1 rounded text-[10px] font-extrabold bg-indigo-600 text-white shadow-2xs transition cursor-pointer leading-none whitespace-nowrap';
-                }
                 if (legendEl) legendEl.classList.add('hidden');
-                if (sectionTitleEl) {
-                    sectionTitleEl.textContent = `Rekapan Uang Jajan — ${locInfo.label} (${formatRupiah(locInfo.allowanceRate)}/hari)`;
-                    sectionTitleEl.classList.add('hidden');
-                }
                 if (tableEl) tableEl.classList.add('allowance-print-table');
             } else {
                 if (btnToggle) {
@@ -4931,17 +5092,7 @@
                 if (checkCatering) checkCatering.classList.remove('hidden');
                 if (checkAllowance) checkAllowance.classList.add('hidden');
 
-                if (btnToolbarCatering) {
-                    btnToolbarCatering.className = 'px-2.5 py-1 rounded text-[10px] font-extrabold bg-slate-900 text-white shadow-2xs transition cursor-pointer leading-none whitespace-nowrap';
-                }
-                if (btnToolbarAllowance) {
-                    btnToolbarAllowance.className = 'px-2.5 py-1 rounded text-[10px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer leading-none whitespace-nowrap';
-                }
                 if (legendEl) legendEl.classList.toggle('hidden', isAdminReadOnlyMode);
-                if (sectionTitleEl) {
-                    sectionTitleEl.textContent = `Rekapan Pembayaran Catering — ${locInfo.label}`;
-                    sectionTitleEl.classList.add('hidden');
-                }
                 if (tableEl) tableEl.classList.remove('allowance-print-table');
             }
         }
@@ -5013,9 +5164,6 @@
             showToast("Menampilkan Rekapan Uang Jajan");
         }
 
-        document.getElementById('btnToolbarCatering')?.addEventListener('click', handleSelectCateringTab);
-        document.getElementById('btnToolbarAllowance')?.addEventListener('click', handleSelectAllowanceTab);
-
         // =====================================================================
         // PANEL LACI MENU NAVIGASI SAMPING (☰)
         // =====================================================================
@@ -5037,6 +5185,10 @@
         navDrawerBackdrop.addEventListener('click', closeNavDrawer);
 
         document.getElementById('btnToggleLockNameCol').addEventListener('click', async () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengubah kunci kolom nama", true);
+                return;
+            }
             const nextLocked = !isPortalNameInputLocked;
             isPortalNameInputLocked = nextLocked;
             applyPortalNameInputLockState();
@@ -5078,147 +5230,6 @@
         document.getElementById('btnCloseManageChecksModal')?.addEventListener('click', closeManageChecksModal);
         manageChecksModal?.addEventListener('click', (e) => {
             if (e.target === manageChecksModal) closeManageChecksModal();
-        });
-
-        function parseDailyOrderSlots(rawVal) {
-            if (!rawVal) return { pagi: null, sore: null };
-            const str = String(rawVal).trim();
-            if (!str) return { pagi: null, sore: null };
-            const matches = str.match(/\d+/g);
-            if (!matches || matches.length === 0) return { pagi: null, sore: null };
-            const pagi = Math.max(0, parseInt(matches[0], 10) || 0);
-            const sore = matches.length >= 2 ? Math.max(0, parseInt(matches[1], 10) || 0) : pagi;
-            return { pagi, sore };
-        }
-
-        function computeAutoPlotPlan(targetDayKeys = null) {
-            const keysToProcess = targetDayKeys && targetDayKeys.length > 0
-                ? DAY_COLUMNS.filter(c => targetDayKeys.includes(c.key))
-                : DAY_COLUMNS;
-
-            const activeDays = keysToProcess.filter(col => {
-                const parsed = parseDailyOrderSlots(dailyOrdersData[col.key]);
-                return parsed.pagi !== null || parsed.sore !== null;
-            });
-
-            if (activeDays.length === 0) {
-                return { activeDays: [], participantUpdates: new Map(), summaryLines: [] };
-            }
-
-            const participantUpdates = new Map();
-            participantsData.forEach(p => {
-                participantUpdates.set(p.id, { ...(p.checks || getEmptyChecksObject()) });
-            });
-
-            const summaryLines = [];
-
-            activeDays.forEach(col => {
-                const { pagi: targetPagi, sore: targetSore } = parseDailyOrderSlots(dailyOrdersData[col.key]);
-
-                const applySlotQuota = (slotKey, rawTarget) => {
-                    if (rawTarget === null) return 0;
-
-                    // Peserta yang tidak berstatus absen/keluar pada hari tersebut
-                    const eligible = participantsData.filter(p => {
-                        const mark = statusMarksMap[p.id]?.[col.key];
-                        return !mark;
-                    });
-                    const fallbackPool = eligible.length > 0 ? eligible : participantsData;
-                    const quota = Math.min(rawTarget, fallbackPool.length);
-
-                    // Kosongkan dulu semua pada slot hari ini
-                    participantsData.forEach(p => {
-                        participantUpdates.get(p.id)[slotKey] = false;
-                    });
-
-                    // Pertahankan yang sebelumnya sudah tercentang (jika masih dalam kuota), lalu tambahkan dari urutan atas
-                    const alreadyChecked = fallbackPool.filter(p => !!(p.checks && p.checks[slotKey]));
-                    const notYetChecked = fallbackPool.filter(p => !(p.checks && p.checks[slotKey]));
-                    const chosen = [...alreadyChecked, ...notYetChecked].slice(0, quota);
-
-                    chosen.forEach(p => {
-                        participantUpdates.get(p.id)[slotKey] = true;
-                    });
-
-                    return chosen.length;
-                };
-
-                const appliedPagi = applySlotQuota(col.slot1, targetPagi);
-                const appliedSore = applySlotQuota(col.slot2, targetSore);
-                summaryLines.push(`${col.full}: ${appliedPagi}/${appliedSore}`);
-            });
-
-            return { activeDays, participantUpdates, summaryLines };
-        }
-
-        window.runAutoPlotChecks = function(targetDayKeys = null) {
-            if (isViewingArchiveMode && isArchiveReadOnly) {
-                showToast("Arsip dibuka dalam mode Lihat Saja (Read-Only)", true);
-                return;
-            }
-            if (!currentUser && !isViewingArchiveMode) {
-                showToast("Menunggu koneksi server...", true);
-                return;
-            }
-            if (participantsData.length === 0) {
-                showToast("Belum ada daftar peserta untuk di-ploting", true);
-                return;
-            }
-
-            const { activeDays, participantUpdates, summaryLines } = computeAutoPlotPlan(targetDayKeys);
-            if (activeDays.length === 0) {
-                showToast("Isi angka pada baris PESANAN HARIAN terlebih dahulu (contoh: 9/9)", true);
-                return;
-            }
-
-            openConfirmPopup({
-                title: 'Konfirmasi Ploting Otomatis',
-                message: 'Sesuaikan jumlah ceklis REKAP HARIAN agar sama dengan jumlah pada PESANAN HARIAN?',
-                detail: summaryLines.join(' • '),
-                confirmText: 'Ya, Jalankan Ploting',
-                confirmClass: 'bg-amber-500 hover:bg-amber-600 text-slate-950',
-                onConfirm: async () => {
-                    pushUndoSnapshot('Ploting Otomatis Sesuai Pesanan');
-                    participantsData.forEach(p => {
-                        if (participantUpdates.has(p.id)) {
-                            p.checks = participantUpdates.get(p.id);
-                        }
-                    });
-
-                    if (isViewingArchiveMode) {
-                        renderTable([]);
-                        showToast("Ploting otomatis selesai diterapkan pada arsip");
-                        return;
-                    }
-
-                    setConnectionStatus('SYNCING');
-                    try {
-                        await commitChunkedOperations(participantsData, (batch, p) => {
-                            const nextChecks = participantUpdates.get(p.id) || getEmptyChecksObject();
-                            batch.update(getParticipantDocRef(p.id), {
-                                checks: nextChecks,
-                                updatedAt: Date.now(),
-                                updatedBy: getCurrentActorLabel()
-                            });
-                        });
-                        renderTable([]);
-                        setConnectionStatus('ONLINE');
-                        showToast(`Ploting otomatis berhasil (${summaryLines.join(', ')})`);
-                    } catch (_) {
-                        setConnectionStatus('OFFLINE');
-                        showToast("Gagal menerapkan ploting otomatis", true);
-                    }
-                }
-            });
-        };
-
-        document.getElementById('btnTriggerAutoPlotFromModal')?.addEventListener('click', () => {
-            if (isCurrentUserReadOnly()) {
-                showToast("Mode Lihat Saja: fitur dinonaktifkan", true);
-                return;
-            }
-            closeManageChecksModal();
-            window.runAutoPlotChecks();
         });
 
         document.getElementById('btnTriggerCheckAllFromModal')?.addEventListener('click', () => {
@@ -5321,16 +5332,6 @@
             });
         });
 
-        document.getElementById('btnTriggerClearAllFromModal').addEventListener('click', () => {
-            closeManageChecksModal();
-            if (participantsData.length === 0) {
-                showToast("Belum ada data peserta untuk di-reset", true);
-                return;
-            }
-            resetModal.classList.remove('hidden');
-            resetModal.classList.add('flex');
-        });
-
         document.getElementById('btnDrawerPrint').addEventListener('click', () => {
             closeNavDrawer();
             const titleEl = document.getElementById('printDocTitle');
@@ -5357,8 +5358,8 @@
         const fingerprintFileInput = document.getElementById('fingerprintFileInput');
         document.getElementById('btnDrawerPullFingerprint').addEventListener('click', () => {
             closeNavDrawer();
-            if (isViewingArchiveMode && isArchiveReadOnly) {
-                showToast("Arsip dibuka dalam mode Lihat Saja (Read-Only)", true);
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menarik data Fingerprint", true);
                 return;
             }
             fingerprintFileInput.click();
@@ -5588,53 +5589,47 @@
                     onConfirm: async () => {
                         if (!currentUser) {
                             showToast("Menunggu koneksi server...", true);
-                            return;
-                        }
-                        pushUndoSnapshot(`Tarik Data Fingerprint (${validRecords.length} data)`);
-                        clearedAfterArchive = false;
-                        setConnectionStatus('SYNCING');
-                        try {
-                            const baseTime = Date.now();
-                            await commitChunkedOperations(mappedOperations, (batch, op, idx) => {
-                                if (op.matchedParticipant) {
-                                    const mergedChecks = {
-                                        ...(op.matchedParticipant.checks || getEmptyChecksObject()),
-                                        ...op.autoChecks
-                                    };
-                                    batch.update(getParticipantDocRef(op.matchedParticipant.id), {
-                                        checks: mergedChecks,
-                                        updatedAt: baseTime + idx,
-                                        updatedBy: getCurrentActorLabel()
-                                    });
-                                } else {
-                                    const baseId = makeDeterministicParticipantId(op.name);
-                                    const docId = op.occurrence > 1 ? `${baseId}_${op.occurrence}` : baseId;
-                                    const ref = getParticipantDocRef(docId);
-                                    batch.set(ref, {
-                                        name: op.name,
-                                        checks: op.autoChecks,
-                                        ket: '',
-                                        ttdDataUrl: '',
-                                        createdAt: baseTime + idx,
-                                        createdBy: currentUser.uid,
-                                        updatedBy: getCurrentActorLabel()
-                                    }, { merge: true });
-                                }
-                            });
-                            await setDoc(getMetaDocRef(), {
-                                clearedAfterArchive: false,
-                                updatedAt: Date.now(),
-                                updatedBy: getCurrentActorLabel()
-                            }, { merge: true });
-                            setConnectionStatus('ONLINE');
-                            showToast(`${validRecords.length} data Fingerprint berhasil ditarik & ceklis terisi otomatis`);
-                        } catch (_) {
-                            setConnectionStatus('OFFLINE');
-                            showToast("Gagal menyimpan data dari Fingerprint", true);
-                        }
+                        return;
                     }
-                });
-            } catch (err) {
+                    pushUndoSnapshot(`Tarik Data Fingerprint (${validRecords.length} data)`);
+                    setConnectionStatus('SYNCING');
+                    try {
+                        const baseTime = Date.now();
+                        await commitChunkedOperations(mappedOperations, (batch, op, idx) => {
+                            if (op.matchedParticipant) {
+                                const mergedChecks = {
+                                    ...(op.matchedParticipant.checks || getEmptyChecksObject()),
+                                    ...op.autoChecks
+                                };
+                                batch.update(getParticipantDocRef(op.matchedParticipant.id), {
+                                    checks: mergedChecks,
+                                    updatedAt: baseTime + idx,
+                                    updatedBy: getCurrentActorLabel()
+                                });
+                            } else {
+                                const baseId = makeDeterministicParticipantId(op.name);
+                                const docId = op.occurrence > 1 ? `${baseId}_${op.occurrence}` : baseId;
+                                const ref = getParticipantDocRef(docId);
+                                batch.set(ref, {
+                                    name: op.name,
+                                    checks: op.autoChecks,
+                                    ket: '',
+                                    ttdDataUrl: '',
+                                    createdAt: baseTime + idx,
+                                    createdBy: currentUser.uid,
+                                    updatedBy: getCurrentActorLabel()
+                                }, { merge: true });
+                            }
+                        });
+                        setConnectionStatus('ONLINE');
+                        showToast(`${validRecords.length} data Fingerprint berhasil ditarik & ceklis terisi otomatis`);
+                    } catch (_) {
+                        setConnectionStatus('OFFLINE');
+                        showToast("Gagal menyimpan data dari Fingerprint", true);
+                    }
+                }
+            });
+        } catch (err) {
                 console.error("Error membaca file Fingerprint:", err);
                 showToast("Format file Excel Fingerprint tidak dapat dibaca", true);
             }
@@ -6045,7 +6040,6 @@
 
             closeBulkModal();
             pushUndoSnapshot(`Tambah ${uniqueNewNames.length} Peserta`);
-            clearedAfterArchive = false;
             setConnectionStatus('SYNCING');
             try {
                 const baseTime = Date.now();
@@ -6062,11 +6056,6 @@
                         updatedBy: getCurrentActorLabel()
                     }, { merge: true });
                 });
-                await setDoc(getMetaDocRef(), {
-                    clearedAfterArchive: false,
-                    updatedAt: Date.now(),
-                    updatedBy: getCurrentActorLabel()
-                }, { merge: true });
                 setConnectionStatus('ONLINE');
                 showToast(`${uniqueNewNames.length} peserta berhasil ditambahkan`);
             } catch (_) {
@@ -6434,65 +6423,19 @@
             tbody.innerHTML = bodyHtml;
 
             let totalOrdersSum = 0;
-            let summaryRowLabel = "REKAP HARIAN";
-            let summaryRowClass = "sticky-footer-row-1";
+            const summaryRowLabel = "REKAP HARIAN";
+            const summaryRowClass = !isAllowanceTab ? "sticky-footer-row-1" : "sticky-footer-row-2";
             let ordersRowHtml = '';
 
             if (!isAllowanceTab) {
-                summaryRowClass = "sticky-footer-row-1";
-                ordersRowHtml = `
-                    <tr class="bg-amber-50/90 sticky-footer-row-2">
-                        <td class="w-[24px] min-w-[24px] max-w-[24px] bg-amber-100 py-1.5 px-0 text-center text-[9px] border-r border-amber-200">-</td>
-                        <td class="w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-amber-100 py-1.5 px-1.5 text-left font-extrabold text-amber-950 uppercase text-[9.5px] sm:text-[10.5px] truncate border-r border-amber-200">
-                            PESANAN HARIAN
-                        </td>
-                `;
-            } else {
-                summaryRowClass = "sticky-footer-row-2";
-            }
-
-            let rekapHtml = `
-                <tr class="${summaryRowClass}">
-                    <td class="sticky-footer-col-no w-[24px] min-w-[24px] max-w-[24px] bg-slate-200 py-1.5 px-0 text-center text-[9px] border-r border-slate-300">-</td>
-                    <td class="sticky-footer-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-slate-200 py-1.5 px-1.5 text-left font-bold text-slate-900 uppercase text-[9.5px] sm:text-[10.5px] truncate border-r border-slate-300">
-                        ${summaryRowLabel}
-                    </td>
-            `;
-
-            if (!isAllowanceTab) {
-                summaryRowClass = "sticky-footer-row-1";
                 ordersRowHtml = `
                     <tr class="bg-amber-50/90 sticky-footer-row-2">
                         <td class="sticky-footer-col-no w-[24px] min-w-[24px] max-w-[24px] bg-amber-100 py-1.5 px-0 text-center text-[9px] border-r border-amber-200">-</td>
                         <td class="sticky-footer-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-amber-100 py-1.5 px-1.5 text-left font-extrabold text-amber-950 uppercase text-[9.5px] sm:text-[10.5px] border-r border-amber-200">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="truncate">PESANAN HARIAN</span>
-                                ${!isCurrentUserReadOnly() ? `
-                                    <button
-                                        type="button"
-                                        onclick="runAutoPlotChecks()"
-                                        title="Ploting otomatis jumlah ceklis REKAP HARIAN agar sama dengan PESANAN HARIAN"
-                                        class="no-print shrink-0 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold text-[8.5px] px-1.5 py-0.5 rounded shadow-2xs transition cursor-pointer leading-none"
-                                    >
-                                        ⚡ Ploting
-                                    </button>
-                                ` : ''}
-                            </div>
+                            <span class="truncate block">PESANAN HARIAN</span>
                         </td>
                 `;
-            } else {
-                summaryRowClass = "sticky-footer-row-2";
-            }
 
-            rekapHtml = `
-                <tr class="${summaryRowClass}">
-                    <td class="sticky-footer-col-no w-[24px] min-w-[24px] max-w-[24px] bg-slate-200 py-1.5 px-0 text-center text-[9px] border-r border-slate-300">-</td>
-                    <td class="sticky-footer-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-slate-200 py-1.5 px-1.5 text-left font-bold text-slate-900 uppercase text-[9.5px] sm:text-[10.5px] truncate border-r border-slate-300">
-                        ${summaryRowLabel}
-                    </td>
-            `;
-
-            if (!isAllowanceTab) {
                 DAY_COLUMNS.forEach(col => {
                     const rawOrderVal = dailyOrdersData[col.key] || '';
                     totalOrdersSum += parseOrderCellValue(rawOrderVal);
@@ -6532,6 +6475,14 @@
             `;
             }
 
+            let rekapHtml = `
+                <tr class="${summaryRowClass}">
+                    <td class="sticky-footer-col-no w-[24px] min-w-[24px] max-w-[24px] bg-slate-200 py-1.5 px-0 text-center text-[9px] border-r border-slate-300">-</td>
+                    <td class="sticky-footer-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-slate-200 py-1.5 px-1.5 text-left font-bold text-slate-900 uppercase text-[9.5px] sm:text-[10.5px] truncate border-r border-slate-300">
+                        ${summaryRowLabel}
+                    </td>
+            `;
+
             if (!isAllowanceTab) {
                 DAY_COLUMNS.forEach(col => {
                     rekapHtml += `
@@ -6547,7 +6498,7 @@
 
             rekapHtml += `
                 <td class="print-jmlh-col py-1 px-0.5 text-center font-bold text-emerald-900 bg-emerald-100 text-[10px] sm:text-[11px] border-r border-slate-300">
-                    ${isAllowanceTab ? participantsData.reduce((sum, p) => sum + getParticipantAllowanceDayCount(p.checks), 0) : grandTotalChecks}
+                    ${isAllowanceTab ? filteredParticipants.reduce((sum, p) => sum + getParticipantAllowanceDayCount(p.checks), 0) : grandTotalChecks}
                 </td>
                 <td class="print-rate-col py-1 px-1 text-right font-bold text-slate-800 bg-slate-200 text-[9.5px] sm:text-[10.5px] whitespace-nowrap border-r border-slate-300">
                     ${formatRupiah(activeRate)}
@@ -6561,7 +6512,6 @@
             `;
 
             tfoot.innerHTML = rekapHtml + ordersRowHtml;
-            attachSaveArchiveButtonListener();
             setConnectionStatus(currentUser ? 'ONLINE' : 'SYNCING');
             lucide.createIcons();
         }
@@ -6577,6 +6527,7 @@
         }
 
         lucide.createIcons();
+        attachSaveArchiveButtonListener();
         updateLocationBadgesUI();
         syncPeriodInputsUI();
         setupModeDropdownListeners();
