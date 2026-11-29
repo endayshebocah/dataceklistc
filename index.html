@@ -2528,21 +2528,13 @@
                                 statusMarksSnapshot: statusMarksMap
                             });
 
-                            // Kosongkan seluruh ceklis, TTD, keterangan, pesanan harian, dan penanda status di dashboard aktif
-                            const emptyChecks = getEmptyChecksObject();
+                            // Hapus seluruh baris peserta & kosongkan semua kolom di dashboard aktif untuk periode baru
                             await commitChunkedOperations(participantsData, (batch, p) => {
-                                p.checks = { ...emptyChecks };
-                                p.ket = '';
-                                p.ttdDataUrl = '';
-                                batch.update(getParticipantDocRef(p.id), {
-                                    checks: { ...emptyChecks },
-                                    ket: '',
-                                    ttdDataUrl: '',
-                                    updatedAt: Date.now(),
-                                    updatedBy: getCurrentActorLabel()
-                                });
+                                batch.delete(getParticipantDocRef(p.id));
                             });
 
+                            previousChecksSnapshot = {};
+                            participantsData = [];
                             dailyOrdersData = {};
                             statusMarksMap = {};
                             portalSelectedParticipant = null;
@@ -2559,7 +2551,7 @@
 
                             renderTable([]);
                             setConnectionStatus('ONLINE');
-                            showToast(`Rekapan "${periodLbl}" tersimpan ke Arsip & dashboard telah dikosongkan`);
+                            showToast(`Rekapan "${periodLbl}" tersimpan ke Arsip & semua baris dashboard dikosongkan`);
                         } catch (_) {
                             setConnectionStatus('OFFLINE');
                             showToast("Gagal menyimpan rekapan ke arsip", true);
@@ -6635,4 +6627,4 @@
         } catch (_) {}
     </script>
 </body>
-                                </html>
+    </html>
