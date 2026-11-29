@@ -1497,6 +1497,16 @@
                         </button>
                     </div>
                 </div>
+                <div>
+                    <label for="newAdminRoleAccessSelect" class="block text-[10px] font-bold text-slate-700 uppercase mb-1">HAK AKSES ADMIN</label>
+                    <select 
+                        id="newAdminRoleAccessSelect" 
+                        class="w-full px-2.5 py-1.5 text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-indigo-600 cursor-pointer"
+                    >
+                        <option value="FULL">Akses Penuh (Edit &amp; Kelola)</option>
+                        <option value="VIEW_ONLY">Hanya Lihat Saja (Read-Only)</option>
+                    </select>
+                </div>
                 <button type="submit" class="w-full py-1.5 px-3 rounded text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer">
                     + Simpan Admin &amp; PIN
                 </button>
@@ -2099,26 +2109,340 @@
 
         let isAdminLoggedIn = false;
         let loggedInAdminName = 'ADMIN';
+        let isAdminReadOnlyMode = false;
         let isPortalNameInputLocked = false;
         let portalSelectedParticipant = null;
         let activeAdminSubTab = 'CEKLIS';
 
         const DAY_COLUMNS = [
-            { key: 'd1', slot1: 'd1_1', slot2: 'd1_2', short: 'SEN', full: 'SENIN' },
-            { key: 'd2', slot1: 'd2_1', slot2: 'd2_2', short: 'SEL', full: 'SELASA' },
-            { key: 'd3', slot1: 'd3_1', slot2: 'd3_2', short: 'RAB', full: 'RABU' },
-            { key: 'd4', slot1: 'd4_1', slot2: 'd4_2', short: 'KAM', full: 'KAMIS' },
-            { key: 'd5', slot1: 'd5_1', slot2: 'd5_2', short: 'JUM', full: 'JUMAT' },
-            { key: 'd6', slot1: 'd6_1', slot2: 'd6_2', short: 'SAB', full: 'SABTU' },
-            { key: 'd7', slot1: 'd7_1', slot2: 'd7_2', short: 'MIN', full: 'MINGGU' }
+            { key: 'd1', full: 'SENIN', slot1: 'd1_p', slot2: 'd1_s' },
+            { key: 'd2', full: 'SELASA', slot1: 'd2_p', slot2: 'd2_s' },
+            { key: 'd3', full: 'RABU', slot1: 'd3_p', slot2: 'd3_s' },
+            { key: 'd4', full: 'KAMIS', slot1: 'd4_p', slot2: 'd4_s' },
+            { key: 'd5', full: 'JUMAT', slot1: 'd5_p', slot2: 'd5_s' },
+            { key: 'd6', full: 'SABTU', slot1: 'd6_p', slot2: 'd6_s' },
+            { key: 'd7', full: 'MINGGU', slot1: 'd7_p', slot2: 'd7_s' }
         ];
 
-        const ALL_SLOT_KEYS = DAY_COLUMNS.flatMap(d => [d.slot1, d.slot2]);
+        const ALL_SLOT_KEYS = DAY_COLUMNS.flatMap(col => [col.slot1, col.slot2]);
 
         function getEmptyChecksObject() {
             const obj = {};
             ALL_SLOT_KEYS.forEach(k => { obj[k] = false; });
             return obj;
+        }
+
+        function applyPortalNameInputLockState() {
+            const nameInput = document.getElementById('portalNameInput');
+            const searchBtn = document.getElementById('btnPortalSearchSubmit');
+            const lockBadge = document.getElementById('portalNameLockBadge');
+            const drawerIcon = document.getElementById('lockNameColIcon');
+            const drawerLabel = document.getElementById('lockNameColLabel');
+
+            if (nameInput) {
+                nameInput.disabled = isPortalNameInputLocked;
+                nameInput.classList.toggle('opacity-60', isPortalNameInputLocked);
+                nameInput.classList.toggle('cursor-not-allowed', isPortalNameInputLocked);
+            }
+            if (searchBtn) {
+                searchBtn.disabled = isPortalNameInputLocked;
+                searchBtn.classList.toggle('opacity-60', isPortalNameInputLocked);
+                searchBtn.classList.toggle('cursor-not-allowed', isPortalNameInputLocked);
+            }
+            if (lockBadge) {
+                lockBadge.classList.toggle('hidden', !isPortalNameInputLocked);
+            }
+            if (drawerIcon) {
+                drawerIcon.textContent = isPortalNameInputLocked ? '🔓' : '🔒';
+            }
+            if (drawerLabel) {
+                drawerLabel.textContent = isPortalNameInputLocked
+                    ? 'Buka Kunci Kolom Nama Modal'
+                    : 'Kunci Kolom Nama Modal';
+            }
+        }
+
+        function updateSaveArchiveButtonLabel() {
+            const labelEl = document.getElementById('btnSaveArchiveLabel');
+            if (!labelEl) return;
+            labelEl.textContent = isViewingArchiveMode ? 'SIMPAN ARSIP' : 'SIMPAN';
+        }
+
+        function attachSaveArchiveButtonListener() {
+            const btnSave = document.getElementById('btnSaveArchiveData');
+            if (!btnSave) return;
+            btnSave.onclick = async () => {
+                if (isCurrentUserReadOnly()) {
+                    showToast("Mode Lihat Saja: tidak dapat menyimpan/mengarsipkan data", true);
+                    return;
+                }
+                if (!currentUser) {
+                    showToast("Menunggu koneksi server...", true);
+                    return;
+                }
+                if (participantsData.length === 0) {
+                    showToast("Belum ada data peserta untuk disimpan ke arsip", true);
+                    return;
+                }
+
+                if (isViewingArchiveMode && activeArchiveId) {
+                    openConfirmPopup({
+                        title: 'Simpan Perubahan Arsip?',
+                        message: 'Perbarui data arsip yang sedang dibuka dengan perubahan terbaru?',
+                        detail: `Periode: ${formatPeriodLabel(periodRange.start, periodRange.end)}`,
+                        confirmText: 'Ya, Simpan Arsip',
+                        confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                        onConfirm: async () => {
+                            setConnectionStatus('SYNCING');
+                            try {
+                                const updatedRows = participantsData.map((p, i) => {
+                                    const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks?.[k] ? 1 : 0), 0);
+                                    return {
+                                        no: i + 1,
+                                        name: p.name,
+                                        checks: p.checks || getEmptyChecksObject(),
+                                        count,
+                                        rate: cateringUnitRate,
+                                        total: count * cateringUnitRate,
+                                        ket: p.ket || '',
+                                        ttdDataUrl: p.ttdDataUrl || ''
+                                    };
+                                });
+                                const totalChecks = updatedRows.reduce((s, r) => s + r.count, 0);
+                                const totalAmount = updatedRows.reduce((s, r) => s + r.total, 0);
+
+                                await updateDoc(getArchiveDocRef(activeArchiveId), {
+                                    rows: updatedRows,
+                                    totalParticipants: updatedRows.length,
+                                    totalChecks,
+                                    totalAmount,
+                                    dailyOrdersSnapshot: dailyOrdersData,
+                                    statusMarksSnapshot: statusMarksMap,
+                                    updatedAt: Date.now(),
+                                    updatedBy: getCurrentActorLabel()
+                                });
+                                setConnectionStatus('ONLINE');
+                                showToast("Perubahan arsip berhasil disimpan");
+                            } catch (_) {
+                                setConnectionStatus('OFFLINE');
+                                showToast("Gagal menyimpan perubahan arsip", true);
+                            }
+                        }
+                    });
+                    return;
+                }
+
+                const periodLbl = formatPeriodLabel(periodRange.start, periodRange.end);
+                openConfirmPopup({
+                    title: 'Simpan ke Arsip Rekapan?',
+                    message: `Simpan rekapan periode aktif (${getActiveLocationInfo().label}) ke dalam Arsip Rekapan?`,
+                    detail: `Periode: ${periodLbl} • ${participantsData.length} Peserta`,
+                    confirmText: 'Ya, Simpan Arsip',
+                    confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                    onConfirm: async () => {
+                        if (isArchivingInProgress) return;
+                        isArchivingInProgress = true;
+                        setConnectionStatus('SYNCING');
+                        try {
+                            const archiveRows = participantsData.map((p, i) => {
+                                const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks?.[k] ? 1 : 0), 0);
+                                return {
+                                    no: i + 1,
+                                    name: p.name,
+                                    checks: p.checks || getEmptyChecksObject(),
+                                    count,
+                                    rate: cateringUnitRate,
+                                    total: count * cateringUnitRate,
+                                    ket: p.ket || '',
+                                    ttdDataUrl: p.ttdDataUrl || ''
+                                };
+                            });
+                            const totalChecks = archiveRows.reduce((s, r) => s + r.count, 0);
+                            const totalAmount = archiveRows.reduce((s, r) => s + r.total, 0);
+
+                            await addDoc(getArchivesColRef(), {
+                                periodLabel: periodLbl,
+                                startDate: periodRange.start || '',
+                                endDate: periodRange.end || '',
+                                savedAt: Date.now(),
+                                savedBy: getCurrentActorLabel(),
+                                totalParticipants: archiveRows.length,
+                                totalChecks,
+                                totalAmount,
+                                rows: archiveRows,
+                                dailyOrdersSnapshot: dailyOrdersData,
+                                statusMarksSnapshot: statusMarksMap
+                            });
+                            setConnectionStatus('ONLINE');
+                            showToast(`Rekapan periode "${periodLbl}" berhasil disimpan ke Arsip`);
+                        } catch (_) {
+                            setConnectionStatus('OFFLINE');
+                            showToast("Gagal menyimpan rekapan ke arsip", true);
+                        } finally {
+                            isArchivingInProgress = false;
+                        }
+                    }
+                });
+            };
+        }
+
+        function renderArchiveList() {
+            const container = document.getElementById('archiveListContainer');
+            if (!container) return;
+
+            if (archivesList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Belum ada arsip tersimpan pada ${escapeHtml(getActiveLocationInfo().label)}.</p>`;
+                return;
+            }
+
+            container.innerHTML = archivesList.map(arc => {
+                const savedDateStr = arc.savedAt
+                    ? new Date(arc.savedAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                    : '-';
+                return `
+                    <div class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-slate-900 uppercase truncate">${escapeHtml(arc.periodLabel || 'Periode Tanpa Judul')}</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">
+                                ${arc.totalParticipants} Peserta • ${arc.totalChecks} Ceklis • <strong class="text-emerald-700">${formatRupiah(arc.totalAmount)}</strong>
+                            </p>
+                            <p class="text-[9px] text-slate-400 mt-0.5">Disimpan: ${savedDateStr} oleh ${escapeHtml(arc.savedBy || 'ADMIN')}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="promptOpenArchive('${arc.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold bg-cyan-600 hover:bg-cyan-700 text-white cursor-pointer">
+                                Buka
+                            </button>
+                            ${!isAdminReadOnlyMode ? `
+                                <button type="button" onclick="promptDeleteArchive('${arc.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer">
+                                    Hapus
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const archiveModal = document.getElementById('archiveModal');
+        const archiveOpenModeModal = document.getElementById('archiveOpenModeModal');
+
+        document.getElementById('btnOpenArchiveModal')?.addEventListener('click', () => {
+            closeNavDrawer();
+            renderArchiveList();
+            archiveModal.classList.remove('hidden');
+            archiveModal.classList.add('flex');
+            lucide.createIcons();
+        });
+
+        const closeArchiveModal = () => {
+            archiveModal.classList.add('hidden');
+            archiveModal.classList.remove('flex');
+        };
+        document.getElementById('btnCloseArchiveModal')?.addEventListener('click', closeArchiveModal);
+        document.getElementById('btnFooterCloseArchiveModal')?.addEventListener('click', closeArchiveModal);
+
+        window.promptOpenArchive = function(archiveId) {
+            const target = archivesList.find(a => a.id === archiveId);
+            if (!target) return;
+            activeArchiveForOpen = target;
+            document.getElementById('archiveOpenModePeriodLabel').textContent = target.periodLabel || '-';
+            closeArchiveModal();
+            archiveOpenModeModal.classList.remove('hidden');
+            archiveOpenModeModal.classList.add('flex');
+        };
+
+        function loadArchiveIntoWorkspace(arc, readOnly) {
+            if (!arc) return;
+            isViewingArchiveMode = true;
+            activeArchiveId = arc.id;
+            isArchiveReadOnly = readOnly || isAdminReadOnlyMode;
+            periodRange = { start: arc.startDate || '', end: arc.endDate || '' };
+            dailyOrdersData = { ...(arc.dailyOrdersSnapshot || {}) };
+            statusMarksMap = { ...(arc.statusMarksSnapshot || {}) };
+            participantsData = (arc.rows || []).map((r, i) => ({
+                id: `arc_row_${i}_${makeDeterministicParticipantId(r.name)}`,
+                name: (r.name || '').toUpperCase(),
+                checks: r.checks || getEmptyChecksObject(),
+                ket: r.ket || '',
+                ttdDataUrl: r.ttdDataUrl || '',
+                createdAt: i
+            }));
+
+            const banner = document.getElementById('archiveModeBanner');
+            const bannerText = document.getElementById('archiveModeBannerText');
+            if (banner) {
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+            }
+            if (bannerText) {
+                bannerText.textContent = `ARSIP: ${arc.periodLabel} (${isArchiveReadOnly ? 'Lihat Saja' : 'Mode Edit'})`;
+            }
+
+            updateSaveArchiveButtonLabel();
+            syncPeriodInputsUI();
+            renderTable([]);
+        }
+
+        document.getElementById('btnOpenArchiveReadOnly')?.addEventListener('click', () => {
+            archiveOpenModeModal.classList.add('hidden');
+            archiveOpenModeModal.classList.remove('flex');
+            loadArchiveIntoWorkspace(activeArchiveForOpen, true);
+        });
+
+        document.getElementById('btnOpenArchiveEditable')?.addEventListener('click', () => {
+            if (isAdminReadOnlyMode) {
+                showToast("Akun Anda hanya memiliki akses Lihat Saja", true);
+                return;
+            }
+            archiveOpenModeModal.classList.add('hidden');
+            archiveOpenModeModal.classList.remove('flex');
+            loadArchiveIntoWorkspace(activeArchiveForOpen, false);
+        });
+
+        document.getElementById('btnCancelArchiveOpenMode')?.addEventListener('click', () => {
+            archiveOpenModeModal.classList.add('hidden');
+            archiveOpenModeModal.classList.remove('flex');
+        });
+
+        document.getElementById('btnExitArchiveMode')?.addEventListener('click', () => {
+            isViewingArchiveMode = false;
+            activeArchiveId = null;
+            isArchiveReadOnly = false;
+            const banner = document.getElementById('archiveModeBanner');
+            if (banner) {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }
+            updateSaveArchiveButtonLabel();
+            subscribeToBoardMeta();
+            subscribeToParticipants();
+            showToast("Kembali ke data periode aktif");
+        });
+
+        window.promptDeleteArchive = function(archiveId) {
+            if (isAdminReadOnlyMode) return;
+            const target = archivesList.find(a => a.id === archiveId);
+            if (!target) return;
+            openConfirmPopup({
+                title: 'Hapus Arsip Rekapan?',
+                message: 'Hapus permanen data arsip ini?',
+                detail: target.periodLabel || '-',
+                confirmText: 'Ya, Hapus Arsip',
+                confirmClass: 'bg-rose-600 hover:bg-rose-700 text-white',
+                onConfirm: async () => {
+                    if (!currentUser) return;
+                    try {
+                        await deleteDoc(getArchiveDocRef(archiveId));
+                        showToast("Arsip berhasil dihapus");
+                    } catch (_) {
+                        showToast("Gagal menghapus arsip", true);
+                    }
+                }
+            });
+        };
+
+        function isCurrentUserReadOnly() {
+            return (isViewingArchiveMode && isArchiveReadOnly) || isAdminReadOnlyMode;
         }
 
         function getParticipantAllowanceDayCount(checksObj) {
@@ -3038,8 +3362,17 @@
                 document.documentElement.style.backgroundColor = '#f1f5f9';
                 document.body.style.backgroundColor = '#f1f5f9';
                 if (themeMetaEl) themeMetaEl.setAttribute('content', '#f1f5f9');
-                if (adminLabelEl) adminLabelEl.textContent = loggedInAdminName;
-                if (drawerRoleEl) drawerRoleEl.textContent = `ROLE: ${loggedInAdminName}`;
+                if (adminLabelEl) {
+                    adminLabelEl.textContent = isAdminReadOnlyMode
+                        ? `${loggedInAdminName} (LIHAT)`
+                        : loggedInAdminName;
+                }
+                if (drawerRoleEl) {
+                    drawerRoleEl.textContent = isAdminReadOnlyMode
+                        ? `ROLE: ${loggedInAdminName} • LIHAT SAJA`
+                        : `ROLE: ${loggedInAdminName}`;
+                }
+                applyAdminReadOnlyRestrictions();
                 renderTable([]);
             } else {
                 adminEl.classList.add('hidden');
@@ -3053,35 +3386,31 @@
             applyPortalNameInputLockState();
         }
 
-        function applyPortalNameInputLockState() {
-            const inputEl = document.getElementById('portalNameInput');
-            const badgeEl = document.getElementById('portalNameLockBadge');
-            const labelEl = document.getElementById('lockNameColLabel');
-            const iconEl = document.getElementById('lockNameColIcon');
+        function applyAdminReadOnlyRestrictions() {
+            const readOnly = isAdminReadOnlyMode;
+            // Semua fitur tetap ditampilkan di interface (tidak disembunyikan)
+            const restrictedIds = [
+                'btnOpenBulkModal',
+                'btnSaveArchiveData',
+                'btnOpenSetPeriodModal',
+                'btnDrawerQuickCheckDays',
+                'btnOpenAdminModal',
+                'btnToggleLockNameCol',
+                'btnOpenManageChecksModal',
+                'btnDrawerSettings',
+                'btnDrawerPullFingerprint'
+            ];
 
-            if (inputEl) {
-                inputEl.disabled = isPortalNameInputLocked;
-                if (isPortalNameInputLocked) {
-                    inputEl.classList.add('opacity-60', 'cursor-not-allowed', 'border-amber-500/60');
-                    inputEl.placeholder = 'KOLOM NAMA DIKUNCI ADMIN';
-                } else {
-                    inputEl.classList.remove('opacity-60', 'cursor-not-allowed', 'border-amber-500/60');
-                    inputEl.placeholder = 'CONTOH: BUDI';
-                }
-            }
+            restrictedIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                // Tetap tampilkan semua tombol fitur (hidden: false)
+                el.classList.remove('hidden');
+            });
 
-            if (badgeEl) {
-                badgeEl.classList.toggle('hidden', !isPortalNameInputLocked);
-            }
-
-            if (labelEl && iconEl) {
-                if (isPortalNameInputLocked) {
-                    iconEl.textContent = '🔓';
-                    labelEl.textContent = 'Buka Kunci Kolom Nama Modal';
-                } else {
-                    iconEl.textContent = '🔒';
-                    labelEl.textContent = 'Kunci Kolom Nama Modal';
-                }
+            const legendEl = document.getElementById('statusColorLegend');
+            if (legendEl && activeAdminSubTab !== 'UANG_JAJAN') {
+                legendEl.classList.remove('hidden');
             }
         }
 
@@ -3303,6 +3632,7 @@
                         id: docSnap.id,
                         name: (d.name || '').toUpperCase(),
                         pin: String(d.pin || ''),
+                        accessMode: d.accessMode === 'VIEW_ONLY' ? 'VIEW_ONLY' : 'FULL',
                         createdAt: d.createdAt || 0
                     });
                 });
@@ -4148,10 +4478,15 @@
             if (matchedAdmin || isDefaultBootstrap) {
                 isAdminLoggedIn = true;
                 loggedInAdminName = matchedAdmin ? matchedAdmin.name : enteredName;
+                isAdminReadOnlyMode = matchedAdmin ? matchedAdmin.accessMode === 'VIEW_ONLY' : false;
                 closePortalLoginModal();
                 applyAdminSubTabMode();
                 updateRoleView();
-                showToast(`Masuk sebagai ${loggedInAdminName}`);
+                showToast(
+                    isAdminReadOnlyMode
+                        ? `Masuk sebagai ${loggedInAdminName} (Mode Lihat Saja)`
+                        : `Masuk sebagai ${loggedInAdminName}`
+                );
             } else {
                 portalLoginErrorMsg.textContent = "Nama Admin atau kode PIN tidak sesuai.";
                 portalLoginErrorMsg.classList.remove('hidden');
@@ -4161,6 +4496,7 @@
         document.getElementById('btnDrawerLogout').addEventListener('click', () => {
             isAdminLoggedIn = false;
             loggedInAdminName = 'ADMIN';
+            isAdminReadOnlyMode = false;
             activeAdminSubTab = 'CEKLIS';
             applyAdminSubTabMode();
             updateRoleView();
@@ -4229,7 +4565,7 @@
                 if (btnToolbarAllowance) {
                     btnToolbarAllowance.className = 'px-2.5 py-1 rounded text-[10px] font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer leading-none whitespace-nowrap';
                 }
-                if (legendEl) legendEl.classList.remove('hidden');
+                if (legendEl) legendEl.classList.toggle('hidden', isAdminReadOnlyMode);
                 if (sectionTitleEl) {
                     sectionTitleEl.textContent = `Rekapan Pembayaran Catering — ${locInfo.label}`;
                     sectionTitleEl.classList.add('hidden');
@@ -4639,7 +4975,7 @@
         function extractFingerprintRecordsFromRows(rows2D) {
             if (!Array.isArray(rows2D) || rows2D.length === 0) return [];
             const extracted = [];
-            const seenInFile = new Map();
+            const nameOccurrenceCounter = new Map();
 
             // Kolom K adalah indeks kolom ke-10 (A=0 ... K=10)
             const COL_K_INDEX = 10;
@@ -4671,19 +5007,15 @@
                 // Jika baris jam absen di bawahnya kosong, jangan tarik data namanya
                 if (filledAttendanceCols === 0) continue;
 
-                if (!seenInFile.has(cleanedName)) {
-                    const record = {
-                        name: cleanedName,
-                        allowanceCount: filledAttendanceCols
-                    };
-                    seenInFile.set(cleanedName, record);
-                    extracted.push(record);
-                } else {
-                    const existingRec = seenInFile.get(cleanedName);
-                    if (filledAttendanceCols > existingRec.allowanceCount) {
-                        existingRec.allowanceCount = filledAttendanceCols;
-                    }
-                }
+                // Hitung kemunculan nama agar jika ada kesamaan nama tetap ditarik sebagai entri tersendiri
+                const occurrence = (nameOccurrenceCounter.get(cleanedName) || 0) + 1;
+                nameOccurrenceCounter.set(cleanedName, occurrence);
+
+                extracted.push({
+                    name: cleanedName,
+                    occurrence,
+                    allowanceCount: filledAttendanceCols
+                });
             }
 
             return extracted;
@@ -4724,14 +5056,35 @@
                     return;
                 }
 
-                const existingByName = new Map(participantsData.map(p => [p.name, p]));
-                const newRecordsToAdd = validRecords.filter(rec => !existingByName.has(rec.name));
-                const existingRecordsToUpdate = validRecords.filter(rec => existingByName.has(rec.name));
+                // Kelompokkan peserta yang sudah ada berdasarkan nama agar nama yang sama tetap dipetakan per urutan kemunculan
+                const existingParticipantsByName = new Map();
+                participantsData.forEach(p => {
+                    if (!existingParticipantsByName.has(p.name)) {
+                        existingParticipantsByName.set(p.name, []);
+                    }
+                    existingParticipantsByName.get(p.name).push(p);
+                });
+
+                let newCount = 0;
+                let updateCount = 0;
+                const mappedOperations = validRecords.map(rec => {
+                    const matchingList = existingParticipantsByName.get(rec.name) || [];
+                    const matchedParticipant = matchingList[rec.occurrence - 1] || null;
+                    if (matchedParticipant) {
+                        updateCount++;
+                    } else {
+                        newCount++;
+                    }
+                    return {
+                        ...rec,
+                        matchedParticipant
+                    };
+                });
 
                 openConfirmPopup({
                     title: 'Konfirmasi Tarik Data PingerPrint',
-                    message: `Ditemukan ${validRecords.length} peserta aktif pada sheet "Lap. Log Absen" (${newRecordsToAdd.length} baru, ${existingRecordsToUpdate.length} diperbarui jumlah uang jajannya). Terapkan ke data ${getActiveLocationInfo().label}?`,
-                    detail: validRecords.slice(0, 6).map(r => `${r.name} (${r.allowanceCount} hari)`).join(', ') + (validRecords.length > 6 ? ` ... (+${validRecords.length - 6} lainnya)` : ''),
+                    message: `Ditemukan ${validRecords.length} data absensi aktif pada sheet "Lap. Log Absen" (${newCount} baru, ${updateCount} diperbarui jumlah uang jajannya). Kesamaan nama tetap ditarik terpisah. Terapkan ke data ${getActiveLocationInfo().label}?`,
+                    detail: validRecords.slice(0, 6).map(r => `${r.name}${r.occurrence > 1 ? ` (#${r.occurrence})` : ''} (${r.allowanceCount} hari)`).join(', ') + (validRecords.length > 6 ? ` ... (+${validRecords.length - 6} lainnya)` : ''),
                     confirmText: `Ya, Tarik (${validRecords.length})`,
                     confirmClass: 'bg-cyan-700 hover:bg-cyan-800 text-white',
                     onConfirm: async () => {
@@ -4743,21 +5096,21 @@
                         setConnectionStatus('SYNCING');
                         try {
                             const baseTime = Date.now();
-                            await commitChunkedOperations(validRecords, (batch, rec, idx) => {
-                                const existingParticipant = existingByName.get(rec.name);
-                                if (existingParticipant) {
-                                    batch.update(getParticipantDocRef(existingParticipant.id), {
-                                        'checks.fingerprintAllowanceCount': rec.allowanceCount,
+                            await commitChunkedOperations(mappedOperations, (batch, op, idx) => {
+                                if (op.matchedParticipant) {
+                                    batch.update(getParticipantDocRef(op.matchedParticipant.id), {
+                                        'checks.fingerprintAllowanceCount': op.allowanceCount,
                                         updatedAt: baseTime + idx,
                                         updatedBy: getCurrentActorLabel()
                                     });
                                 } else {
-                                    const deterministicId = makeDeterministicParticipantId(rec.name);
-                                    const ref = getParticipantDocRef(deterministicId);
+                                    const baseId = makeDeterministicParticipantId(op.name);
+                                    const docId = op.occurrence > 1 ? `${baseId}_${op.occurrence}` : baseId;
+                                    const ref = getParticipantDocRef(docId);
                                     const initialChecks = getEmptyChecksObject();
-                                    initialChecks.fingerprintAllowanceCount = rec.allowanceCount;
+                                    initialChecks.fingerprintAllowanceCount = op.allowanceCount;
                                     batch.set(ref, {
-                                        name: rec.name,
+                                        name: op.name,
                                         checks: initialChecks,
                                         ket: '',
                                         ttdDataUrl: '',
@@ -4823,6 +5176,8 @@
             if (!currentUser) return;
             const name = newAdminNameInput.value.trim().toUpperCase();
             const pin = newAdminPinInput.value.trim();
+            const accessModeSelect = document.getElementById('newAdminRoleAccessSelect');
+            const accessMode = accessModeSelect ? accessModeSelect.value : 'FULL';
 
             if (!name || pin.length < 4) {
                 showToast("Isi Nama Admin dan PIN minimal 4 angka", true);
@@ -4834,12 +5189,14 @@
                 await addDoc(getAdminsColRef(), {
                     name,
                     pin,
+                    accessMode,
                     createdAt: Date.now()
                 });
                 newAdminNameInput.value = '';
                 newAdminPinInput.value = '';
+                if (accessModeSelect) accessModeSelect.value = 'FULL';
                 setConnectionStatus('ONLINE');
-                showToast(`Admin "${name}" ditambahkan`);
+                showToast(`Admin "${name}" (${accessMode === 'VIEW_ONLY' ? 'Lihat Saja' : 'Akses Penuh'}) ditambahkan`);
             } catch (_) {
                 setConnectionStatus('OFFLINE');
                 showToast("Gagal menyimpan admin", true);
@@ -4865,607 +5222,23 @@
                 return;
             }
 
-            container.innerHTML = adminsList.map(adm => `
-                <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <div>
-                        <p class="font-extrabold text-slate-900 uppercase">${escapeHtml(adm.name)}</p>
-                        <p class="text-[10px] font-mono text-slate-500">PIN: ${escapeHtml(adm.pin)}</p>
-                    </div>
-                    <button type="button" onclick="deleteAdminItem('${adm.id}')" class="px-2 py-1 text-[10px] font-bold bg-red-100 hover:bg-red-200 text-red-700 rounded cursor-pointer">
-                        Hapus
-                    </button>
-                </div>
-            `).join('');
-        }
+            container.innerHTML = adminsList.map(adm => {
+                const isViewOnly = adm.accessMode === 'VIEW_ONLY';
+                const badgeHtml = isViewOnly
+                    ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Hanya Lihat Saja</span>`
+                    : `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Akses Penuh</span>`;
 
-        // =====================================================================
-        // SIMPAN ARSIP & MODAL ARSIP REKAPAN
-        // =====================================================================
-        function updateSaveArchiveButtonLabel() {
-            const labelEl = document.getElementById('btnSaveArchiveLabel');
-            const btnSaveArchive = document.getElementById('btnSaveArchiveData');
-            const bannerEl = document.getElementById('archiveModeBanner');
-            const bannerTextEl = document.getElementById('archiveModeBannerText');
-
-            if (bannerEl && bannerTextEl) {
-                if (isViewingArchiveMode) {
-                    const activeArc = archivesList.find(a => a.id === activeArchiveId);
-                    const rangeLabel = activeArc ? formatArchiveRangeDisplay(activeArc) : 'Arsip';
-                    bannerTextEl.textContent = isArchiveReadOnly
-                        ? `MODE ARSIP (LIHAT SAJA): ${rangeLabel}`
-                        : `MODE ARSIP (EDIT): ${rangeLabel}`;
-                    bannerEl.classList.remove('hidden');
-                } else {
-                    bannerEl.classList.add('hidden');
-                }
-            }
-
-            if (!labelEl || !btnSaveArchive) return;
-
-            if (isViewingArchiveMode && !isArchiveReadOnly) {
-                labelEl.textContent = 'Simpan Perubahan';
-                btnSaveArchive.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                btnSaveArchive.classList.add('bg-amber-600', 'hover:bg-amber-700');
-            } else {
-                labelEl.textContent = 'SIMPAN';
-                btnSaveArchive.classList.remove('bg-amber-600', 'hover:bg-amber-700');
-                btnSaveArchive.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-            }
-        }
-
-        async function exitArchiveModeToLive() {
-            if (!isViewingArchiveMode) return;
-            isViewingArchiveMode = false;
-            activeArchiveId = null;
-            isArchiveReadOnly = false;
-            updateSaveArchiveButtonLabel();
-
-            if (!currentUser) return;
-            setConnectionStatus('SYNCING');
-            try {
-                const expectedConfigId = activeTcLocation === 'TC_PUSAT_JAKARTA'
-                    ? 'config'
-                    : `config_${activeTcLocation.toLowerCase()}`;
-                const [metaSnap, partSnap] = await Promise.all([
-                    getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'checklist_meta')),
-                    getDocs(getParticipantsColRef())
-                ]);
-
-                metaSnap.forEach(d => {
-                    if (d.id === expectedConfigId) {
-                        const data = d.data();
-                        dailyOrdersData = (data.dailyOrders && typeof data.dailyOrders === 'object') ? data.dailyOrders : {};
-                        statusMarksMap = (data.statusMarks && typeof data.statusMarks === 'object') ? data.statusMarks : {};
-                        periodRange = (data.periodRange && typeof data.periodRange === 'object')
-                            ? { start: data.periodRange.start || '', end: data.periodRange.end || '' }
-                            : { start: '', end: '' };
-                    }
-                });
-
-                const liveList = [];
-                partSnap.forEach(docSnap => {
-                    const data = docSnap.data();
-                    liveList.push({
-                        id: docSnap.id,
-                        name: (data.name || '').toUpperCase(),
-                        checks: data.checks || {},
-                        ket: data.ket || '',
-                        ttdDataUrl: data.ttdDataUrl || '',
-                        createdAt: data.createdAt || 0,
-                        updatedAt: data.updatedAt || 0,
-                        updatedBy: data.updatedBy || ''
-                    });
-                });
-                liveList.sort((a, b) => (a.createdAt !== b.createdAt ? a.createdAt - b.createdAt : a.name.localeCompare(b.name)));
-                participantsData = liveList;
-
-                syncPeriodInputsUI();
-                renderTable([]);
-                setConnectionStatus('ONLINE');
-                showToast("Kembali ke data aktif saat ini");
-            } catch (_) {
-                setConnectionStatus('OFFLINE');
-                showToast("Gagal memuat ulang data aktif", true);
-            }
-        }
-
-        document.getElementById('btnExitArchiveMode')?.addEventListener('click', exitArchiveModeToLive);
-
-        async function saveEditedArchiveChanges() {
-            if (!activeArchiveId) return;
-
-            const activeRate = getActiveUnitRate();
-            let totalChecks = 0;
-            const updatedRows = participantsData.map((p, idx) => {
-                const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks && p.checks[k] ? 1 : 0), 0);
-                totalChecks += count;
-                return {
-                    id: p.id,
-                    no: idx + 1,
-                    name: p.name,
-                    count,
-                    rate: activeRate,
-                    total: count * activeRate,
-                    ket: p.ket || '',
-                    ttdDataUrl: p.ttdDataUrl || '',
-                    createdAt: p.createdAt || (Date.now() + idx)
-                };
-            });
-
-            const currentPeriodText = formatPeriodLabel(periodRange.start, periodRange.end);
-            const totalAmount = totalChecks * activeRate;
-            setConnectionStatus('SYNCING');
-            try {
-                const payload = {
-                    periodLabel: currentPeriodText,
-                    startDate: periodRange.start || '',
-                    endDate: periodRange.end || '',
-                    totalParticipants: updatedRows.length,
-                    totalChecks,
-                    totalAmount,
-                    rows: updatedRows,
-                    dailyOrdersSnapshot: { ...dailyOrdersData },
-                    statusMarksSnapshot: JSON.parse(JSON.stringify(statusMarksMap || {})),
-                    updatedAt: Date.now()
-                };
-
-                archivesList = archivesList.map(arc => arc.id === activeArchiveId ? { ...arc, ...payload } : arc);
-                saveArchivesLocalBackup(archivesList);
-                renderArchiveList();
-
-                if (currentUser) {
-                    await updateDoc(getArchiveDocRef(activeArchiveId), payload);
-                }
-
-                setConnectionStatus('ONLINE');
-                showToast("Perubahan data arsip berhasil disimpan");
-            } catch (_) {
-                setConnectionStatus('OFFLINE');
-                showToast("Gagal menyimpan perubahan arsip", true);
-            }
-        }
-
-        function attachSaveArchiveButtonListener() {
-            const btnSaveArchive = document.getElementById('btnSaveArchiveData');
-            if (!btnSaveArchive) return;
-            updateSaveArchiveButtonLabel();
-            if (btnSaveArchive.dataset.bound === 'true') return;
-            btnSaveArchive.dataset.bound = 'true';
-
-            btnSaveArchive.addEventListener('click', async () => {
-                if (isArchivingInProgress) {
-                    showToast("Proses pengarsipan sedang berjalan, harap tunggu...", true);
-                    return;
-                }
-                if (isViewingArchiveMode && !isArchiveReadOnly) {
-                    await saveEditedArchiveChanges();
-                    return;
-                }
-
-                if (!currentUser || participantsData.length === 0) {
-                    showToast("Tidak ada data peserta untuk disimpan", true);
-                    return;
-                }
-
-                let totalChecks = 0;
-                const snapshotRows = participantsData.map((p, idx) => {
-                    const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks && p.checks[k] ? 1 : 0), 0);
-                    totalChecks += count;
-                    return {
-                        no: idx + 1,
-                        name: p.name,
-                        count,
-                        rate: cateringUnitRate,
-                        total: count * cateringUnitRate,
-                        ket: p.ket || '',
-                        ttdDataUrl: p.ttdDataUrl || ''
-                    };
-                });
-
-                const currentPeriodText = formatPeriodLabel(periodRange.start, periodRange.end);
-
-                openConfirmPopup({
-                    title: `Konfirmasi Simpan Arsip (${getActiveLocationInfo().label})`,
-                    message: 'Simpan snapshot data rekapitulasi ke Arsip Rekapan lalu kosongkan semua nama, ceklis, TTD, KET, dan pesanan harian?',
-                    detail: `Periode: ${currentPeriodText} • Peserta: ${participantsData.length} • Total: ${formatRupiah(totalChecks * cateringUnitRate)}`,
-                    confirmText: 'Ya, Simpan & Kosongkan',
-                    confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
-                    onConfirm: async () => {
-                        if (isArchivingInProgress) return;
-                        isArchivingInProgress = true;
-                        btnSaveArchive.disabled = true;
-                        btnSaveArchive.classList.add('opacity-60', 'cursor-not-allowed');
-                        setConnectionStatus('SYNCING');
-                        try {
-                            const createdArchiveRef = await addDoc(getArchivesColRef(), {
-                                periodLabel: currentPeriodText,
-                                startDate: periodRange.start || '',
-                                endDate: periodRange.end || '',
-                                savedAt: Date.now(),
-                                savedBy: loggedInAdminName,
-                                totalParticipants: participantsData.length,
-                                totalChecks,
-                                totalAmount: totalChecks * cateringUnitRate,
-                                rows: snapshotRows,
-                                dailyOrdersSnapshot: { ...dailyOrdersData },
-                                statusMarksSnapshot: JSON.parse(JSON.stringify(statusMarksMap || {}))
-                            });
-                            saveArchivesLocalBackup([{
-                                id: createdArchiveRef.id,
-                                periodLabel: currentPeriodText,
-                                startDate: periodRange.start || '',
-                                endDate: periodRange.end || '',
-                                savedAt: Date.now(),
-                                savedBy: loggedInAdminName,
-                                totalParticipants: participantsData.length,
-                                totalChecks,
-                                totalAmount: totalChecks * cateringUnitRate,
-                                rows: snapshotRows,
-                                dailyOrdersSnapshot: { ...dailyOrdersData },
-                                statusMarksSnapshot: JSON.parse(JSON.stringify(statusMarksMap || {}))
-                            }, ...archivesList]);
-
-                            await commitChunkedOperations(participantsData, (batch, p) => {
-                                batch.delete(getParticipantDocRef(p.id));
-                            });
-
-                            clearedAfterArchive = true;
-                            previousChecksSnapshot = {};
-                            participantsData = [];
-                            statusMarksMap = {};
-                            dailyOrdersData = {};
-                            periodRange = { start: '', end: '' };
-                            portalSelectedParticipant = null;
-                            syncPeriodInputsUI();
-                            renderTable([]);
-
-                            await setDoc(getMetaDocRef(), {
-                                statusMarks: {},
-                                dailyOrders: {},
-                                periodRange: { start: '', end: '' },
-                                clearedAfterArchive: true,
-                                updatedAt: Date.now(),
-                                updatedBy: getCurrentActorLabel()
-                            }, { merge: true });
-
-                            setConnectionStatus('ONLINE');
-                            showToast("Data diarsipkan & seluruh nama, ceklis, TTD, KET telah dikosongkan");
-                        } catch (_) {
-                            setConnectionStatus('OFFLINE');
-                            showToast("Gagal menyimpan & mengosongkan data", true);
-                        } finally {
-                            isArchivingInProgress = false;
-                            btnSaveArchive.disabled = false;
-                            btnSaveArchive.classList.remove('opacity-60', 'cursor-not-allowed');
-                        }
-                    }
-                });
-            });
-        }
-        attachSaveArchiveButtonListener();
-
-        const archiveModal = document.getElementById('archiveModal');
-        const archiveOpenModeModal = document.getElementById('archiveOpenModeModal');
-        const archiveEditRangeModal = document.getElementById('archiveEditRangeModal');
-
-        document.getElementById('btnOpenArchiveModal').addEventListener('click', () => {
-            closeNavDrawer();
-            renderArchiveList();
-            archiveModal.classList.remove('hidden');
-            archiveModal.classList.add('flex');
-            lucide.createIcons();
-        });
-
-        const closeArchiveModal = () => {
-            archiveModal.classList.add('hidden');
-            archiveModal.classList.remove('flex');
-        };
-        document.getElementById('btnCloseArchiveModal').addEventListener('click', closeArchiveModal);
-        document.getElementById('btnFooterCloseArchiveModal').addEventListener('click', closeArchiveModal);
-
-        function formatArchiveRangeDisplay(arc) {
-            if (arc.startDate && arc.endDate) {
-                return `${arc.startDate} s/d ${arc.endDate}`;
-            }
-            return arc.periodLabel || 'Periode Arsip';
-        }
-
-        window.openArchiveModeSelector = function(archiveId) {
-            const arc = archivesList.find(item => item.id === archiveId);
-            if (!arc) return;
-            activeArchiveForOpen = arc;
-            document.getElementById('archiveOpenModePeriodLabel').textContent = formatArchiveRangeDisplay(arc);
-            archiveOpenModeModal.classList.remove('hidden');
-            archiveOpenModeModal.classList.add('flex');
-        };
-
-        function closeArchiveModeSelector() {
-            activeArchiveForOpen = null;
-            archiveOpenModeModal.classList.add('hidden');
-            archiveOpenModeModal.classList.remove('flex');
-        }
-
-        document.getElementById('btnCancelArchiveOpenMode').addEventListener('click', closeArchiveModeSelector);
-
-        async function applyArchiveSnapshotToActiveBoard(arc, readOnly) {
-            if (!arc) return;
-            isViewingArchiveMode = true;
-            activeArchiveId = arc.id;
-            isArchiveReadOnly = !!readOnly;
-
-            const restoredList = (arc.rows || []).map((r, i) => {
-                const checksObj = getEmptyChecksObject();
-                const countVal = Math.max(0, Math.min(ALL_SLOT_KEYS.length, parseInt(r.count, 10) || 0));
-                for (let s = 0; s < countVal; s++) {
-                    checksObj[ALL_SLOT_KEYS[s]] = true;
-                }
-                return {
-                    id: r.id || `archive_row_${arc.id}_${i}`,
-                    name: (r.name || `PESERTA ${i + 1}`).toUpperCase(),
-                    checks: checksObj,
-                    ket: r.ket || '',
-                    ttdDataUrl: r.ttdDataUrl || '',
-                    createdAt: r.createdAt || (Date.now() + i)
-                };
-            });
-
-            participantsData = restoredList;
-            dailyOrdersData = arc.dailyOrdersSnapshot ? { ...arc.dailyOrdersSnapshot } : {};
-            statusMarksMap = arc.statusMarksSnapshot ? JSON.parse(JSON.stringify(arc.statusMarksSnapshot)) : {};
-            if (arc.startDate || arc.endDate) {
-                periodRange = { start: arc.startDate || '', end: arc.endDate || '' };
-                syncPeriodInputsUI();
-            }
-
-            renderTable([]);
-            updateSaveArchiveButtonLabel();
-            showToast(
-                readOnly
-                    ? `Membuka arsip (${formatArchiveRangeDisplay(arc)}) dalam mode Lihat Saja (Read-Only)`
-                    : `Membuka arsip (${formatArchiveRangeDisplay(arc)}) dalam mode Edit Data Arsip`
-            );
-        }
-
-        document.getElementById('btnOpenArchiveReadOnly').addEventListener('click', async () => {
-            const targetArc = activeArchiveForOpen;
-            closeArchiveModeSelector();
-            closeArchiveModal();
-            await applyArchiveSnapshotToActiveBoard(targetArc, true);
-        });
-
-        document.getElementById('btnOpenArchiveEditable').addEventListener('click', async () => {
-            const targetArc = activeArchiveForOpen;
-            closeArchiveModeSelector();
-            closeArchiveModal();
-            await applyArchiveSnapshotToActiveBoard(targetArc, false);
-        });
-
-        window.restoreArchiveToActive = async function(archiveId) {
-            const arc = archivesList.find(item => item.id === archiveId);
-            if (!arc || !currentUser) return;
-
-            openConfirmPopup({
-                title: 'Pulihkan Arsip ke Aktif',
-                message: `Pulihkan data arsip "${formatArchiveRangeDisplay(arc)}" menjadi data aktif saat ini?`,
-                detail: `Peserta: ${arc.totalParticipants} • Total: ${formatRupiah(arc.totalAmount)}`,
-                confirmText: 'Ya, Pulihkan ke Aktif',
-                confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
-                onConfirm: async () => {
-                    if (!navigator.onLine) {
-                        showToast("Koneksi internet terputus. Pastikan online sebelum memulihkan arsip.", true);
-                        return;
-                    }
-                    setConnectionStatus('SYNCING');
-                    try {
-                        await commitChunkedOperations(participantsData, (batch, p) => {
-                            batch.delete(getParticipantDocRef(p.id));
-                        });
-
-                        const baseTime = Date.now();
-                        const archiveRows = arc.rows || [];
-                        await commitChunkedOperations(archiveRows, (batch, r, idx) => {
-                            const checksObj = getEmptyChecksObject();
-                            const countVal = Math.max(0, Math.min(ALL_SLOT_KEYS.length, parseInt(r.count, 10) || 0));
-                            for (let s = 0; s < countVal; s++) {
-                                checksObj[ALL_SLOT_KEYS[s]] = true;
-                            }
-                            const resolvedName = (r.name || `PESERTA ${idx + 1}`).toUpperCase();
-                            const deterministicId = makeDeterministicParticipantId(resolvedName);
-                            const ref = getParticipantDocRef(deterministicId);
-                            batch.set(ref, {
-                                name: resolvedName,
-                                checks: checksObj,
-                                ket: r.ket || '',
-                                ttdDataUrl: r.ttdDataUrl || '',
-                                createdAt: baseTime + idx,
-                                createdBy: currentUser.uid,
-                                updatedBy: getCurrentActorLabel()
-                            }, { merge: true });
-                        });
-
-                        isViewingArchiveMode = false;
-                        activeArchiveId = null;
-                        isArchiveReadOnly = false;
-                        clearedAfterArchive = false;
-                        updateSaveArchiveButtonLabel();
-                        dailyOrdersData = arc.dailyOrdersSnapshot ? { ...arc.dailyOrdersSnapshot } : {};
-                        statusMarksMap = arc.statusMarksSnapshot ? JSON.parse(JSON.stringify(arc.statusMarksSnapshot)) : {};
-                        if (arc.startDate || arc.endDate) {
-                            periodRange = { start: arc.startDate || '', end: arc.endDate || '' };
-                            syncPeriodInputsUI();
-                        }
-
-                        await setDoc(getMetaDocRef(), {
-                            dailyOrders: dailyOrdersData,
-                            statusMarks: statusMarksMap,
-                            periodRange,
-                            clearedAfterArchive: false,
-                            updatedAt: Date.now(),
-                            updatedBy: getCurrentActorLabel()
-                        }, { merge: true });
-
-                        await deleteDoc(getArchiveDocRef(archiveId));
-
-                        archivesList = archivesList.filter(item => item.id !== archiveId);
-                        saveArchivesLocalBackup(archivesList);
-                        const menuLabel = document.getElementById('archiveMenuLabel');
-                        if (menuLabel) menuLabel.textContent = `Arsip Rekapan (${archivesList.length})`;
-                        renderArchiveList();
-
-                        closeArchiveModal();
-                        setConnectionStatus('ONLINE');
-                        showToast(`Arsip "${formatArchiveRangeDisplay(arc)}" dipulihkan ke aktif & dihapus dari arsip`);
-                    } catch (_) {
-                        setConnectionStatus('OFFLINE');
-                        showToast("Gagal memulihkan arsip ke aktif (periksa koneksi internet)", true);
-                    }
-                }
-            });
-        };
-
-        window.openEditArchiveRange = function(archiveId) {
-            const arc = archivesList.find(item => item.id === archiveId);
-            if (!arc) return;
-            activeArchiveForEditRange = arc;
-            document.getElementById('editArchiveStartInput').value = arc.startDate || '';
-            document.getElementById('editArchiveEndInput').value = arc.endDate || '';
-            archiveEditRangeModal.classList.remove('hidden');
-            archiveEditRangeModal.classList.add('flex');
-        };
-
-        function closeEditArchiveRangeModal() {
-            activeArchiveForEditRange = null;
-            archiveEditRangeModal.classList.add('hidden');
-            archiveEditRangeModal.classList.remove('flex');
-        }
-
-        document.getElementById('btnCloseArchiveEditRange').addEventListener('click', closeEditArchiveRangeModal);
-        document.getElementById('btnCancelArchiveEditRange').addEventListener('click', closeEditArchiveRangeModal);
-
-        document.getElementById('archiveEditRangeForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!activeArchiveForEditRange) return;
-            const nextStart = document.getElementById('editArchiveStartInput').value;
-            const nextEnd = document.getElementById('editArchiveEndInput').value;
-            if (!nextStart || !nextEnd) return;
-
-            const targetArc = activeArchiveForEditRange;
-            const nextRangeLabel = `${nextStart} s/d ${nextEnd}`;
-            const formattedPeriod = formatPeriodLabel(nextStart, nextEnd);
-            closeEditArchiveRangeModal();
-
-            targetArc.startDate = nextStart;
-            targetArc.endDate = nextEnd;
-            targetArc.periodLabel = formattedPeriod;
-            saveArchivesLocalBackup(archivesList);
-            renderArchiveList();
-
-            if (currentUser && targetArc.id) {
-                try {
-                    await updateDoc(getArchiveDocRef(targetArc.id), {
-                        startDate: nextStart,
-                        endDate: nextEnd,
-                        periodLabel: formattedPeriod,
-                        updatedAt: Date.now()
-                    });
-                } catch (_) {}
-            }
-            showToast(`Rentang arsip diperbarui menjadi ${nextRangeLabel}`);
-        });
-
-        window.deleteArchiveItem = async function(archiveId) {
-            if (!archiveId) return;
-            const arc = archivesList.find(item => item.id === archiveId);
-            openConfirmPopup({
-                title: 'Hapus Arsip Rekapan?',
-                message: 'Apakah Anda yakin ingin menghapus arsip rekapan ini secara permanen?',
-                detail: arc ? `${formatArchiveRangeDisplay(arc)} • ${arc.totalParticipants} Peserta` : '',
-                confirmText: 'Ya, Hapus Arsip',
-                confirmClass: 'bg-rose-600 hover:bg-rose-700 text-white',
-                onConfirm: async () => {
-                    if (!navigator.onLine) {
-                        showToast("Koneksi internet terputus. Tidak dapat menghapus arsip saat offline.", true);
-                        return;
-                    }
-                    setConnectionStatus('SYNCING');
-                    try {
-                        if (currentUser) {
-                            await deleteDoc(getArchiveDocRef(archiveId));
-                        }
-                        archivesList = archivesList.filter(item => item.id !== archiveId);
-                        saveArchivesLocalBackup(archivesList);
-                        const menuLabel = document.getElementById('archiveMenuLabel');
-                        if (menuLabel) menuLabel.textContent = `Arsip Rekapan (${archivesList.length})`;
-                        renderArchiveList();
-                        setConnectionStatus(currentUser ? 'ONLINE' : 'OFFLINE');
-                        showToast("Arsip berhasil dihapus");
-                    } catch (_) {
-                        setConnectionStatus('OFFLINE');
-                        showToast("Gagal menghapus arsip dari server (periksa koneksi internet)", true);
-                    }
-                }
-            });
-        };
-
-        document.getElementById('btnSyncLocalArchiveBackup').addEventListener('click', () => {
-            const localItems = loadArchivesLocalBackup();
-            if (localItems.length > 0 && archivesList.length === 0) {
-                archivesList = localItems;
-            }
-            saveArchivesLocalBackup(archivesList);
-            renderArchiveList();
-            showToast(`Cadangan lokal tersinkronisasi (${archivesList.length} arsip)`);
-        });
-
-        function formatArchiveSavedTimestamp(ts) {
-            const d = new Date(ts || Date.now());
-            const dd = String(d.getDate()).padStart(2, '0');
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const yyyy = d.getFullYear();
-            const hh = String(d.getHours()).padStart(2, '0');
-            const min = String(d.getMinutes()).padStart(2, '0');
-            const ss = String(d.getSeconds()).padStart(2, '0');
-            return `${dd}/${mm}/${yyyy}, ${hh}.${min}.${ss}`;
-        }
-
-        function renderArchiveList() {
-            const container = document.getElementById('archiveListContainer');
-            if (!container) return;
-
-            if (archivesList.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Belum ada arsip tersimpan.</p>`;
-                return;
-            }
-
-            container.innerHTML = archivesList.map(arc => {
-                const rangeText = formatArchiveRangeDisplay(arc);
-                const savedStamp = formatArchiveSavedTimestamp(arc.savedAt);
-                const partCount = arc.totalParticipants || (arc.rows ? arc.rows.length : 0);
                 return `
-                    <div class="border border-slate-200 rounded-xl p-3.5 bg-white shadow-xs">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <div class="min-w-0">
-                                <p class="text-xs sm:text-sm font-extrabold text-blue-950 leading-snug">${escapeHtml(rangeText)}</p>
-                                <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">
-                                    Disimpan pada:<br>
-                                    ${escapeHtml(savedStamp)} • ${partCount} Peserta
-                                </p>
-                            </div>
-                            <div class="flex items-center flex-wrap gap-1.5 shrink-0">
-                                <button type="button" onclick="openArchiveModeSelector('${arc.id}')" class="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-[#17a2b8] hover:bg-[#138496] text-white transition cursor-pointer">
-                                    Buka
-                                </button>
-                                <button type="button" onclick="restoreArchiveToActive('${arc.id}')" class="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition cursor-pointer">
-                                    Pulihkan ke Aktif
-                                </button>
-                                <button type="button" onclick="openEditArchiveRange('${arc.id}')" class="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 transition cursor-pointer">
-                                    Edit Rentang
-                                </button>
-                                <button type="button" onclick="deleteArchiveItem('${arc.id}')" class="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 transition cursor-pointer">
-                                    Hapus
-                                </button>
+                    <div class="px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <p class="font-extrabold text-slate-900 uppercase">${escapeHtml(adm.name)}</p>
+                                ${badgeHtml}
                             </div>
                         </div>
+                        <button type="button" onclick="deleteAdminItem('${adm.id}')" class="px-2.5 py-1 text-[10px] font-bold bg-red-100 hover:bg-red-200 text-red-700 rounded cursor-pointer shrink-0">
+                            Hapus
+                        </button>
                     </div>
                 `;
             }).join('');
@@ -5475,8 +5248,8 @@
         // AKSI TABEL ADMIN
         // =====================================================================
         window.handleColumnQuickToggle = function(slotKey, sessionLabel) {
-            if (isViewingArchiveMode && isArchiveReadOnly) {
-                showToast("Arsip dibuka dalam mode Lihat Saja (Read-Only)", true);
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengubah ceklis", true);
                 return;
             }
             if (!currentUser && !isViewingArchiveMode) {
@@ -5538,9 +5311,9 @@
         };
 
         window.handleToggleCheckbox = function(participantId, slotKey, checkboxEl) {
-            if (isViewingArchiveMode && isArchiveReadOnly) {
+            if (isCurrentUserReadOnly()) {
                 checkboxEl.checked = !checkboxEl.checked;
-                showToast("Arsip dibuka dalam mode Lihat Saja (Read-Only)", true);
+                showToast("Mode Lihat Saja: tidak dapat mengubah data apapun", true);
                 return;
             }
             if (!currentUser) {
@@ -5598,7 +5371,10 @@
         };
 
         window.handleSaveKet = async function(participantId, inputEl) {
-            if (isViewingArchiveMode && isArchiveReadOnly) return;
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengubah data apapun", true);
+                return;
+            }
             const val = inputEl.value.trim();
             const target = participantsData.find(p => p.id === participantId);
             if (target) target.ket = val;
@@ -5613,7 +5389,7 @@
         };
 
         window.handleDailyOrderChange = function(dayKey, inputEl) {
-            if (isViewingArchiveMode && isArchiveReadOnly) return;
+            if (isCurrentUserReadOnly()) return;
             dailyOrdersData[dayKey] = inputEl.value;
             recomputeDailyOrdersFooter();
         };
@@ -5635,7 +5411,7 @@
         };
 
         window.handleDailyOrderBlur = async function(dayKey, inputEl) {
-            if (isViewingArchiveMode && isArchiveReadOnly) return;
+            if (isCurrentUserReadOnly()) return;
             const trimmed = inputEl.value.trim();
             if (inputEl.value !== trimmed) {
                 inputEl.value = trimmed;
@@ -5771,6 +5547,10 @@
 
         const deleteModal = document.getElementById('deleteModal');
         window.promptDeleteParticipant = function(id, name) {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengubah atau menghapus data", true);
+                return;
+            }
             deleteTargetId = id;
             document.getElementById('deleteTargetName').textContent = name;
             deleteModal.classList.remove('hidden');
@@ -5844,6 +5624,10 @@
         });
 
         window.promptEditParticipant = function(id, currentName) {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengubah data apapun", true);
+                return;
+            }
             editParticipantTargetId = id;
             inputEditParticipantName.value = currentName;
             editParticipantModal.classList.remove('hidden');
@@ -6058,10 +5842,10 @@
                         </td>
                         <td class="sticky-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] py-1 px-1.5 font-bold text-slate-900 text-[10px] sm:text-[11.5px] uppercase border-r border-slate-300" title="${escapeHtml(participant.name)}${participant.updatedBy ? ` • Diubah oleh ${escapeHtml(participant.updatedBy)}` : ''}">
                             <div class="flex items-center justify-between gap-1">
-                                <span ondblclick="promptEditParticipant('${participant.id}', '${escapeHtml(participant.name).replace(/'/g, "\\'")}')" title="Klik 2x untuk ubah nama" class="truncate cursor-pointer">
+                                <span ${!isCurrentUserReadOnly() ? `ondblclick="promptEditParticipant('${participant.id}', '${escapeHtml(participant.name).replace(/'/g, "\\'")}')" title="Klik 2x untuk ubah nama"` : ''} class="truncate ${!isCurrentUserReadOnly() ? 'cursor-pointer' : ''}">
                                     ${escapeHtml(participant.name)}
                                 </span>
-                                ${(!isViewingArchiveMode || !isArchiveReadOnly) ? `
+                                ${!isCurrentUserReadOnly() ? `
                                     <button 
                                         type="button" 
                                         onclick="promptDeleteParticipant('${participant.id}', '${escapeHtml(participant.name).replace(/'/g, "\\'")}')" 
@@ -6090,11 +5874,12 @@
                             <input 
                                 type="text" 
                                 inputmode="text"
+                                ${isCurrentUserReadOnly() ? 'readonly' : ''}
                                 value="${escapeHtml(participant.ket)}"
                                 placeholder="..."
                                 title="${participant.updatedBy ? `Terakhir diubah oleh ${escapeHtml(participant.updatedBy)}${participant.updatedAt ? ' (' + new Date(participant.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ')' : ''}` : 'Keterangan'}"
                                 onblur="handleSaveKet('${participant.id}', this)"
-                                class="w-full min-w-[64px] text-center bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded px-1 py-0.5 text-[10px] sm:text-[11px] text-slate-800 focus:outline-none"
+                                class="w-full min-w-[64px] text-center bg-transparent ${isCurrentUserReadOnly() ? 'cursor-default' : 'hover:bg-white focus:bg-white border border-transparent focus:border-blue-500'} rounded px-1 py-0.5 text-[10px] sm:text-[11px] text-slate-800 focus:outline-none"
                             >
                         </td>
                     </tr>
@@ -6137,14 +5922,16 @@
                         <td class="sticky-footer-col-name w-[108px] min-w-[108px] max-w-[130px] sm:w-[145px] sm:min-w-[145px] sm:max-w-[175px] bg-amber-100 py-1.5 px-1.5 text-left font-extrabold text-amber-950 uppercase text-[9.5px] sm:text-[10.5px] border-r border-amber-200">
                             <div class="flex items-center justify-between gap-1">
                                 <span class="truncate">PESANAN HARIAN</span>
-                                <button
-                                    type="button"
-                                    onclick="runAutoPlotChecks()"
-                                    title="Ploting otomatis jumlah ceklis REKAP HARIAN agar sama dengan PESANAN HARIAN"
-                                    class="no-print shrink-0 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold text-[8.5px] px-1.5 py-0.5 rounded shadow-2xs transition cursor-pointer leading-none"
-                                >
-                                    ⚡ Ploting
-                                </button>
+                                ${!isCurrentUserReadOnly() ? `
+                                    <button
+                                        type="button"
+                                        onclick="runAutoPlotChecks()"
+                                        title="Ploting otomatis jumlah ceklis REKAP HARIAN agar sama dengan PESANAN HARIAN"
+                                        class="no-print shrink-0 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold text-[8.5px] px-1.5 py-0.5 rounded shadow-2xs transition cursor-pointer leading-none"
+                                    >
+                                        ⚡ Ploting
+                                    </button>
+                                ` : ''}
                             </div>
                         </td>
                 `;
@@ -6172,6 +5959,7 @@
                                 type="text" 
                                 inputmode="text"
                                 autocapitalize="characters"
+                                ${isCurrentUserReadOnly() ? 'readonly' : ''}
                                 value="${escapeHtml(rawOrderVal)}"
                                 placeholder="70/90"
                                 onfocus="handleDailyOrderFocus('${col.key}')"
