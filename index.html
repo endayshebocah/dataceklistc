@@ -2484,23 +2484,27 @@
 
                 const periodLbl = formatPeriodLabel(periodRange.start, periodRange.end);
                 openConfirmPopup({
-                    title: 'Simpan ke Arsip Rekapan?',
-                    message: `Simpan rekapan periode aktif (${getActiveLocationInfo().label}) ke dalam Arsip Rekapan?`,
+                    title: 'Simpan ke Arsip & Kosongkan Dashboard?',
+                    message: `Simpan rekapan periode aktif (${getActiveLocationInfo().label}) ke dalam Arsip Rekapan, lalu kosongkan kembali dashboard untuk periode baru?`,
                     detail: `Periode: ${periodLbl} • ${participantsData.length} Peserta`,
-                    confirmText: 'Ya, Simpan Arsip',
+                    confirmText: 'Ya, Simpan & Kosongkan',
                     confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
                     onConfirm: async () => {
                         if (isArchivingInProgress) return;
                         isArchivingInProgress = true;
                         setConnectionStatus('SYNCING');
                         try {
+                            pushUndoSnapshot(`Simpan Arsip & Kosongkan Dashboard (${periodLbl})`);
+
                             const archiveRows = participantsData.map((p, i) => {
                                 const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks?.[k] ? 1 : 0), 0);
+                                const allowanceDays = getParticipantAllowanceDayCount(p.checks);
                                 return {
                                     no: i + 1,
                                     name: p.name,
                                     checks: p.checks || getEmptyChecksObject(),
                                     count,
+                                    allowanceDays,
                                     rate: cateringUnitRate,
                                     total: count * cateringUnitRate,
                                     ket: p.ket || '',
@@ -2523,8 +2527,39 @@
                                 dailyOrdersSnapshot: dailyOrdersData,
                                 statusMarksSnapshot: statusMarksMap
                             });
+
+                            // Kosongkan seluruh ceklis, TTD, keterangan, pesanan harian, dan penanda status di dashboard aktif
+                            const emptyChecks = getEmptyChecksObject();
+                            await commitChunkedOperations(participantsData, (batch, p) => {
+                                p.checks = { ...emptyChecks };
+                                p.ket = '';
+                                p.ttdDataUrl = '';
+                                batch.update(getParticipantDocRef(p.id), {
+                                    checks: { ...emptyChecks },
+                                    ket: '',
+                                    ttdDataUrl: '',
+                                    updatedAt: Date.now(),
+                                    updatedBy: getCurrentActorLabel()
+                                });
+                            });
+
+                            dailyOrdersData = {};
+                            statusMarksMap = {};
+                            portalSelectedParticipant = null;
+                            document.getElementById('portalParticipantCard')?.classList.add('hidden');
+                            document.getElementById('portalAllowanceResult')?.classList.add('hidden');
+
+                            await setDoc(getMetaDocRef(), {
+                                dailyOrders: {},
+                                statusMarks: {},
+                                clearedAfterArchive: true,
+                                updatedAt: Date.now(),
+                                updatedBy: getCurrentActorLabel()
+                            }, { merge: true });
+
+                            renderTable([]);
                             setConnectionStatus('ONLINE');
-                            showToast(`Rekapan periode "${periodLbl}" berhasil disimpan ke Arsip`);
+                            showToast(`Rekapan "${periodLbl}" tersimpan ke Arsip & dashboard telah dikosongkan`);
                         } catch (_) {
                             setConnectionStatus('OFFLINE');
                             showToast("Gagal menyimpan rekapan ke arsip", true);
@@ -6600,4 +6635,4 @@
         } catch (_) {}
     </script>
 </body>
-    </html>
+                                </html>
