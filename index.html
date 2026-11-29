@@ -49,31 +49,26 @@
         }
 
         /* Sticky Footer Logic untuk Rekap Harian & Pesanan Harian */
-        .sticky-footer-row-1 {
+        #tableFooter {
             position: sticky;
-            bottom: 30px;
+            bottom: 0;
             z-index: 25;
-            background-color: #e2e8f0;
             box-shadow: 0 -2px 5px -1px rgba(0, 0, 0, 0.12);
         }
 
+        .sticky-footer-row-1 {
+            background-color: #e2e8f0;
+        }
+
         .sticky-footer-row-1 td {
-            position: sticky;
-            bottom: 30px;
             background-color: #e2e8f0;
         }
 
         .sticky-footer-row-2 {
-            position: sticky;
-            bottom: 0;
-            z-index: 25;
             background-color: #fef3c7;
-            box-shadow: 0 -2px 5px -1px rgba(0, 0, 0, 0.12);
         }
 
         .sticky-footer-row-2 td {
-            position: sticky;
-            bottom: 0;
             background-color: #fef3c7;
         }
 
@@ -5405,13 +5400,13 @@
                 <th rowspan="2" class="sticky-header print-rate-col bg-slate-100 text-slate-700 w-[58px] min-w-[58px] py-1 px-1 text-[9px] sm:text-[10px] text-right border-b border-r border-slate-300 whitespace-nowrap">
                     ${rateColumnHeader}
                 </th>
-                <th rowspan="2" class="sticky-header print-total-col bg-slate-100 text-slate-700 w-[64px] min-w-[64px] py-1 px-1 text-[9px] sm:text-[10px] text-right border-b border-r border-slate-300">
+                <th rowspan="2" class="sticky-header print-total-col bg-slate-100 text-slate-700 w-[64px] min-w-[64px] py-1 px-1 text-[9px] sm:text-[10px] text-center border-b border-r border-slate-300">
                     TOTAL
                 </th>
                 <th rowspan="2" class="sticky-header print-ttd-col bg-slate-100 text-slate-700 w-[56px] min-w-[56px] py-1 px-0.5 text-[9px] sm:text-[10px] text-center border-b border-r border-slate-300">
                     TTD
                 </th>
-                <th rowspan="2" class="sticky-header bg-slate-100 text-slate-700 w-[72px] min-w-[72px] py-1 px-1.5 text-[9px] sm:text-[10px] text-left border-b border-slate-300">
+                <th rowspan="2" class="sticky-header bg-slate-100 text-slate-700 w-[72px] min-w-[72px] py-1 px-1.5 text-[9px] sm:text-[10px] text-center border-b border-slate-300">
                     <span>KET</span>
                 </th>
             `;
@@ -5534,13 +5529,13 @@
                         <td class="print-rate-col w-[58px] min-w-[58px] py-1 px-1 text-right font-medium text-slate-700 text-[9.5px] sm:text-[10.5px] whitespace-nowrap border-r border-slate-200">
                             ${formatRupiah(activeRate)}
                         </td>
-                        <td class="print-total-col w-[64px] min-w-[64px] py-1 px-1 text-right font-bold text-emerald-800 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-200">
+                        <td class="print-total-col w-[64px] min-w-[64px] py-1 px-1 text-center font-bold text-emerald-800 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-200">
                             ${formatRupiah(rowTotalAmount)}
                         </td>
                         <td class="print-ttd-col w-[56px] min-w-[56px] py-1 px-0.5 text-center border-r border-slate-200">
                             ${ttdContent}
                         </td>
-                        <td class="w-[72px] min-w-[72px] py-1 px-1">
+                        <td class="w-[72px] min-w-[72px] py-1 px-1 text-center">
                             <input 
                                 type="text" 
                                 inputmode="text"
@@ -5548,7 +5543,7 @@
                                 placeholder="..."
                                 title="${participant.updatedBy ? `Terakhir diubah oleh ${escapeHtml(participant.updatedBy)}${participant.updatedAt ? ' (' + new Date(participant.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ')' : ''}` : 'Keterangan'}"
                                 onblur="handleSaveKet('${participant.id}', this)"
-                                class="w-full min-w-[64px] bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded px-1 py-0.5 text-[10px] sm:text-[11px] text-slate-800 focus:outline-none"
+                                class="w-full min-w-[64px] text-center bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-blue-500 rounded px-1 py-0.5 text-[10px] sm:text-[11px] text-slate-800 focus:outline-none"
                             >
                         </td>
                     </tr>
@@ -5634,7 +5629,7 @@
                     <td class="print-rate-col py-1 px-1 text-right font-bold text-amber-950 bg-amber-100 text-[9.5px] sm:text-[10.5px] whitespace-nowrap border-r border-amber-200">
                         ${formatRupiah(activeRate)}
                     </td>
-                    <td id="dailyOrdersTotalRpCell" class="print-total-col py-1 px-1 text-right font-extrabold text-amber-950 bg-amber-200 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-amber-300">
+                    <td id="dailyOrdersTotalRpCell" class="print-total-col py-1 px-1 text-center font-extrabold text-amber-950 bg-amber-200 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-amber-300">
                         ${formatRupiah(totalOrdersSum * activeRate)}
                     </td>
                     <td class="print-ttd-col py-1 px-0.5 bg-amber-100 border-r border-amber-200"></td>
@@ -5663,7 +5658,7 @@
                 <td class="print-rate-col py-1 px-1 text-right font-bold text-slate-800 bg-slate-200 text-[9.5px] sm:text-[10.5px] whitespace-nowrap border-r border-slate-300">
                     ${formatRupiah(activeRate)}
                 </td>
-                <td class="print-total-col py-1 px-1 text-right font-extrabold text-emerald-950 bg-emerald-200 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-300">
+                <td class="print-total-col py-1 px-1 text-center font-extrabold text-emerald-950 bg-emerald-200 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-300">
                     ${formatRupiah(grandTotalAmount)}
                 </td>
                 <td class="print-ttd-col py-1 px-0.5 bg-slate-200 border-r border-slate-300"></td>
@@ -5738,4 +5733,4 @@
         } catch (_) {}
     </script>
 </body>
-                </html>
+                                </html>
