@@ -1727,6 +1727,7 @@
                 </div>
             </div>
             <div id="generalConfirmDetailBox" class="hidden bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-3 text-[11px] font-bold text-slate-800"></div>
+            <div id="generalConfirmBreakdownBox" class="hidden bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-3 max-h-48 overflow-y-auto divide-y divide-slate-200 text-[10.5px]"></div>
             <div class="flex items-center justify-end gap-2">
                 <button type="button" id="btnGeneralConfirmCancel" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
                     Batal
@@ -3802,6 +3803,7 @@
         const generalConfirmTitleEl = document.getElementById('generalConfirmTitle');
         const generalConfirmMessageEl = document.getElementById('generalConfirmMessage');
         const generalConfirmDetailEl = document.getElementById('generalConfirmDetailBox');
+        const generalConfirmBreakdownEl = document.getElementById('generalConfirmBreakdownBox');
         const btnGeneralConfirmOk = document.getElementById('btnGeneralConfirmOk');
         const btnGeneralConfirmCancel = document.getElementById('btnGeneralConfirmCancel');
 
@@ -3820,6 +3822,7 @@
             title = 'Konfirmasi Aksi',
             message = 'Apakah Anda yakin ingin melanjutkan tindakan ini?',
             detail = '',
+            breakdownHtml = '',
             confirmText = 'Ya, Konfirmasi',
             confirmClass = 'bg-blue-600 hover:bg-blue-700 text-white',
             onConfirm = null,
@@ -3834,6 +3837,16 @@
             } else {
                 generalConfirmDetailEl.textContent = '';
                 generalConfirmDetailEl.classList.add('hidden');
+            }
+
+            if (generalConfirmBreakdownEl) {
+                if (breakdownHtml) {
+                    generalConfirmBreakdownEl.innerHTML = breakdownHtml;
+                    generalConfirmBreakdownEl.classList.remove('hidden');
+                } else {
+                    generalConfirmBreakdownEl.innerHTML = '';
+                    generalConfirmBreakdownEl.classList.add('hidden');
+                }
             }
 
             btnGeneralConfirmOk.textContent = confirmText;
@@ -5969,6 +5982,8 @@
 
         // =====================================================================
         // TARIK DATA FINGERPRINT (.XLS / .XLSX / .CSV)
+        // Membaca sheet "Lap. Log Absen" pada Kolom K (index 10) sebagai Nama Peserta
+        // dan baris tepat di bawah nama sebagai Jam Absen untuk ceklis Pagi/Sore & Uang Jajan
         // =====================================================================
         const fingerprintFileInput = document.getElementById('fingerprintFileInput');
         document.getElementById('btnDrawerPullFingerprint')?.addEventListener('click', () => {
@@ -5983,66 +5998,337 @@
             }
         });
 
-        fingerprintFileInput?.addEventListener('change', async (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            if (typeof XLSX === 'undefined') {
-                showToast("Pustaka pembaca Excel belum siap", true);
-                return;
+        /**
+         * Mendeteksi pemetaan indeks kolom Excel terhadap hari Senin-Minggu (d1..d7)
+         * berdasarkan baris header tanggal (1..31 atau DD/MM) di 12 baris teratas sheet.
+         */
+        function detectColumnDayMapping(rows2D, weekDates = []) {
+            const colToDayKey = {};
+            const dayNumToDayKey = {};
+
+            // Petakan tanggal dari periode aktif (Senin s/d Minggu) ke key d1..d7
+            weekDates.forEach((wd, idx) => {
+                const dayNum = parseInt(String(wd.fullDateLabel || '').split('/')[0], 10);
+                if (!isNaN(dayNum) && DAY_COLUMNS[idx]) {
+                    dayNumToDayKey[dayNum] = DAY_COLUMNS[idx].key;
+                }
+            });
+
+            // Cari baris header tanggal di 12 baris teratas sheet "Lap. Log Absen"
+            let bestHeaderRowIdx = -1;
+            let bestScore = 0;
+
+            for (let r = 0; r < Math.min(12, rows2D.length); r++) {
+                const row = rows2D[r] || [];
+                let score = 0;
+                for (let c = 0; c < row.length; c++) {
+                    const val = String(row[c] ?? '').trim();
+                    if (/^\d{1,2}$/.test(val)) {
+                        const num = parseInt(val, 10);
+                        if (num >= 1 && num <= 31) score++;
+                    } else if (/^\d{1,2}[\/\-]\d{1,2}/.test(val)) {
+                        score += 2;
+                    }
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestHeaderRowIdx = r;
+                }
             }
 
-            try {
-                const buffer = await file.arrayBuffer();
-                const workbook = XLSX.read(buffer, { type: 'array' });
-                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+            if (bestHeaderRowIdx !== -1 && bestScore >= 3) {
+                const headerRow = rows2D[bestHeaderRowIdx] || [];
+                for (let c = 0; c < headerRow.length; c++) {
+                    const raw = String(headerRow[c] ?? '').trim();
+                    if (!raw) continue;
 
-                if (!rows || rows.length === 0) {
-                    showToast("File Excel kosong atau tidak terbaca", true);
-                    return;
+                    let dayNum = null;
+                    if (/^\d{1,2}$/.test(raw)) {
+                        dayNum = parseInt(raw, 10);
+                    } else {
+                        const dateMatch = raw.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/);
+                        if (dateMatch) {
+                            dayNum = parseInt(dateMatch[1], 10);
+                        }
+                    }
+
+                    if (dayNum !== null && dayNum >= 1 && dayNum <= 31 && dayNumToDayKey[dayNum]) {
+                        colToDayKey[c] = dayNumToDayKey[dayNum];
+                    }
+                }
+            }
+
+            return colToDayKey;
+        }
+
+        /**
+         * Mengonversi isi sel jam absen menjadi status centang sesi Pagi & Sore.
+         * - >= 2 jam (masuk & pulang) -> Pagi: true, Sore: true
+         * - 1 jam sebelum pukul 12:00 -> Pagi: true, Sore: false
+         * - 1 jam pukul 12:00 ke atas -> Pagi: false, Sore: true
+         */
+        function parseAttendanceCellToSlots(cellVal) {
+            if (typeof cellVal === 'number' && cellVal > 0 && cellVal < 1) {
+                const totalMinutes = Math.round(cellVal * 24 * 60);
+                const hour = Math.floor(totalMinutes / 60);
+                return hour >= 12 ? { pagi: false, sore: true } : { pagi: true, sore: false };
+            }
+
+            const str = String(cellVal ?? '').trim();
+            if (!str) return { pagi: false, sore: false };
+
+            const timeMatches = [...str.matchAll(/(\d{1,2})[:.](\d{2})/g)];
+
+            if (timeMatches.length >= 2) {
+                return { pagi: true, sore: true };
+            }
+
+            if (timeMatches.length === 1) {
+                const hour = parseInt(timeMatches[0][1], 10);
+                if (!isNaN(hour) && hour >= 12) {
+                    return { pagi: false, sore: true };
+                }
+                return { pagi: true, sore: false };
+            }
+
+            return { pagi: true, sore: false };
+        }
+
+        /**
+         * Mengekstrak daftar nama peserta dari Kolom K (indeks 10)
+         * dan membaca baris tepat di bawah nama untuk menghitung kehadiran & slot ceklis.
+         */
+        function extractFingerprintRecordsFromRows(rows2D, weekDates = []) {
+            if (!Array.isArray(rows2D) || rows2D.length === 0) return [];
+            const extracted = [];
+            const nameOccurrenceCounter = new Map();
+            const colToDayKey = detectColumnDayMapping(rows2D, weekDates);
+            const hasMappedHeader = Object.keys(colToDayKey).length > 0;
+
+            // Kolom K adalah indeks kolom ke-10 (A=0, B=1, ..., K=10)
+            const COL_K_INDEX = 10;
+
+            for (let r = 0; r < rows2D.length; r++) {
+                const row = rows2D[r] || [];
+                const rawNameCell = row[COL_K_INDEX];
+                if (rawNameCell === undefined || rawNameCell === null) continue;
+
+                const cleanedName = String(rawNameCell)
+                    .replace(/[0-9]/g, '')
+                    .trim()
+                    .toUpperCase();
+
+                if (!cleanedName || cleanedName === 'NAMA' || cleanedName === 'NAMA:' || cleanedName.length < 2) {
+                    continue;
                 }
 
-                let updatedCount = 0;
-                const nameMap = new Map(participantsData.map(p => [p.name.trim().toUpperCase(), p]));
+                // Cek baris jam absen tepat di bawah baris nama
+                const nextRow = rows2D[r + 1] || [];
+                let filledAttendanceCols = 0;
+                const autoChecks = getEmptyChecksObject();
+                let fallbackDayIdx = 0;
 
-                pushUndoSnapshot('Tarik Data Fingerprint');
-                for (const row of rows) {
-                    if (!Array.isArray(row)) continue;
-                    const matchedCell = row.find(cell => nameMap.has(String(cell || '').trim().toUpperCase()));
-                    if (!matchedCell) continue;
+                for (let c = 0; c < nextRow.length; c++) {
+                    const cellVal = nextRow[c];
+                    if (cellVal !== undefined && cellVal !== null && String(cellVal).trim() !== '') {
+                        filledAttendanceCols++;
 
-                    const participant = nameMap.get(String(matchedCell).trim().toUpperCase());
-                    const numericCells = row.filter(cell => typeof cell === 'number' && cell >= 0 && cell <= 31);
-                    if (numericCells.length > 0) {
-                        const dayCount = numericCells[numericCells.length - 1];
-                        participant.checks = {
-                            ...(participant.checks || getEmptyChecksObject()),
-                            fingerprintAllowanceCount: dayCount
-                        };
-                        updatedCount++;
+                        const dayKey = hasMappedHeader
+                            ? colToDayKey[c]
+                            : (DAY_COLUMNS[fallbackDayIdx] ? DAY_COLUMNS[fallbackDayIdx].key : null);
+
+                        if (dayKey) {
+                            const slots = parseAttendanceCellToSlots(cellVal);
+                            if (slots.pagi) autoChecks[`${dayKey}_p`] = true;
+                            if (slots.sore) autoChecks[`${dayKey}_s`] = true;
+                        }
+                        fallbackDayIdx++;
                     }
                 }
 
-                if (updatedCount === 0) {
-                    showToast("Tidak ada nama peserta yang cocok pada file fingerprint", true);
+                // Jika baris jam absen di bawahnya kosong, lewati nama tersebut
+                if (filledAttendanceCols === 0) continue;
+
+                autoChecks.fingerprintAllowanceCount = filledAttendanceCols;
+
+                const occurrence = (nameOccurrenceCounter.get(cleanedName) || 0) + 1;
+                nameOccurrenceCounter.set(cleanedName, occurrence);
+
+                const totalCheckedSlots = ALL_SLOT_KEYS.reduce((sum, k) => sum + (autoChecks[k] ? 1 : 0), 0);
+
+                extracted.push({
+                    name: cleanedName,
+                    occurrence,
+                    allowanceCount: filledAttendanceCols,
+                    autoChecks,
+                    totalCheckedSlots
+                });
+            }
+
+            return extracted;
+        }
+
+        fingerprintFileInput?.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            fingerprintFileInput.value = '';
+            if (!file) return;
+
+            try {
+                let targetRows = [];
+                let chosenSheetName = 'CSV';
+
+                if (typeof XLSX !== 'undefined') {
+                    const buffer = await file.arrayBuffer();
+                    const workbook = XLSX.read(buffer, { type: 'array' });
+
+                    // Cari khusus sheet "Lap. Log Absen"
+                    const exactLogAbsenSheet = workbook.SheetNames.find(
+                        name => name.trim().toLowerCase() === 'lap. log absen'
+                    );
+                    const fallbackLogAbsenSheet = workbook.SheetNames.find(
+                        name => name.toLowerCase().includes('lap. log absen') || name.toLowerCase().includes('log absen')
+                    );
+                    chosenSheetName = exactLogAbsenSheet || fallbackLogAbsenSheet;
+
+                    if (!chosenSheetName) {
+                        showToast('Sheet "Lap. Log Absen" tidak ditemukan di dalam file Excel.', true);
+                        return;
+                    }
+
+                    const worksheet = workbook.Sheets[chosenSheetName];
+                    targetRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+                } else {
+                    const text = await file.text();
+                    targetRows = text.split(/\r?\n/).map(line => line.split(/[,;\t]/));
+                }
+
+                const validRecords = extractFingerprintRecordsFromRows(targetRows, WEEK_DATES);
+                if (validRecords.length === 0) {
+                    showToast('Tidak ditemukan nama dengan jam absen terisi pada Kolom K (sheet Lap. Log Absen).', true);
                     return;
                 }
 
-                renderTable([]);
-                if (currentUser && !isViewingArchiveMode) {
-                    await commitChunkedOperations(
-                        participantsData.filter(p => typeof p.checks?.fingerprintAllowanceCount === 'number'),
-                        (batch, p) => {
-                            batch.update(getParticipantDocRef(p.id), {
-                                'checks.fingerprintAllowanceCount': p.checks.fingerprintAllowanceCount,
-                                updatedAt: Date.now(),
-                                updatedBy: getCurrentActorLabel()
-                            });
+                const totalAllowanceDays = validRecords.reduce((sum, r) => sum + (r.allowanceCount || 0), 0);
+                const totalCheckedSlots = validRecords.reduce((sum, r) => sum + (r.totalCheckedSlots || 0), 0);
+
+                const breakdownHtml = validRecords.map((rec, idx) => {
+                    const checkedSlotsList = DAY_COLUMNS.flatMap(col => {
+                        const tags = [];
+                        if (rec.autoChecks?.[col.slot1]) tags.push(`${col.full.slice(0, 3)} P`);
+                        if (rec.autoChecks?.[col.slot2]) tags.push(`${col.full.slice(0, 3)} S`);
+                        return tags;
+                    });
+                    const slotsSummaryText = checkedSlotsList.length > 0 ? checkedSlotsList.join(', ') : 'Tidak ada slot P/S';
+
+                    return `
+                        <div class="py-1.5 flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-slate-900 uppercase truncate">${idx + 1}. ${escapeHtml(rec.name)}</p>
+                                <p class="text-[9.5px] text-slate-600 leading-snug mt-0.5">${escapeHtml(slotsSummaryText)}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="inline-block px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-900 font-extrabold text-[9.5px]">${rec.allowanceCount} Hari</span>
+                                <p class="text-[9px] font-bold text-emerald-700 mt-0.5">${rec.totalCheckedSlots} Slot</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                openConfirmPopup({
+                    title: 'Konfirmasi Rincian Data Fingerprint',
+                    message: `Periksa rincian data absensi yang terbaca dari sheet "${chosenSheetName}" sebelum dimasukkan ke aplikasi (${getActiveLocationInfo().label}):`,
+                    detail: `${validRecords.length} Peserta • ${totalAllowanceDays} Hari Jajan • ${totalCheckedSlots} Ceklis P/S`,
+                    breakdownHtml,
+                    confirmText: 'Masukkan ke Aplikasi',
+                    confirmClass: 'bg-cyan-700 hover:bg-cyan-800 text-white',
+                    onConfirm: async () => {
+                        pushUndoSnapshot(`Tarik Data Fingerprint (${chosenSheetName})`);
+
+                        const existingByName = new Map();
+                        participantsData.forEach(p => {
+                            const key = p.name.trim().toUpperCase();
+                            if (!existingByName.has(key)) existingByName.set(key, []);
+                            existingByName.get(key).push(p);
+                        });
+
+                        const toUpdateParticipants = [];
+                        const toCreateParticipants = [];
+                        const baseTime = Date.now();
+
+                        validRecords.forEach((rec, idx) => {
+                            const matchedList = existingByName.get(rec.name) || [];
+                            const targetParticipant = matchedList[rec.occurrence - 1]
+                                || participantsData.find(p =>
+                                    (rec.name.length >= 4 && p.name.includes(rec.name)) ||
+                                    (p.name.length >= 4 && rec.name.includes(p.name))
+                                );
+
+                            if (targetParticipant) {
+                                const mergedChecks = {
+                                    ...(targetParticipant.checks || getEmptyChecksObject()),
+                                    ...rec.autoChecks
+                                };
+                                targetParticipant.checks = mergedChecks;
+                                toUpdateParticipants.push(targetParticipant);
+                            } else {
+                                const baseId = makeDeterministicParticipantId(rec.name);
+                                const docId = rec.occurrence > 1 ? `${baseId}_${rec.occurrence}` : baseId;
+                                const newParticipant = {
+                                    id: docId,
+                                    name: rec.name,
+                                    checks: { ...rec.autoChecks },
+                                    ket: '',
+                                    ttdDataUrl: '',
+                                    createdAt: baseTime + idx,
+                                    updatedAt: baseTime,
+                                    updatedBy: getCurrentActorLabel()
+                                };
+                                participantsData.push(newParticipant);
+                                toCreateParticipants.push(newParticipant);
+                            }
+                        });
+
+                        renderTable([]);
+
+                        if (currentUser && !isViewingArchiveMode) {
+                            setConnectionStatus('SYNCING');
+                            if (toUpdateParticipants.length > 0) {
+                                await commitChunkedOperations(toUpdateParticipants, (batch, p) => {
+                                    batch.set(getParticipantDocRef(p.id), {
+                                        name: p.name,
+                                        checks: p.checks,
+                                        ket: p.ket || '',
+                                        ttdDataUrl: p.ttdDataUrl || '',
+                                        createdAt: p.createdAt || Date.now(),
+                                        updatedAt: Date.now(),
+                                        updatedBy: getCurrentActorLabel()
+                                    }, { merge: true });
+                                });
+                            }
+                            if (toCreateParticipants.length > 0) {
+                                await commitChunkedOperations(toCreateParticipants, (batch, p) => {
+                                    batch.set(getParticipantDocRef(p.id), {
+                                        name: p.name,
+                                        checks: p.checks,
+                                        ket: p.ket,
+                                        ttdDataUrl: p.ttdDataUrl,
+                                        createdAt: p.createdAt,
+                                        updatedAt: p.updatedAt,
+                                        updatedBy: getCurrentActorLabel()
+                                    }, { merge: true });
+                                });
+                            }
+                            setConnectionStatus('ONLINE');
+                        } else if (isViewingArchiveMode) {
+                            await syncActiveArchiveSnapshotToFirestore();
                         }
-                    );
-                }
-                showToast(`Data fingerprint diterapkan untuk ${updatedCount} peserta`);
-            } catch (_) {
+
+                        showToast(`Berhasil menarik ${validRecords.length} data peserta dari "${chosenSheetName}"`);
+                    }
+                });
+            } catch (err) {
+                console.error('Error membaca file Fingerprint:', err);
+                setConnectionStatus('OFFLINE');
                 showToast("Gagal memproses file Excel fingerprint", true);
             }
         });
@@ -6601,4 +6887,4 @@
         } catch (_) {}
     </script>
 </body>
-    </html>
+                        </html>
