@@ -4566,6 +4566,11 @@
                     targetParticipant.ket = newKetText;
 
                     renderTable([]);
+                    if (isViewingArchiveMode) {
+                        await syncActiveArchiveSnapshotToFirestore();
+                        showToast(`Status ${activeStatusCategory} (${dayNamesText}) diperbarui di arsip`);
+                        return;
+                    }
                     setConnectionStatus('SYNCING');
 
                     try {
@@ -4817,8 +4822,13 @@
                                 }
                             });
                             p.checks = updatedChecks;
-                            batch.update(getParticipantDocRef(p.id), fieldUpdates);
+                            if (!isViewingArchiveMode) {
+                                batch.update(getParticipantDocRef(p.id), fieldUpdates);
+                            }
                         });
+                        if (isViewingArchiveMode) {
+                            await syncActiveArchiveSnapshotToFirestore();
+                        }
                         renderTable([]);
                         setConnectionStatus('ONLINE');
                         showToast(`Ceklis ${dayNamesText} (${sessionsText}) diterapkan`);
@@ -5742,6 +5752,46 @@
         // =====================================================================
         // HANDLER INTERAKSI TABEL (CHECKBOX, KETERANGAN, PESANAN HARIAN, TTD)
         // =====================================================================
+        async function syncActiveArchiveSnapshotToFirestore() {
+            if (!currentUser || !isViewingArchiveMode || !activeArchiveId || isArchiveReadOnly) return;
+            setConnectionStatus('SYNCING');
+            try {
+                const locCateringRate = getActiveLocationCateringRate();
+                const updatedRows = participantsData.map((p, i) => {
+                    const count = ALL_SLOT_KEYS.reduce((acc, k) => acc + (p.checks?.[k] ? 1 : 0), 0);
+                    const allowanceDays = getParticipantAllowanceDayCount(p.checks);
+                    return {
+                        no: i + 1,
+                        name: p.name,
+                        checks: p.checks || getEmptyChecksObject(),
+                        count,
+                        allowanceDays,
+                        rate: locCateringRate,
+                        total: count * locCateringRate,
+                        ket: p.ket || '',
+                        ttdDataUrl: p.ttdDataUrl || ''
+                    };
+                });
+                const totalChecks = updatedRows.reduce((s, r) => s + r.count, 0);
+                const totalAmount = updatedRows.reduce((s, r) => s + r.total, 0);
+
+                await updateDoc(getArchiveDocRef(activeArchiveId), {
+                    rows: updatedRows,
+                    totalParticipants: updatedRows.length,
+                    totalChecks,
+                    totalAmount,
+                    dailyOrdersSnapshot: dailyOrdersData,
+                    statusMarksSnapshot: statusMarksMap,
+                    updatedAt: Date.now(),
+                    updatedBy: getCurrentActorLabel()
+                });
+                setConnectionStatus('ONLINE');
+            } catch (_) {
+                setConnectionStatus('OFFLINE');
+                showToast("Gagal menyinkronkan perubahan arsip", true);
+            }
+        }
+
         window.handleToggleCheckbox = async function(participantId, slotKey, checkboxEl) {
             if (isCurrentUserReadOnly()) {
                 checkboxEl.checked = !checkboxEl.checked;
@@ -5756,7 +5806,11 @@
             participant.checks = { ...(participant.checks || getEmptyChecksObject()), [slotKey]: nextVal };
             renderTable([]);
 
-            if (!currentUser || isViewingArchiveMode) return;
+            if (!currentUser) return;
+            if (isViewingArchiveMode) {
+                await syncActiveArchiveSnapshotToFirestore();
+                return;
+            }
             setConnectionStatus('SYNCING');
             try {
                 await updateDoc(getParticipantDocRef(participantId), {
@@ -5787,7 +5841,12 @@
             });
             renderTable([]);
 
-            if (!currentUser || isViewingArchiveMode) return;
+            if (!currentUser) return;
+            if (isViewingArchiveMode) {
+                await syncActiveArchiveSnapshotToFirestore();
+                showToast(`${labelText}: ${targetState ? 'Semua dicentang' : 'Semua dikosongkan'}`);
+                return;
+            }
             setConnectionStatus('SYNCING');
             try {
                 await commitChunkedOperations(participantsData, (batch, p) => {
@@ -5816,7 +5875,11 @@
             pushUndoSnapshot(`Ubah Keterangan (${participant.name})`);
             participant.ket = nextKet;
 
-            if (!currentUser || isViewingArchiveMode) return;
+            if (!currentUser) return;
+            if (isViewingArchiveMode) {
+                await syncActiveArchiveSnapshotToFirestore();
+                return;
+            }
             setConnectionStatus('SYNCING');
             try {
                 await updateDoc(getParticipantDocRef(participantId), {
@@ -5854,7 +5917,11 @@
             const nextVal = inputEl.value.trim();
             dailyOrdersData[dayKey] = nextVal;
 
-            if (!currentUser || isViewingArchiveMode) return;
+            if (!currentUser) return;
+            if (isViewingArchiveMode) {
+                await syncActiveArchiveSnapshotToFirestore();
+                return;
+            }
             setConnectionStatus('SYNCING');
             try {
                 await setDoc(getMetaDocRef(), {
@@ -6003,51 +6070,20 @@
             if (!bulkModal.classList.contains('hidden')) {
                 positionBulkPopoverBelowButton();
             }
-        });
-
-        document.getElementById('btnSubmitBulk').addEventListener('click', async () => {
-            if (!currentUser) return;
-            const lines = bulkTextarea.value
-                .split('\n')
-                .map(line => line.trim().toUpperCase())
-                .filter(Boolean);
-
-            if (lines.length === 0) {
-                showToast("Masukkan minimal satu nama peserta", true);
-                return;
+            if (!summaryRecapModal.classList.contains('hidden')) {
+                positionSummaryRecapPopoverDefault();
             }
-
-            const existingSet = new Set(participantsData.map(p => p.name));
-            const uniqueNewNames = [...new Set(lines)].filter(name => !existingSet.has(name));
-
-            if (uniqueNewNames.length === 0) {
-                showToast("Semua nama tersebut sudah ada dalam daftar", true);
-                return;
+            if (!settingsModal.classList.contains('hidden')) {
+                positionSettingsPopoverDefault();
             }
-
-            closeBulkModal();
-            pushUndoSnapshot(`Tambah ${uniqueNewNames.length} Peserta`);
-            setConnectionStatus('SYNCING');
-            try {
-                const baseTime = Date.now();
-                await commitChunkedOperations(uniqueNewNames, (batch, name, idx) => {
-                    const deterministicId = makeDeterministicParticipantId(name);
-                    const ref = getParticipantDocRef(deterministicId);
-                    batch.set(ref, {
-                        name,
-                        checks: getEmptyChecksObject(),
-                        ket: '',
-                        ttdDataUrl: '',
-                        createdAt: baseTime + idx,
-                        createdBy: currentUser.uid,
-                        updatedBy: getCurrentActorLabel()
-                    }, { merge: true });
-                });
-                setConnectionStatus('ONLINE');
-                showToast(`${uniqueNewNames.length} peserta berhasil ditambahkan`);
-            } catch (_) {
-                setConnectionStatus('OFFLINE');
-                showToast("Gagal menyimpan daftar peserta", true);
+            if (!adminManageModal.classList.contains('hidden')) {
+                positionAdminManagePopoverDefault();
+            }
+            if (!manageChecksModal.classList.contains('hidden')) {
+                positionManageChecksPopoverDefault();
+            }
+            if (!quickCheckDaysModal.classList.contains('hidden')) {
+                positionQuickCheckPopoverDefault();
             }
         });
 
