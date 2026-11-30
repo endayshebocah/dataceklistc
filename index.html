@@ -5815,7 +5815,53 @@
             if (!participant) return;
 
             const nextVal = !!checkboxEl.checked;
-            pushUndoSnapshot(`Ubah Ceklis (${participant.name})`);
+            const prevVal = !nextVal;
+
+            // Tanyakan konfirmasi saat kotak checkbox dicentang
+            if (nextVal) {
+                checkboxEl.checked = prevVal;
+                const matchedDay = DAY_COLUMNS.find(col => col.slot1 === slotKey || col.slot2 === slotKey);
+                const dayLabel = matchedDay ? matchedDay.full : slotKey.toUpperCase();
+                const sessionLabel = slotKey.endsWith('_p') ? 'PAGI' : (slotKey.endsWith('_s') ? 'SORE' : 'SESI');
+
+                openConfirmPopup({
+                    title: 'Konfirmasi Centang Kehadiran',
+                    message: `Apakah Anda yakin ingin mencentang kotak ceklis untuk peserta berikut?`,
+                    detail: `${participant.name} • ${dayLabel} (${sessionLabel})`,
+                    confirmText: 'Ya, Centang',
+                    confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                    onConfirm: async () => {
+                        checkboxEl.checked = true;
+                        pushUndoSnapshot(`Centang ${dayLabel} ${sessionLabel} (${participant.name})`);
+                        participant.checks = { ...(participant.checks || getEmptyChecksObject()), [slotKey]: true };
+                        renderTable([]);
+
+                        if (!currentUser) return;
+                        if (isViewingArchiveMode) {
+                            await syncActiveArchiveSnapshotToFirestore();
+                            return;
+                        }
+                        setConnectionStatus('SYNCING');
+                        try {
+                            await updateDoc(getParticipantDocRef(participantId), {
+                                [`checks.${slotKey}`]: true,
+                                updatedAt: Date.now(),
+                                updatedBy: getCurrentActorLabel()
+                            });
+                            setConnectionStatus('ONLINE');
+                        } catch (_) {
+                            setConnectionStatus('OFFLINE');
+                            showToast("Gagal menyimpan perubahan ceklis", true);
+                        }
+                    },
+                    onCancel: () => {
+                        checkboxEl.checked = false;
+                    }
+                });
+                return;
+            }
+
+            pushUndoSnapshot(`Kosongkan Ceklis (${participant.name})`);
             participant.checks = { ...(participant.checks || getEmptyChecksObject()), [slotKey]: nextVal };
             renderTable([]);
 
@@ -6352,6 +6398,78 @@
         };
         document.getElementById('btnCloseBulkModal').addEventListener('click', closeBulkModal);
         document.getElementById('btnCancelBulk').addEventListener('click', closeBulkModal);
+
+        document.getElementById('btnSubmitBulk')?.addEventListener('click', async () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat menambah peserta", true);
+                return;
+            }
+            const rawLines = (bulkTextarea?.value || '')
+                .split(/\r?\n/)
+                .map(line => line.replace(/[0-9]/g, '').trim().toUpperCase())
+                .filter(Boolean);
+
+            if (rawLines.length === 0) {
+                showToast("Masukkan minimal satu nama peserta terlebih dahulu", true);
+                bulkTextarea?.focus();
+                return;
+            }
+
+            if (!currentUser && !isViewingArchiveMode) {
+                showToast("Menunggu koneksi server...", true);
+                return;
+            }
+
+            closeBulkModal();
+            pushUndoSnapshot(`Tambah Peserta (${rawLines.length} Nama)`);
+
+            const baseTime = Date.now();
+            const newItems = rawLines.map((name, idx) => {
+                const baseId = makeDeterministicParticipantId(name);
+                const existsSameId = participantsData.some(p => p.id === baseId);
+                const docId = existsSameId ? `${baseId}_${baseTime + idx}` : baseId;
+                return {
+                    id: docId,
+                    name,
+                    checks: getEmptyChecksObject(),
+                    ket: '',
+                    ttdDataUrl: '',
+                    createdAt: baseTime + idx,
+                    updatedAt: baseTime,
+                    updatedBy: getCurrentActorLabel()
+                };
+            });
+
+            participantsData = [...participantsData, ...newItems];
+            renderTable([]);
+
+            if (isViewingArchiveMode) {
+                await syncActiveArchiveSnapshotToFirestore();
+                showToast(`${newItems.length} peserta berhasil ditambahkan ke arsip`);
+                return;
+            }
+
+            setConnectionStatus('SYNCING');
+            try {
+                await commitChunkedOperations(newItems, (batch, item) => {
+                    batch.set(getParticipantDocRef(item.id), {
+                        name: item.name,
+                        checks: item.checks,
+                        ket: item.ket,
+                        ttdDataUrl: item.ttdDataUrl,
+                        createdAt: item.createdAt,
+                        updatedAt: item.updatedAt,
+                        updatedBy: item.updatedBy
+                    }, { merge: true });
+                });
+                setConnectionStatus('ONLINE');
+                showToast(`${newItems.length} peserta berhasil ditambahkan`);
+            } catch (_) {
+                setConnectionStatus('OFFLINE');
+                showToast("Gagal menyimpan peserta baru ke server", true);
+            }
+        });
+
         window.addEventListener('resize', () => {
             if (!bulkModal.classList.contains('hidden')) {
                 positionBulkPopoverBelowButton();
@@ -6887,4 +7005,4 @@
         } catch (_) {}
     </script>
 </body>
-                        </html>
+    </html>
