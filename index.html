@@ -1408,17 +1408,17 @@
     </div>
 
     <!-- Modal Login Admin dari Layar Portal Awal -->
-    <div id="portalAdminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85">
-        <div class="bg-[#161e2e] border border-slate-700 rounded-xl w-[225px] max-w-[84vw] p-3 shadow-2xl text-white">
-            <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-800">
-                <h3 class="text-xs font-extrabold uppercase tracking-wide">Login Akses Admin</h3>
+    <div id="portalAdminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-slate-950/85">
+        <div class="bg-[#161e2e] border border-slate-700 rounded-xl w-[94vw] max-w-md p-4 shadow-2xl text-white">
+            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800">
+                <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">Login Akses Admin</h3>
                 <button type="button" id="btnClosePortalAdminLogin" class="text-slate-400 hover:text-white p-1 rounded cursor-pointer">
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <form id="portalAdminLoginForm" class="space-y-2.5">
+            <form id="portalAdminLoginForm" class="space-y-3">
                 <div>
-                    <label for="loginAdminNameInput" class="block text-[9px] font-bold text-slate-300 uppercase mb-0.5">NAMA ADMIN:</label>
+                    <label for="loginAdminNameInput" class="block text-[10px] font-bold text-slate-300 uppercase mb-1">NAMA ADMIN:</label>
                     <input 
                         type="text" 
                         id="loginAdminNameInput" 
@@ -1426,11 +1426,11 @@
                         autocapitalize="characters"
                         placeholder="CONTOH: BUDI"
                         required
-                        class="w-full bg-[#1e2736] border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-bold uppercase text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                        class="w-full bg-[#1e2736] border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold uppercase text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
                     >
                 </div>
                 <div>
-                    <label for="loginAdminPinInput" class="block text-[9px] font-bold text-slate-300 uppercase mb-0.5">KODE PIN ADMIN:</label>
+                    <label for="loginAdminPinInput" class="block text-[10px] font-bold text-slate-300 uppercase mb-1">KODE PIN ADMIN:</label>
                     <input 
                         type="password" 
                         id="loginAdminPinInput" 
@@ -1438,15 +1438,15 @@
                         pattern="[0-9]*"
                         placeholder="Masukkan PIN..."
                         required
-                        class="w-full bg-[#1e2736] border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+                        class="w-full bg-[#1e2736] border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
                     >
                 </div>
-                <p id="portalLoginErrorMsg" class="hidden text-[10px] font-bold text-rose-400 leading-tight"></p>
-                <div class="flex items-center justify-end gap-1.5 pt-1">
-                    <button type="button" id="btnCancelPortalAdminLogin" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 cursor-pointer">
+                <p id="portalLoginErrorMsg" class="hidden text-[10.5px] font-bold text-rose-400 leading-tight"></p>
+                <div class="flex items-center justify-end gap-2 pt-1.5">
+                    <button type="button" id="btnCancelPortalAdminLogin" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 cursor-pointer">
                         Batal
                     </button>
-                    <button type="submit" class="px-3 py-1 rounded-lg text-[10px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white cursor-pointer">
+                    <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white cursor-pointer">
                         Masuk Admin
                     </button>
                 </div>
@@ -1454,25 +1454,25 @@
         </div>
     </div>
 
-    <div id="ttdSignatureModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950">
-        <div class="bg-[#161e2e] border border-slate-700 rounded-xl w-[225px] max-w-[84vw] p-3 shadow-2xl text-white">
-            <div class="flex items-center justify-between mb-2">
+    <div id="ttdSignatureModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-slate-950">
+        <div class="bg-[#161e2e] border border-slate-700 rounded-xl w-[94vw] max-w-md p-4 shadow-2xl text-white">
+            <div class="flex items-center justify-between mb-2.5">
                 <div>
-                    <h3 class="text-xs font-extrabold uppercase">Tanda Tangan Aktif</h3>
-                    <p id="ttdModalParticipantName" class="text-[10px] font-bold text-amber-300 uppercase">-</p>
+                    <h3 class="text-xs sm:text-sm font-extrabold uppercase">Tanda Tangan Aktif</h3>
+                    <p id="ttdModalParticipantName" class="text-[11px] font-bold text-amber-300 uppercase">-</p>
                 </div>
                 <button type="button" id="btnCloseTtdModal" class="text-slate-400 hover:text-white p-1 rounded cursor-pointer">
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="bg-white rounded-lg border-2 border-slate-500 overflow-hidden mb-2.5">
-                <canvas id="ttdCanvas" class="w-full h-36 block touch-none bg-white cursor-crosshair"></canvas>
+            <div class="bg-white rounded-lg border-2 border-slate-500 overflow-hidden mb-3">
+                <canvas id="ttdCanvas" class="w-full h-44 sm:h-48 block touch-none bg-white cursor-crosshair"></canvas>
             </div>
-            <div class="flex items-center justify-between gap-1.5">
-                <button type="button" id="btnClearTtdCanvas" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" id="btnClearTtdCanvas" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 cursor-pointer">
                     Hapus
                 </button>
-                <button type="button" id="btnSaveTtdSignature" class="px-3 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                <button type="button" id="btnSaveTtdSignature" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
                     Simpan TTD
                 </button>
             </div>
