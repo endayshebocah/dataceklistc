@@ -139,6 +139,26 @@
             animation: cellFlash 1.2s ease-out;
         }
 
+        /* Animasi slide down popup Tambah Peserta di bawah tombol */
+        @keyframes slideDownBelowBtn {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .bulk-popover-panel {
+            transform-origin: top center;
+            animation: slideDownBelowBtn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .status-popover-panel {
+            transform-origin: top center;
+            animation: slideDownBelowBtn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
         /* Checkbox di Tabel Admin */
         .custom-checkbox {
             appearance: none;
@@ -1610,26 +1630,26 @@
         </div>
     </div>
 
-    <div id="bulkAddModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900">
-        <div class="bg-white border border-slate-800 rounded-md max-w-lg w-full p-4 shadow-xl">
-            <div class="flex items-center justify-between mb-2.5">
-                <h3 class="text-sm font-extrabold text-slate-900 uppercase">Tambah Banyak Peserta</h3>
-                <button type="button" id="btnCloseBulkModal" class="text-slate-500 hover:text-slate-900 p-1 rounded cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
+    <div id="bulkAddModal" class="fixed inset-0 z-50 hidden bg-slate-900/30">
+        <div id="bulkAddPopoverCard" class="bulk-popover-panel fixed w-[270px] max-w-[88vw] bg-white border border-slate-300 rounded-xl p-3 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">Tambah Banyak Peserta</h3>
+                <button type="button" id="btnCloseBulkModal" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
             <textarea 
                 id="bulkNamesTextarea" 
-                rows="6" 
+                rows="5" 
                 inputmode="text"
                 placeholder="CONTOH:&#10;BUDI SANTOSO&#10;SITI AMINAH&#10;AHMAD FAUZI"
-                class="w-full p-2.5 text-xs font-bold uppercase text-slate-900 bg-slate-50 border border-slate-300 rounded focus:outline-none focus:border-blue-600 focus:bg-white mb-3"
+                class="w-full p-2 text-[11px] font-bold uppercase text-slate-900 bg-slate-50 border border-blue-400 rounded-lg focus:outline-none focus:border-blue-600 focus:bg-white mb-2.5 leading-snug"
             ></textarea>
             <div class="flex items-center justify-end gap-1.5">
-                <button type="button" id="btnCancelBulk" class="px-3 py-1.5 rounded text-[11px] font-bold text-slate-800 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
+                <button type="button" id="btnCancelBulk" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
                     BATAL
                 </button>
-                <button type="button" id="btnSubmitBulk" class="px-3 py-1.5 rounded text-[11px] font-bold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
+                <button type="button" id="btnSubmitBulk" class="px-3 py-1.5 rounded-lg text-[10px] font-extrabold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
                     SIMPAN SEMUA NAMA
                 </button>
             </div>
@@ -1726,51 +1746,51 @@
         </div>
     </div>
 
-    <div id="statusInputModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/80">
-        <div class="bg-white border border-slate-300 rounded-xl max-w-md w-full p-4 sm:p-5 shadow-2xl">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-extrabold text-slate-900">
+    <div id="statusInputModal" class="fixed inset-0 z-50 hidden bg-slate-900/25">
+        <div id="statusInputPopoverCard" class="status-popover-panel fixed w-[275px] max-w-[90vw] max-h-[82vh] overflow-y-auto bg-white border border-slate-300 rounded-xl p-3 sm:p-3.5 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs font-extrabold text-slate-900">
                     Input Status: <span id="statusModalCategoryTitle" class="text-teal-700 uppercase">IZIN</span>
                 </h3>
-                <button type="button" id="btnCloseStatusInputModal" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
-                    <i data-lucide="x" class="w-4 h-4"></i>
+                <button type="button" id="btnCloseStatusInputModal" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
 
-            <form id="statusInputForm" class="space-y-3.5">
+            <form id="statusInputForm" class="space-y-2.5">
                 <div>
-                    <label for="statusNoUrutInput" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                    <label for="statusNoUrutInput" class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide mb-1">
                         NO URUT:
                     </label>
                     <input 
                         type="text" 
                         id="statusNoUrutInput" 
                         inputmode="numeric"
-                        placeholder="Masukkan No Urut (contoh: 1)" 
+                        placeholder="No Urut (contoh: 1)" 
                         required
-                        class="w-full px-3 py-2 text-xs font-semibold text-slate-900 bg-white border border-cyan-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                        class="w-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-900 bg-white border border-cyan-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-200"
                     >
                     <p id="statusParticipantPreview" class="mt-1 text-[10px] font-bold text-slate-500 uppercase"></p>
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span id="statusPickDaysLabel" class="text-[11px] font-bold text-slate-700 uppercase tracking-wide">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span id="statusPickDaysLabel" class="text-[10px] font-bold text-slate-700 uppercase tracking-wide">
                             PILIH HARI (IZIN):
                         </span>
-                        <button type="button" id="btnSelectAllStatusDays" class="px-2.5 py-1 rounded text-[10px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 transition cursor-pointer">
+                        <button type="button" id="btnSelectAllStatusDays" class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 transition cursor-pointer">
                             Pilih Semua
                         </button>
                     </div>
 
-                    <div id="statusDaysGrid" class="grid grid-cols-2 gap-2"></div>
+                    <div id="statusDaysGrid" class="grid grid-cols-2 gap-1.5"></div>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" id="btnCancelStatusInput" class="px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+                <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-100">
+                    <button type="button" id="btnCancelStatusInput" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
                         Batal
                     </button>
-                    <button type="submit" id="btnSubmitStatusInput" class="px-4 py-2 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white transition cursor-pointer">
+                    <button type="submit" id="btnSubmitStatusInput" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-teal-600 hover:bg-teal-700 text-white transition cursor-pointer">
                         Simpan IZIN
                     </button>
                 </div>
@@ -4171,9 +4191,48 @@
         // POPUP INPUT STATUS HARIAN
         // =====================================================================
         const statusInputModal = document.getElementById('statusInputModal');
+        const statusInputPopoverCard = document.getElementById('statusInputPopoverCard');
         const statusNoUrutInput = document.getElementById('statusNoUrutInput');
         const statusParticipantPreview = document.getElementById('statusParticipantPreview');
         const statusDaysGrid = document.getElementById('statusDaysGrid');
+        let activeStatusAnchorBtn = null;
+
+        function positionStatusPopoverBelowAnchor(anchorBtn = activeStatusAnchorBtn) {
+            if (!statusInputPopoverCard) return;
+
+            const popoverWidth = statusInputPopoverCard.offsetWidth || 275;
+            const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+            const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+            if (!anchorBtn) {
+                statusInputPopoverCard.style.left = '16px';
+                statusInputPopoverCard.style.top = '185px';
+                return;
+            }
+
+            const rect = anchorBtn.getBoundingClientRect();
+            const legendContainer = document.getElementById('statusColorLegend');
+            const legendLeft = legendContainer ? legendContainer.getBoundingClientRect().left : rect.left;
+
+            // Posisi horizontal tetap di sisi kiri area tombol status
+            let leftPos = Math.min(rect.left, legendLeft + 16);
+            if (leftPos + popoverWidth > viewportWidth - 10) {
+                leftPos = viewportWidth - popoverWidth - 10;
+            }
+            if (leftPos < 10) {
+                leftPos = 10;
+            }
+
+            // Posisi vertikal selalu tepat di bawah baris tombol status
+            const popoverHeight = statusInputPopoverCard.offsetHeight || 340;
+            let topPos = rect.bottom + 8;
+            if (topPos + popoverHeight > viewportHeight - 10) {
+                topPos = Math.max(8, rect.top - popoverHeight - 8);
+            }
+
+            statusInputPopoverCard.style.left = `${Math.round(leftPos)}px`;
+            statusInputPopoverCard.style.top = `${Math.round(topPos)}px`;
+        }
 
         const STATUS_STYLES = {
             IZIN: {
@@ -4241,7 +4300,7 @@
                     <button 
                         type="button" 
                         data-day-key="${col.key}"
-                        class="status-day-btn w-full py-2 px-3 rounded-lg border text-xs font-extrabold uppercase transition cursor-pointer flex items-center justify-center gap-1.5 ${btnCls}"
+                        class="status-day-btn w-full py-1.5 px-2 rounded-lg border text-[11px] font-extrabold uppercase transition cursor-pointer flex items-center justify-center gap-1 ${btnCls}"
                     >
                         ${isSelected ? '<span>✓</span>' : ''}
                         <span>${col.full}</span>
@@ -4262,9 +4321,10 @@
             });
         }
 
-        function openStatusInputModal(category) {
+        function openStatusInputModal(category, anchorBtn = null) {
             activeStatusCategory = STATUS_STYLES[category] ? category : 'IZIN';
             selectedStatusDays = new Set();
+            activeStatusAnchorBtn = anchorBtn || null;
 
             const styleCfg = STATUS_STYLES[activeStatusCategory];
             const titleSpan = document.getElementById('statusModalCategoryTitle');
@@ -4275,21 +4335,23 @@
 
             const submitBtn = document.getElementById('btnSubmitStatusInput');
             submitBtn.textContent = `Simpan ${activeStatusCategory}`;
-            submitBtn.className = `px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${styleCfg.submitBtn}`;
+            submitBtn.className = `px-3 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${styleCfg.submitBtn}`;
 
             statusNoUrutInput.value = '';
             statusParticipantPreview.textContent = '';
             renderStatusDayButtons();
 
             statusInputModal.classList.remove('hidden');
-            statusInputModal.classList.add('flex');
+            statusInputModal.classList.add('block');
+            positionStatusPopoverBelowAnchor(activeStatusAnchorBtn);
             statusNoUrutInput.focus();
             lucide.createIcons();
         }
 
         function closeStatusInputModal() {
             statusInputModal.classList.add('hidden');
-            statusInputModal.classList.remove('flex');
+            statusInputModal.classList.remove('block');
+            activeStatusAnchorBtn = null;
         }
 
         document.querySelectorAll('.btn-legend-status').forEach(btn => {
@@ -4299,8 +4361,18 @@
                     return;
                 }
                 const cat = btn.getAttribute('data-legend-status');
-                openStatusInputModal(cat);
+                openStatusInputModal(cat, btn);
             });
+        });
+
+        statusInputModal.addEventListener('click', (e) => {
+            if (e.target === statusInputModal) closeStatusInputModal();
+        });
+
+        window.addEventListener('resize', () => {
+            if (!statusInputModal.classList.contains('hidden')) {
+                positionStatusPopoverBelowAnchor(activeStatusAnchorBtn);
+            }
         });
 
         document.getElementById('btnCloseStatusInputModal').addEventListener('click', closeStatusInputModal);
@@ -5895,26 +5967,58 @@
         });
 
         const bulkModal = document.getElementById('bulkAddModal');
+        const bulkPopoverCard = document.getElementById('bulkAddPopoverCard');
         const bulkTextarea = document.getElementById('bulkNamesTextarea');
 
         bulkTextarea.addEventListener('input', (e) => {
             e.target.value = e.target.value.replace(/[0-9]/g, '').toUpperCase();
         });
 
+        function positionBulkPopoverBelowButton() {
+            const btn = document.getElementById('btnOpenBulkModal');
+            if (!btn || !bulkPopoverCard) return;
+
+            const rect = btn.getBoundingClientRect();
+            const popoverWidth = bulkPopoverCard.offsetWidth || 270;
+            const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+
+            let leftPos = rect.left;
+            if (leftPos + popoverWidth > viewportWidth - 10) {
+                leftPos = viewportWidth - popoverWidth - 10;
+            }
+            if (leftPos < 10) {
+                leftPos = 10;
+            }
+
+            const topPos = Math.max(8, rect.bottom + 6);
+            bulkPopoverCard.style.left = `${Math.round(leftPos)}px`;
+            bulkPopoverCard.style.top = `${Math.round(topPos)}px`;
+        }
+
         document.getElementById('btnOpenBulkModal').addEventListener('click', () => {
             closeNavDrawer();
             bulkTextarea.value = '';
             bulkModal.classList.remove('hidden');
-            bulkModal.classList.add('flex');
+            bulkModal.classList.add('block');
+            positionBulkPopoverBelowButton();
+            lucide.createIcons();
             bulkTextarea.focus();
         });
 
         const closeBulkModal = () => {
             bulkModal.classList.add('hidden');
-            bulkModal.classList.remove('flex');
+            bulkModal.classList.remove('block');
         };
         document.getElementById('btnCloseBulkModal').addEventListener('click', closeBulkModal);
         document.getElementById('btnCancelBulk').addEventListener('click', closeBulkModal);
+        bulkModal.addEventListener('click', (e) => {
+            if (e.target === bulkModal) closeBulkModal();
+        });
+        window.addEventListener('resize', () => {
+            if (!bulkModal.classList.contains('hidden')) {
+                positionBulkPopoverBelowButton();
+            }
+        });
 
         document.getElementById('btnSubmitBulk').addEventListener('click', async () => {
             if (!currentUser) return;
@@ -6476,4 +6580,4 @@
         } catch (_) {}
     </script>
 </body>
-    </html>
+                        </html>
