@@ -1161,38 +1161,45 @@
                 </div>
 
                 <div class="space-y-2">
-                    <!-- Baris Kontrol Ringkas: Tombol Dropdown Lokasi TC & Tombol Atur Rentang Tanggal -->
-                    <div class="flex items-center justify-between gap-1.5 flex-wrap bg-white border border-slate-200 rounded-md p-1.5">
-                        <!-- Tombol Dropdown Lokasi TC -->
-                        <div id="recapLocationDropdownWrapper" class="relative">
-                            <button
-                                type="button"
-                                id="btnRecapLocationDropdownToggle"
-                                class="bg-cyan-700 hover:bg-cyan-800 text-white font-extrabold text-[9.5px] h-6 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-pointer leading-none"
-                            >
-                                <span>📍</span>
-                                <span id="recapSelectedLocationLabel" class="truncate max-w-[95px]">TC Pusat Jakarta</span>
-                                <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
-                            </button>
+                    <!-- Baris Kontrol Ringkas: Tombol Dropdown Lokasi TC & Tombol Atur di Baris Atas, Teks Periode di Bawahnya -->
+                    <div class="bg-white border border-slate-200 rounded-md p-1.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <!-- Tombol Dropdown Lokasi TC -->
+                            <div id="recapLocationDropdownWrapper" class="relative min-w-0 flex-1">
+                                <button
+                                    type="button"
+                                    id="btnRecapLocationDropdownToggle"
+                                    class="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-extrabold text-[9.5px] h-6 px-2 rounded-md inline-flex items-center justify-between gap-1 transition cursor-pointer leading-none"
+                                >
+                                    <span class="inline-flex items-center gap-1 min-w-0">
+                                        <span class="shrink-0">📍</span>
+                                        <span id="recapSelectedLocationLabel" class="truncate">TC Pusat Jakarta</span>
+                                    </span>
+                                    <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
+                                </button>
 
-                            <!-- Menu Popover Pilihan Lokasi TC -->
-                            <div
-                                id="recapLocationDropdownMenu"
-                                class="hidden absolute left-0 top-full mt-1 z-50 min-w-[175px] max-w-[220px] bg-white border border-slate-300 text-slate-900 rounded-lg shadow-2xl p-1 space-y-0.5 max-h-48 overflow-y-auto"
-                            ></div>
-                        </div>
+                                <!-- Menu Popover Pilihan Lokasi TC -->
+                                <div
+                                    id="recapLocationDropdownMenu"
+                                    class="hidden absolute left-0 top-full mt-1 z-50 min-w-[175px] max-w-[220px] bg-white border border-slate-300 text-slate-900 rounded-lg shadow-2xl p-1 space-y-0.5 max-h-48 overflow-y-auto"
+                                ></div>
+                            </div>
 
-                        <!-- Tombol Atur Rentang Tanggal & Label Periode Aktif -->
-                        <div class="flex items-center gap-1 min-w-0">
+                            <!-- Tombol Atur Rentang Tanggal di Samping Kanan Tombol Lokasi -->
                             <button
                                 type="button"
                                 id="btnOpenRecapPeriodPopover"
-                                class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 font-bold text-[9.5px] h-6 px-2 rounded-md inline-flex items-center gap-1 transition cursor-pointer leading-none shrink-0"
+                                class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 font-bold text-[9.5px] h-6 px-2.5 rounded-md inline-flex items-center gap-1 transition cursor-pointer leading-none shrink-0"
                             >
                                 <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
                                 <span>Atur</span>
                             </button>
-                            <span id="recapActivePeriodBadge" class="text-[9px] font-bold text-slate-600 truncate max-w-[95px]">
+                        </div>
+
+                        <!-- Tulisan Periode di Bawah Baris Tombol -->
+                        <div class="pt-1 border-t border-slate-100 flex items-center gap-1">
+                            <span class="text-[8.5px] font-bold text-slate-400 uppercase shrink-0">Periode:</span>
+                            <span id="recapActivePeriodBadge" class="text-[9.5px] font-extrabold text-slate-700 truncate">
                                 Semua Tanggal
                             </span>
                         </div>
@@ -1386,130 +1393,25 @@
         </div>
     </div>
 
-    <!-- Modal Kelola Admin & PIN (Diselaraskan dengan Popover Ceklis Hari Cepat) -->
-    <div id="adminManageModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="adminManagePopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-900 border border-slate-600 p-1.5 rounded-xl shadow-2xl">
-            <div class="w-full max-h-[82vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5">
-                <div id="adminManageDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
-                    <div>
-                        <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">Kelola Admin &amp; PIN</h3>
-                    </div>
-                    <button type="button" id="btnCloseAdminModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                        <i data-lucide="x" class="w-3 h-3"></i>
-                    </button>
+    <!-- Modal Daftar Arsip Rekapan -->
+    <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 no-print">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl w-[94vw] max-w-lg p-3.5 shadow-2xl flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200 shrink-0">
+                <div class="flex items-center gap-1.5">
+                    <span>📂</span>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">Arsip Rekapan Tersimpan</h3>
                 </div>
-
-                <div class="space-y-2">
-                    <form id="addAdminForm" class="space-y-1.5 bg-slate-900/80 border border-slate-700 rounded-md p-2">
-                        <div>
-                            <label for="newAdminNameInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">NAMA ADMIN</label>
-                            <input 
-                                type="text" 
-                                id="newAdminNameInput" 
-                                inputmode="text"
-                                autocapitalize="characters"
-                                placeholder="CONTOH: SARI"
-                                required
-                                class="w-full px-2 py-1 text-[10px] font-bold uppercase text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
-                            >
-                        </div>
-                        <div>
-                            <label for="newAdminPinInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">PIN ADMIN (4-8 ANGKA)</label>
-                            <div class="flex items-center gap-1">
-                                <input 
-                                    type="password" 
-                                    id="newAdminPinInput" 
-                                    inputmode="numeric"
-                                    pattern="[0-9]*"
-                                    minlength="4"
-                                    maxlength="8"
-                                    placeholder="Contoh: 5678"
-                                    required
-                                    class="flex-1 min-w-0 px-2 py-1 text-[10px] font-mono font-bold text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
-                                >
-                                <button type="button" id="btnTogglePinVisibility" class="px-2 py-1 text-[9.5px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-md cursor-pointer shrink-0">
-                                    Lihat
-                                </button>
-                            </div>
-                        </div>
-                        <div>
-                            <label for="newAdminRoleAccessSelect" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">HAK AKSES ADMIN</label>
-                            <select 
-                                id="newAdminRoleAccessSelect" 
-                                class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-indigo-400 cursor-pointer"
-                            >
-                                <option value="FULL">Akses Penuh (Edit &amp; Kelola)</option>
-                                <option value="VIEW_ONLY">Hanya Lihat Saja (Read-Only)</option>
-                            </select>
-                        </div>
-                        <button type="submit" id="btnSubmitAddAdmin" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer">
-                            + Simpan Admin &amp; PIN
-                        </button>
-                    </form>
-
-                    <div>
-                        <p class="text-[9px] font-extrabold text-slate-300 uppercase tracking-wide mb-1">Daftar Admin Terdaftar</p>
-                        <div class="max-h-36 overflow-y-auto border border-slate-700 rounded-md divide-y divide-slate-700 bg-slate-900/70" id="adminListContainer">
-                            <p class="p-2 text-[10px] text-slate-400 text-center">Memuat daftar admin...</p>
-                        </div>
-                    </div>
-
-                    <div class="pt-1.5 border-t border-slate-700 flex justify-end">
-                        <button type="button" id="btnFooterCloseAdminModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                            Tutup
-                        </button>
-                    </div>
-                </div>
+                <button type="button" id="btnCloseArchiveModal" class="w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
             </div>
-        </div>
-    </div>
-
-    <!-- Modal Pengaturan Lokasi TC & Nominal Tarif (Diselaraskan dengan Popover Ceklis Hari Cepat) -->
-    <div id="settingsModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="settingsPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-900 border border-slate-600 p-1.5 rounded-xl shadow-2xl">
-            <div class="w-full max-h-[82vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5">
-                <div id="settingsDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
-                    <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">
-                        Pengaturan Lokasi &amp; Tarif
-                    </h3>
-                    <button type="button" id="btnCloseSettingsModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                        <i data-lucide="x" class="w-3 h-3"></i>
-                    </button>
-                </div>
-
-                <div class="space-y-2">
-                    <form id="addTcLocationForm" class="bg-slate-900/80 border border-slate-700 rounded-md p-2 space-y-1.5">
-                        <p class="text-[9px] font-extrabold text-slate-200 uppercase tracking-wide">Tambah Lokasi TC Baru</p>
-                        <div>
-                            <label for="newTcLocationNameInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Nama Lokasi TC</label>
-                            <input type="text" id="newTcLocationNameInput" placeholder="Contoh: TC Bandung" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-cyan-400">
-                        </div>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <div>
-                                <label for="newTcCateringRateInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Catering (Rp)</label>
-                                <input type="number" id="newTcCateringRateInput" value="13000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-emerald-400">
-                            </div>
-                            <div>
-                                <label for="newTcAllowanceRateInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Uang Jajan (Rp)</label>
-                                <input type="number" id="newTcAllowanceRateInput" value="15000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-cyan-400">
-                            </div>
-                        </div>
-                        <button type="submit" id="btnAddTcLocationSubmit" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
-                            + Tambah Lokasi TC
-                        </button>
-                    </form>
-
-                    <div>
-                        <p class="text-[9px] font-extrabold text-slate-300 uppercase tracking-wide mb-1">Daftar Lokasi TC Tersimpan</p>
-                        <div id="settingsTcLocationList" class="space-y-1.5"></div>
-                    </div>
-
-                    <div class="pt-1.5 border-t border-slate-700 flex justify-end">
-                        <button type="button" id="btnFooterCloseSettingsModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                            Tutup
-                        </button>
-                    </div>
-                </div>
+            <div id="archiveListContainer" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+                <p class="text-xs text-slate-500 text-center py-6">Memuat daftar arsip...</p>
+            </div>
+            <div class="pt-2.5 mt-2.5 border-t border-slate-200 flex justify-end shrink-0">
+                <button type="button" id="btnFooterCloseArchiveModal" class="px-3 py-1.5 rounded-lg text-[10.5px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>
@@ -1631,25 +1533,12 @@
             <div class="border border-slate-300 rounded-md bg-white p-2 flex items-center justify-center min-h-[110px]">
                 <img id="ttdPreviewImage" src="" alt="Tanda Tangan" class="max-h-28 w-auto object-contain">
             </div>
-        </div>
-    </div>
-
-    <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-slate-950/75">
-        <div class="bg-slate-100 border border-slate-300 rounded-xl w-[94vw] max-w-md p-3.5 sm:p-4 shadow-2xl max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
-                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">Menu Arsip Rekapan</h3>
-                <button type="button" id="btnCloseArchiveModal" aria-label="Tutup Menu Arsip" class="w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            <div id="ttdPreviewAdminActions" class="hidden mt-2.5 pt-2 border-t border-slate-200 flex items-center justify-between gap-1.5 no-print">
+                <button type="button" id="btnDeleteTtdFromPreview" class="flex-1 py-1.5 px-2 rounded-md text-[10px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition cursor-pointer">
+                    Hapus TTD
                 </button>
-            </div>
-
-            <div id="archiveListContainer" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
-                <p class="text-[11px] text-slate-500 text-center py-4">Belum ada arsip tersimpan.</p>
-            </div>
-
-            <div class="flex items-center justify-end gap-1.5 pt-2 mt-2 border-t border-slate-200">
-                <button type="button" id="btnFooterCloseArchiveModal" class="px-3 py-1 rounded-lg text-[10px] sm:text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
-                    Tutup
+                <button type="button" id="btnReSignTtdFromPreview" class="flex-1 py-1.5 px-2 rounded-md text-[10px] font-bold bg-amber-600 hover:bg-amber-700 text-white transition cursor-pointer">
+                    ✍️ TTD Ulang
                 </button>
             </div>
         </div>
@@ -2424,6 +2313,8 @@
         let isAdminReadOnlyMode = false;
         let isPortalNameInputLocked = false;
         let portalSelectedParticipant = null;
+        let adminTtdTargetParticipant = null;
+        let previewTtdParticipantId = null;
         let activeAdminSubTab = 'CEKLIS';
 
         const DAY_COLUMNS = [
@@ -5238,13 +5129,29 @@
 
         document.getElementById('btnPortalOpenTtd').addEventListener('click', () => {
             if (!portalSelectedParticipant) return;
+            adminTtdTargetParticipant = null;
             document.getElementById('ttdModalParticipantName').textContent = portalSelectedParticipant.name;
             ttdModal.classList.remove('hidden');
             ttdModal.classList.add('flex');
             setTimeout(resizeTtdCanvas, 30);
         });
 
+        window.openAdminTtdModal = function(participantId) {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: tidak dapat mengisi TTD peserta", true);
+                return;
+            }
+            const target = participantsData.find(p => p.id === participantId);
+            if (!target) return;
+            adminTtdTargetParticipant = target;
+            document.getElementById('ttdModalParticipantName').textContent = `${target.name} (Bantuan Admin)`;
+            ttdModal.classList.remove('hidden');
+            ttdModal.classList.add('flex');
+            setTimeout(resizeTtdCanvas, 30);
+        };
+
         document.getElementById('btnCloseTtdModal').addEventListener('click', () => {
+            adminTtdTargetParticipant = null;
             ttdModal.classList.add('hidden');
             ttdModal.classList.remove('flex');
         });
@@ -5293,32 +5200,58 @@
         window.addEventListener('touchend', endDrawTtd);
 
         document.getElementById('btnSaveTtdSignature').addEventListener('click', async () => {
-            if (!currentUser || !portalSelectedParticipant) return;
+            const targetParticipant = adminTtdTargetParticipant || portalSelectedParticipant;
+            const isAdminHelperMode = !!adminTtdTargetParticipant;
+
+            if (!targetParticipant) return;
+            if (!currentUser && !isViewingArchiveMode) return;
             if (!hasDrawnTtd) {
                 showToast("Silakan goreskan tanda tangan terlebih dahulu", true);
                 return;
             }
             const dataUrl = ttdCanvas.toDataURL('image/png');
-            const targetParticipant = portalSelectedParticipant;
 
             ttdModal.classList.add('hidden');
             ttdModal.classList.remove('flex');
+            adminTtdTargetParticipant = null;
 
             openConfirmPopup({
-                title: 'Konfirmasi Simpan Tanda Tangan',
+                title: isAdminHelperMode ? 'Konfirmasi Simpan TTD (Bantuan Admin)' : 'Konfirmasi Simpan Tanda Tangan',
                 message: `Simpan tanda tangan digital untuk periode aktif atas nama ${targetParticipant.name}?`,
-                detail: `Peserta: ${targetParticipant.name}`,
+                detail: isAdminHelperMode
+                    ? `Peserta: ${targetParticipant.name} • Diisi oleh ${getCurrentActorLabel()}`
+                    : `Peserta: ${targetParticipant.name}`,
                 confirmText: 'Ya, Simpan TTD',
                 confirmClass: 'bg-emerald-600 hover:bg-emerald-700 text-white',
                 onConfirm: async () => {
                     try {
-                        await updateDoc(getParticipantDocRef(targetParticipant.id), {
-                            ttdDataUrl: dataUrl,
-                            updatedAt: Date.now(),
-                            updatedBy: `PESERTA:${targetParticipant.name}`
-                        });
-                        showToast("Tanda tangan berhasil disimpan");
+                        targetParticipant.ttdDataUrl = dataUrl;
+                        if (isAdminHelperMode) {
+                            pushUndoSnapshot(`Bantuan TTD (${targetParticipant.name})`);
+                            renderTable([]);
+                            if (isViewingArchiveMode) {
+                                await syncActiveArchiveSnapshotToFirestore();
+                                showToast(`Tanda tangan ${targetParticipant.name} disimpan ke arsip`);
+                                return;
+                            }
+                            setConnectionStatus('SYNCING');
+                            await updateDoc(getParticipantDocRef(targetParticipant.id), {
+                                ttdDataUrl: dataUrl,
+                                updatedAt: Date.now(),
+                                updatedBy: getCurrentActorLabel()
+                            });
+                            setConnectionStatus('ONLINE');
+                            showToast(`Tanda tangan ${targetParticipant.name} berhasil disimpan`);
+                        } else {
+                            await updateDoc(getParticipantDocRef(targetParticipant.id), {
+                                ttdDataUrl: dataUrl,
+                                updatedAt: Date.now(),
+                                updatedBy: `PESERTA:${targetParticipant.name}`
+                            });
+                            showToast("Tanda tangan berhasil disimpan");
+                        }
                     } catch (err) {
+                        if (isAdminHelperMode) setConnectionStatus('OFFLINE');
                         showToast("Gagal menyimpan tanda tangan", true);
                     }
                 }
@@ -6237,36 +6170,33 @@
         };
 
         window.handleManualAllowanceInput = function(participantId, inputEl) {
-            const rawDigits = String(inputEl.value || '').replace(/[^0-9]/g, '');
-            if (inputEl.value !== rawDigits) {
-                inputEl.value = rawDigits;
+            const sanitized = inputEl.value.replace(/[^0-9]/g, '');
+            if (inputEl.value !== sanitized) {
+                inputEl.value = sanitized;
             }
-            const parsedVal = rawDigits === '' ? 0 : parseInt(rawDigits, 10);
             const participant = participantsData.find(p => p.id === participantId);
             if (!participant) return;
 
+            const numericVal = sanitized === '' ? 0 : parseInt(sanitized, 10);
             participant.checks = {
                 ...(participant.checks || getEmptyChecksObject()),
-                manualAllowanceCount: parsedVal
+                manualAllowanceCount: numericVal
             };
 
             const activeRate = getActiveUnitRate();
             const rowTotalEl = document.getElementById(`rowTotalCell_${participantId}`);
             if (rowTotalEl) {
-                rowTotalEl.textContent = formatRupiah(parsedVal * activeRate);
+                rowTotalEl.textContent = formatRupiah(numericVal * activeRate);
             }
 
             const filteredParticipants = searchQuery
                 ? participantsData.filter(p => p.name.includes(searchQuery))
                 : participantsData;
-
-            const totalDaysSum = filteredParticipants.reduce((sum, p) => sum + getParticipantAllowanceDayCount(p.checks), 0);
-            const totalRpSum = totalDaysSum * activeRate;
-
+            const totalDays = filteredParticipants.reduce((sum, p) => sum + getParticipantAllowanceDayCount(p.checks), 0);
             const footerJmlhEl = document.getElementById('footerTotalJmlhCell');
-            const footerTotalRpEl = document.getElementById('footerGrandTotalRpCell');
-            if (footerJmlhEl) footerJmlhEl.textContent = String(totalDaysSum);
-            if (footerTotalRpEl) footerTotalRpEl.textContent = formatRupiah(totalRpSum);
+            const footerGrandEl = document.getElementById('footerGrandTotalRpCell');
+            if (footerJmlhEl) footerJmlhEl.textContent = String(totalDays);
+            if (footerGrandEl) footerGrandEl.textContent = formatRupiah(totalDays * activeRate);
         };
 
         window.handleManualAllowanceSave = async function(participantId, inputEl) {
@@ -6274,15 +6204,15 @@
             const participant = participantsData.find(p => p.id === participantId);
             if (!participant) return;
 
-            const rawDigits = String(inputEl.value || '').replace(/[^0-9]/g, '');
+            const rawDigits = inputEl.value.replace(/[^0-9]/g, '');
             const nextCount = rawDigits === '' ? 0 : parseInt(rawDigits, 10);
             inputEl.value = String(nextCount);
 
+            pushUndoSnapshot(`Ubah JMLH Uang Jajan (${participant.name}: ${nextCount})`);
             participant.checks = {
                 ...(participant.checks || getEmptyChecksObject()),
                 manualAllowanceCount: nextCount
             };
-
             renderTable([]);
 
             if (!currentUser) return;
@@ -6290,7 +6220,6 @@
                 await syncActiveArchiveSnapshotToFirestore();
                 return;
             }
-
             setConnectionStatus('SYNCING');
             try {
                 await updateDoc(getParticipantDocRef(participantId), {
@@ -6304,12 +6233,81 @@
                 showToast("Gagal menyimpan jumlah uang jajan", true);
             }
         };
+
+        const ttdPreviewModal = document.getElementById('ttdPreviewModal');
+        const ttdPreviewImage = document.getElementById('ttdPreviewImage');
+        const ttdPreviewTitle = document.getElementById('ttdPreviewTitle');
+        const ttdPreviewAdminActions = document.getElementById('ttdPreviewAdminActions');
+
+        window.openTtdPreview = function(participantId, participantName, dataUrl) {
+            previewTtdParticipantId = participantId || null;
+            if (ttdPreviewTitle) ttdPreviewTitle.textContent = `TTD: ${participantName}`;
+            if (ttdPreviewImage) ttdPreviewImage.src = dataUrl;
+            if (ttdPreviewAdminActions) {
+                const showAdminControls = isAdminLoggedIn && !isCurrentUserReadOnly() && !!previewTtdParticipantId;
+                ttdPreviewAdminActions.classList.toggle('hidden', !showAdminControls);
+            }
+            ttdPreviewModal.classList.remove('hidden');
+            ttdPreviewModal.classList.add('flex');
+        };
+
+        document.getElementById('btnReSignTtdFromPreview')?.addEventListener('click', () => {
+            const targetId = previewTtdParticipantId;
+            ttdPreviewModal.classList.add('hidden');
+            ttdPreviewModal.classList.remove('flex');
+            if (targetId) {
+                window.openAdminTtdModal(targetId);
+            }
+        });
+
+        document.getElementById('btnDeleteTtdFromPreview')?.addEventListener('click', () => {
+            const targetId = previewTtdParticipantId;
+            const target = participantsData.find(p => p.id === targetId);
+            ttdPreviewModal.classList.add('hidden');
+            ttdPreviewModal.classList.remove('flex');
+            if (!target || isCurrentUserReadOnly()) return;
+
+            openConfirmPopup({
+                title: 'Hapus Tanda Tangan?',
+                message: `Kosongkan tanda tangan digital milik ${target.name}?`,
+                detail: `Peserta: ${target.name}`,
+                confirmText: 'Ya, Hapus TTD',
+                confirmClass: 'bg-rose-600 hover:bg-rose-700 text-white',
+                onConfirm: async () => {
+                    pushUndoSnapshot(`Hapus TTD (${target.name})`);
+                    target.ttdDataUrl = '';
+                    renderTable([]);
+                    if (isViewingArchiveMode) {
+                        await syncActiveArchiveSnapshotToFirestore();
+                        showToast(`Tanda tangan ${target.name} dihapus dari arsip`);
+                        return;
+                    }
+                    if (!currentUser) return;
+                    setConnectionStatus('SYNCING');
+                    try {
+                        await updateDoc(getParticipantDocRef(target.id), {
+                            ttdDataUrl: '',
+                            updatedAt: Date.now(),
+                            updatedBy: getCurrentActorLabel()
+                        });
+                        setConnectionStatus('ONLINE');
+                        showToast(`Tanda tangan ${target.name} berhasil dihapus`);
+                    } catch (_) {
+                        setConnectionStatus('OFFLINE');
+                        showToast("Gagal menghapus tanda tangan", true);
+                    }
+                }
+            });
+        });
+
         document.getElementById('btnCloseTtdPreview')?.addEventListener('click', () => {
+            previewTtdParticipantId = null;
             ttdPreviewModal.classList.add('hidden');
             ttdPreviewModal.classList.remove('flex');
         });
         ttdPreviewModal?.addEventListener('click', (e) => {
             if (e.target === ttdPreviewModal) {
+                previewTtdParticipantId = null;
                 ttdPreviewModal.classList.add('hidden');
                 ttdPreviewModal.classList.remove('flex');
             }
@@ -7079,9 +7077,12 @@
                 const rowTotalAmount = rowCheckedCount * activeRate;
                 grandTotalAmount += rowTotalAmount;
 
+                const canAdminEditTtd = !isCurrentUserReadOnly();
                 const ttdContent = participant.ttdDataUrl
-                    ? `<img src="${participant.ttdDataUrl}" alt="TTD ${escapeHtml(participant.name)}" onclick="openTtdPreview('${escapeHtml(participant.name).replace(/'/g, "\\'")}', '${participant.ttdDataUrl}')" class="h-4.5 w-auto max-w-[50px] mx-auto object-contain cursor-pointer">`
-                    : `<span class="text-[9px] text-slate-400">${idx + 1}. ...</span>`;
+                    ? `<img src="${participant.ttdDataUrl}" alt="TTD ${escapeHtml(participant.name)}" onclick="openTtdPreview('${participant.id}', '${escapeHtml(participant.name).replace(/'/g, "\\'")}', '${participant.ttdDataUrl}')" title="Klik untuk lihat / ubah TTD" class="h-4.5 w-auto max-w-[50px] mx-auto object-contain cursor-pointer">`
+                    : (canAdminEditTtd
+                        ? `<button type="button" onclick="openAdminTtdModal('${participant.id}')" title="Klik untuk isi tanda tangan ${escapeHtml(participant.name)}" class="w-full py-0.5 px-1 rounded text-[9px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/90 transition cursor-pointer inline-flex items-center justify-center gap-0.5"><span>${idx + 1}.</span><span class="no-print">✍️</span></button>`
+                        : `<span class="text-[9px] text-slate-400">${idx + 1}. ...</span>`);
 
                 bodyHtml += `
                     <tr class="${rowBg} hover:bg-amber-50/60 transition-colors">
