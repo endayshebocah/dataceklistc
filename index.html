@@ -2154,6 +2154,9 @@
         let unsubMetaListener = null;
         let unsubParticipantsListener = null;
         let unsubArchivesListener = null;
+        let unsubGlobalSettingsListener = null;
+        let unsubAdminsListener = null;
+        let unsubPresenceListener = null;
 
         let undoHistoryStack = [];
         let redoHistoryStack = [];
@@ -2203,6 +2206,8 @@
                     redoHistoryStack = [];
                 }
                 updateUndoRedoButtonsUI();
+            }, (error) => {
+                console.warn("Gagal memantau riwayat Undo/Redo secara real-time:", error);
             });
         }
 
@@ -2288,7 +2293,17 @@
 
             setConnectionStatus('SYNCING');
             try {
-                if (currentOnlyParticipants.length > 0) {
+                // Hapus data peserta di server yang tidak ada pada snapshot target
+                const serverSnap = await getDocs(getParticipantsColRef());
+                const extraServerRefs = serverSnap.docs
+                    .filter(d => !prevParticipantIds.has(d.id))
+                    .map(d => d.ref);
+
+                if (extraServerRefs.length > 0) {
+                    await commitChunkedOperations(extraServerRefs, (batch, docRef) => {
+                        batch.delete(docRef);
+                    });
+                } else if (currentOnlyParticipants.length > 0) {
                     await commitChunkedOperations(currentOnlyParticipants, (batch, p) => {
                         batch.delete(getParticipantDocRef(p.id));
                     });
@@ -2753,6 +2768,7 @@
             isViewingArchiveMode = false;
             activeArchiveId = null;
             isArchiveReadOnly = false;
+            previousChecksSnapshot = {};
             const banner = document.getElementById('archiveModeBanner');
             if (banner) {
                 banner.classList.add('hidden');
@@ -2762,6 +2778,7 @@
             updateUndoRedoButtonsUI();
             subscribeToBoardMeta();
             subscribeToParticipants();
+            subscribeToHistoryStacks();
             showToast("Kembali ke data periode aktif");
         });
 
@@ -4196,7 +4213,11 @@
             if (presenceInterval) clearInterval(presenceInterval);
             presenceInterval = setInterval(sendHeartbeat, 25000);
 
-            onSnapshot(getPresenceColRef(), (snapshot) => {
+            if (typeof unsubPresenceListener === 'function') {
+                unsubPresenceListener();
+            }
+
+            unsubPresenceListener = onSnapshot(getPresenceColRef(), (snapshot) => {
                 const now = Date.now();
                 let activeCount = 0;
                 snapshot.forEach((docSnap) => {
@@ -4212,7 +4233,10 @@
 
         function subscribeToGlobalSettings() {
             if (!currentUser) return;
-            onSnapshot(getGlobalSettingsDocRef(), (docSnap) => {
+            if (typeof unsubGlobalSettingsListener === 'function') {
+                unsubGlobalSettingsListener();
+            }
+            unsubGlobalSettingsListener = onSnapshot(getGlobalSettingsDocRef(), (docSnap) => {
                 if (!docSnap.exists()) return;
                 const data = docSnap.data();
                 if (typeof data.cateringUnitRate === 'number' && data.cateringUnitRate >= 0) {
@@ -4234,6 +4258,8 @@
                 updateLocationBadgesUI();
                 renderSettingsLocationList();
                 if (isAdminLoggedIn) renderTable([]);
+            }, (error) => {
+                console.warn("Gagal memantau pengaturan global secara real-time:", error);
             });
         }
 
@@ -4253,7 +4279,7 @@
                     if (!isViewingArchiveMode) {
                         if (data.dailyOrders && typeof data.dailyOrders === 'object') {
                             dailyOrdersData = data.dailyOrders;
-                            if (!activeDailyOrderKey) {
+                            if (!activeDailyOrderKey && isAdminLoggedIn) {
                                 renderTable([]);
                             }
                         } else {
@@ -4261,7 +4287,7 @@
                         }
                         if (data.statusMarks && typeof data.statusMarks === 'object') {
                             statusMarksMap = data.statusMarks;
-                            if (!activeDailyOrderKey) {
+                            if (!activeDailyOrderKey && isAdminLoggedIn) {
                                 renderTable([]);
                             }
                         } else {
@@ -4284,6 +4310,8 @@
                     periodRange = { start: '', end: '' };
                     syncPeriodInputsUI();
                 }
+            }, (error) => {
+                console.warn("Gagal memantau metadata secara real-time:", error);
             });
         }
 
@@ -4371,7 +4399,10 @@
 
         function subscribeToAdmins() {
             if (!currentUser) return;
-            onSnapshot(getAdminsColRef(), (snapshot) => {
+            if (typeof unsubAdminsListener === 'function') {
+                unsubAdminsListener();
+            }
+            unsubAdminsListener = onSnapshot(getAdminsColRef(), (snapshot) => {
                 const list = [];
                 snapshot.forEach(docSnap => {
                     const d = docSnap.data();
@@ -4389,6 +4420,8 @@
                 const badge = document.getElementById('adminCountBadge');
                 if (badge) badge.textContent = String(Math.max(1, adminsList.length));
                 renderAdminList();
+            }, (error) => {
+                console.warn("Gagal memantau daftar admin secara real-time:", error);
             });
         }
 
@@ -4429,6 +4462,8 @@
                 const menuLabel = document.getElementById('archiveMenuLabel');
                 if (menuLabel) menuLabel.textContent = `Arsip Rekapan (${archivesList.length})`;
                 renderArchiveList();
+            }, (error) => {
+                console.warn("Gagal memantau arsip secara real-time:", error);
             });
         }
 
@@ -7169,4 +7204,4 @@
         } catch (_) {}
     </script>
 </body>
-                            </html>
+                                    </html>
