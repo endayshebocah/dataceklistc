@@ -6553,12 +6553,53 @@
                 showToast("Gagal mereset centang", true);
             }
         });
+        document.getElementById('btnTriggerDeleteAllRowsFromModal')?.addEventListener('click', () => {
+            if (isCurrentUserReadOnly()) {
+                showToast("Mode Lihat Saja: fitur hapus semua baris dinonaktifkan", true);
+                return;
+            }
+            if (!currentUser || participantsData.length === 0) {
+                showToast("Belum ada baris peserta untuk dihapus", true);
+                return;
+            }
+            closeManageChecksModal();
+            openConfirmPopup({
+                title: 'Hapus Semua Baris Peserta?',
+                message: `Seluruh (${participantsData.length}) baris peserta beserta data ceklis dan TTD pada ${getActiveLocationInfo().label} akan dihapus permanen!`,
+                confirmText: 'Ya, Hapus Semua Baris',
+                confirmClass: 'bg-red-600 hover:bg-red-700 text-white',
+                onConfirm: async () => {
+                    pushUndoSnapshot(`Hapus Semua Baris (${participantsData.length} Peserta)`);
+                    setConnectionStatus('SYNCING');
+                    try {
+                        const targetListToDelete = [...participantsData];
+                        
+                        // Bersihkan data lokal terlebih dahulu
+                        participantsData = [];
+                        previousChecksSnapshot = {};
+                        statusMarksMap = {};
+                        renderTable([]);
 
-        const editParticipantModal = document.getElementById('editParticipantModal');
-        const inputEditParticipantName = document.getElementById('inputEditParticipantName');
+                        // Hapus dokumen secara permanen di database cloud
+                        await commitChunkedOperations(targetListToDelete, (batch, p) => {
+                            batch.delete(getParticipantDocRef(p.id));
+                        });
 
-        inputEditParticipantName.addEventListener('input', (e) => {
-            e.target.value = e.target.value.replace(/[0-9]/g, '').toUpperCase();
+                        // Bersihkan penanda meta status di database
+                        await setDoc(getMetaDocRef(), {
+                            statusMarks: {},
+                            updatedAt: Date.now(),
+                            updatedBy: getCurrentActorLabel()
+                        }, { merge: true });
+
+                        setConnectionStatus('ONLINE');
+                        showToast("Seluruh baris peserta berhasil dihapus secara permanen");
+                    } catch (_) {
+                        setConnectionStatus('OFFLINE');
+                        showToast("Gagal menghapus semua baris peserta", true);
+                    }
+                }
+            });
         });
 
         window.promptEditParticipant = function(id, currentName) {
@@ -6986,4 +7027,4 @@
         } catch (_) {}
     </script>
 </body>
-                            </html>
+                                                                             </html>
