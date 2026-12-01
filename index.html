@@ -3025,6 +3025,9 @@
 
         function getParticipantAllowanceDayCount(checksObj) {
             if (!checksObj || typeof checksObj !== 'object') return 0;
+            if (typeof checksObj.manualAllowanceCount === 'number' && checksObj.manualAllowanceCount >= 0) {
+                return checksObj.manualAllowanceCount;
+            }
             if (typeof checksObj.fingerprintAllowanceCount === 'number' && checksObj.fingerprintAllowanceCount >= 0) {
                 return checksObj.fingerprintAllowanceCount;
             }
@@ -6233,13 +6236,73 @@
             }
         };
 
-        const ttdPreviewModal = document.getElementById('ttdPreviewModal');
-        window.openTtdPreview = function(name, dataUrl) {
-            if (!dataUrl) return;
-            document.getElementById('ttdPreviewTitle').textContent = `TTD: ${name}`;
-            document.getElementById('ttdPreviewImage').src = dataUrl;
-            ttdPreviewModal.classList.remove('hidden');
-            ttdPreviewModal.classList.add('flex');
+        window.handleManualAllowanceInput = function(participantId, inputEl) {
+            const rawDigits = String(inputEl.value || '').replace(/[^0-9]/g, '');
+            if (inputEl.value !== rawDigits) {
+                inputEl.value = rawDigits;
+            }
+            const parsedVal = rawDigits === '' ? 0 : parseInt(rawDigits, 10);
+            const participant = participantsData.find(p => p.id === participantId);
+            if (!participant) return;
+
+            participant.checks = {
+                ...(participant.checks || getEmptyChecksObject()),
+                manualAllowanceCount: parsedVal
+            };
+
+            const activeRate = getActiveUnitRate();
+            const rowTotalEl = document.getElementById(`rowTotalCell_${participantId}`);
+            if (rowTotalEl) {
+                rowTotalEl.textContent = formatRupiah(parsedVal * activeRate);
+            }
+
+            const filteredParticipants = searchQuery
+                ? participantsData.filter(p => p.name.includes(searchQuery))
+                : participantsData;
+
+            const totalDaysSum = filteredParticipants.reduce((sum, p) => sum + getParticipantAllowanceDayCount(p.checks), 0);
+            const totalRpSum = totalDaysSum * activeRate;
+
+            const footerJmlhEl = document.getElementById('footerTotalJmlhCell');
+            const footerTotalRpEl = document.getElementById('footerGrandTotalRpCell');
+            if (footerJmlhEl) footerJmlhEl.textContent = String(totalDaysSum);
+            if (footerTotalRpEl) footerTotalRpEl.textContent = formatRupiah(totalRpSum);
+        };
+
+        window.handleManualAllowanceSave = async function(participantId, inputEl) {
+            if (isCurrentUserReadOnly()) return;
+            const participant = participantsData.find(p => p.id === participantId);
+            if (!participant) return;
+
+            const rawDigits = String(inputEl.value || '').replace(/[^0-9]/g, '');
+            const nextCount = rawDigits === '' ? 0 : parseInt(rawDigits, 10);
+            inputEl.value = String(nextCount);
+
+            participant.checks = {
+                ...(participant.checks || getEmptyChecksObject()),
+                manualAllowanceCount: nextCount
+            };
+
+            renderTable([]);
+
+            if (!currentUser) return;
+            if (isViewingArchiveMode) {
+                await syncActiveArchiveSnapshotToFirestore();
+                return;
+            }
+
+            setConnectionStatus('SYNCING');
+            try {
+                await updateDoc(getParticipantDocRef(participantId), {
+                    'checks.manualAllowanceCount': nextCount,
+                    updatedAt: Date.now(),
+                    updatedBy: getCurrentActorLabel()
+                });
+                setConnectionStatus('ONLINE');
+            } catch (_) {
+                setConnectionStatus('OFFLINE');
+                showToast("Gagal menyimpan jumlah uang jajan", true);
+            }
         };
         document.getElementById('btnCloseTtdPreview')?.addEventListener('click', () => {
             ttdPreviewModal.classList.add('hidden');
@@ -7044,12 +7107,26 @@
                         </td>
                         ${cellsHtml}
                         <td class="print-jmlh-col w-[34px] min-w-[34px] py-1 px-0.5 text-center font-bold text-blue-900 text-[10px] sm:text-[11px] border-r border-slate-200">
-                            ${rowCheckedCount}
+                            ${isAllowanceTab ? `
+                                <input 
+                                    type="text"
+                                    inputmode="numeric"
+                                    pattern="[0-9]*"
+                                    ${isCurrentUserReadOnly() ? 'readonly disabled' : ''}
+                                    value="${rowCheckedCount}"
+                                    onfocus="this.select()"
+                                    oninput="handleManualAllowanceInput('${participant.id}', this)"
+                                    onblur="handleManualAllowanceSave('${participant.id}', this)"
+                                    onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+                                    aria-label="Jumlah Uang Jajan ${escapeHtml(participant.name)}"
+                                    class="w-full min-w-[28px] text-center font-bold text-blue-900 bg-white/80 ${isCurrentUserReadOnly() ? 'cursor-not-allowed opacity-75 border-transparent' : 'border border-blue-200 hover:border-blue-400 focus:border-blue-600 focus:bg-white'} rounded px-0.5 py-0.5 text-[10px] sm:text-[11px] focus:outline-none"
+                                >
+                            ` : rowCheckedCount}
                         </td>
                         <td class="print-rate-col w-[58px] min-w-[58px] py-1 px-1 text-right font-medium text-slate-700 text-[9.5px] sm:text-[10.5px] whitespace-nowrap border-r border-slate-200">
                             ${formatRupiah(activeRate)}
                         </td>
-                        <td class="print-total-col w-[64px] min-w-[64px] py-1 px-1 text-center font-bold text-emerald-800 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-200">
+                        <td id="rowTotalCell_${participant.id}" class="print-total-col w-[64px] min-w-[64px] py-1 px-1 text-center font-bold text-emerald-800 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-200">
                             ${formatRupiah(rowTotalAmount)}
                         </td>
                         <td class="print-ttd-col w-[56px] min-w-[56px] py-1 px-0.5 text-center border-r border-slate-200">
@@ -7148,13 +7225,13 @@
             }
 
             rekapHtml += `
-                <td class="print-jmlh-col py-1 px-0.5 text-center font-bold text-emerald-900 bg-emerald-100 text-[10px] sm:text-[11px] border-r border-slate-300">
+                <td id="footerTotalJmlhCell" class="print-jmlh-col py-1 px-0.5 text-center font-bold text-emerald-900 bg-emerald-100 text-[10px] sm:text-[11px] border-r border-slate-300">
                     ${isAllowanceTab ? filteredParticipants.reduce((sum, p) => sum + getParticipantAllowanceDayCount(p.checks), 0) : grandTotalChecks}
                 </td>
                 <td class="print-rate-col py-1 px-1 text-right font-bold text-slate-800 bg-slate-200 text-[9.5px] sm:text-[10.5px] whitespace-nowrap border-r border-slate-300">
                     ${formatRupiah(activeRate)}
                 </td>
-                <td class="print-total-col py-1 px-1 text-center font-extrabold text-emerald-950 bg-emerald-200 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-300">
+                <td id="footerGrandTotalRpCell" class="print-total-col py-1 px-1 text-center font-extrabold text-emerald-950 bg-emerald-200 text-[10px] sm:text-[11px] whitespace-nowrap border-r border-slate-300">
                     ${formatRupiah(grandTotalAmount)}
                 </td>
                 <td class="print-ttd-col py-1 px-0.5 bg-slate-200 border-r border-slate-300"></td>
