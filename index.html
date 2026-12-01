@@ -1142,108 +1142,110 @@
 
     <!-- Modal Rekapan Pengeluaran (Diselaraskan dengan Popover Ceklis Hari Cepat) -->
     <div id="summaryRecapModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="summaryRecapPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[84vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 shadow-2xl">
-            <div id="summaryRecapDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
-                <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">
-                    Rekapan Pengeluaran
-                </h3>
-                <button type="button" id="btnCloseSummaryRecapModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-
-            <div class="space-y-2">
-                <!-- Baris Kontrol Ringkas: Tombol Dropdown Lokasi TC & Tombol Atur Rentang Tanggal -->
-                <div class="flex items-center justify-between gap-1.5 flex-wrap bg-slate-900/80 border border-slate-700 rounded-md p-1.5">
-                    <!-- Tombol Dropdown Lokasi TC -->
-                    <div id="recapLocationDropdownWrapper" class="relative">
-                        <button
-                            type="button"
-                            id="btnRecapLocationDropdownToggle"
-                            class="bg-cyan-700 hover:bg-cyan-800 text-white font-extrabold text-[9.5px] h-6 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-pointer leading-none"
-                        >
-                            <span>📍</span>
-                            <span id="recapSelectedLocationLabel" class="truncate max-w-[95px]">TC Pusat Jakarta</span>
-                            <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
-                        </button>
-
-                        <!-- Menu Popover Pilihan Lokasi TC -->
-                        <div
-                            id="recapLocationDropdownMenu"
-                            class="hidden absolute left-0 top-full mt-1 z-50 min-w-[175px] max-w-[220px] bg-slate-800 border border-slate-700 text-slate-100 rounded-lg shadow-2xl p-1 space-y-0.5 max-h-48 overflow-y-auto"
-                        ></div>
-                    </div>
-
-                    <!-- Tombol Atur Rentang Tanggal & Label Periode Aktif -->
-                    <div class="flex items-center gap-1 min-w-0">
-                        <button
-                            type="button"
-                            id="btnOpenRecapPeriodPopover"
-                            class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-amber-300 font-bold text-[9.5px] h-6 px-2 rounded-md inline-flex items-center gap-1 transition cursor-pointer leading-none shrink-0"
-                        >
-                            <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
-                            <span>Atur</span>
-                        </button>
-                        <span id="recapActivePeriodBadge" class="text-[9px] font-bold text-slate-300 truncate max-w-[95px]">
-                            Semua Tanggal
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Panel Input Rentang Tanggal (Tersembunyi sampai tombol Atur diklik) -->
-                <div id="recapPeriodInputPanel" class="hidden bg-slate-900/80 border border-slate-700 rounded-md p-2 space-y-1.5">
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <div>
-                            <label for="recapStartDateInput" class="block text-[8.5px] font-bold text-slate-400 uppercase mb-0.5">Mulai</label>
-                            <input type="date" id="recapStartDateInput" class="w-full px-1.5 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-teal-400">
-                        </div>
-                        <div>
-                            <label for="recapEndDateInput" class="block text-[8.5px] font-bold text-slate-400 uppercase mb-0.5">Selesai</label>
-                            <input type="date" id="recapEndDateInput" class="w-full px-1.5 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-teal-400">
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-end gap-1">
-                        <button type="button" id="btnResetRecapDates" class="px-2 py-0.5 rounded text-[9px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 cursor-pointer">
-                            Reset
-                        </button>
-                        <button type="button" id="btnCloseRecapPeriodPanel" class="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer">
-                            Terapkan
-                        </button>
-                    </div>
-                </div>
-
-                <p id="recapFilterStatusInfo" class="text-[9px] font-bold text-slate-400 leading-tight">
-                    Pilih lokasi atau rentang tanggal
-                </p>
-
-                <!-- Ringkasan Total Pengeluaran -->
-                <div id="recapTotalsContainer" class="hidden space-y-1.5 pt-0.5">
-                    <div class="bg-slate-900/90 border border-emerald-700/60 rounded-md px-2 py-1.5 flex items-center justify-between gap-1">
-                        <div>
-                            <p class="text-[8.5px] font-extrabold text-emerald-300 uppercase">Total Catering</p>
-                            <span id="recapCateringDetailBadge" class="text-[8.5px] font-bold text-emerald-400">0 Porsi</span>
-                        </div>
-                        <p id="recapTotalCateringAmount" class="text-[11px] font-extrabold text-white">Rp 0</p>
-                    </div>
-
-                    <div class="bg-slate-900/90 border border-indigo-700/60 rounded-md px-2 py-1.5 flex items-center justify-between gap-1">
-                        <div>
-                            <p class="text-[8.5px] font-extrabold text-indigo-300 uppercase">Total Uang Jajan</p>
-                            <span id="recapAllowanceDetailBadge" class="text-[8.5px] font-bold text-indigo-400">0 Hari</span>
-                        </div>
-                        <p id="recapTotalAllowanceAmount" class="text-[11px] font-extrabold text-white">Rp 0</p>
-                    </div>
-
-                    <div class="bg-slate-950 border border-slate-700 text-white rounded-md px-2 py-1.5 flex items-center justify-between gap-1">
-                        <p class="text-[9px] font-extrabold uppercase tracking-wide text-amber-300">Grand Total</p>
-                        <p id="recapGrandTotalAmount" class="text-xs font-extrabold text-white">Rp 0</p>
-                    </div>
-                </div>
-
-                <div class="pt-1.5 border-t border-slate-700 flex justify-end">
-                    <button type="button" id="btnFooterCloseSummaryRecap" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                        Tutup
+        <div id="summaryRecapPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-600 p-[1px] rounded-xl shadow-2xl">
+            <div class="w-full max-h-[82vh] overflow-y-auto bg-slate-100 text-slate-900 rounded-[11px] p-2.5">
+                <div id="summaryRecapDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-200">
+                    <h3 class="text-[11px] font-extrabold text-slate-900 uppercase leading-tight">
+                        Rekapan Pengeluaran
+                    </h3>
+                    <button type="button" id="btnCloseSummaryRecapModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
                     </button>
+                </div>
+
+                <div class="space-y-2">
+                    <!-- Baris Kontrol Ringkas: Tombol Dropdown Lokasi TC & Tombol Atur Rentang Tanggal -->
+                    <div class="flex items-center justify-between gap-1.5 flex-wrap bg-white border border-slate-200 rounded-md p-1.5">
+                        <!-- Tombol Dropdown Lokasi TC -->
+                        <div id="recapLocationDropdownWrapper" class="relative">
+                            <button
+                                type="button"
+                                id="btnRecapLocationDropdownToggle"
+                                class="bg-cyan-700 hover:bg-cyan-800 text-white font-extrabold text-[9.5px] h-6 px-2 rounded-md inline-flex items-center justify-center gap-1 transition cursor-pointer leading-none"
+                            >
+                                <span>📍</span>
+                                <span id="recapSelectedLocationLabel" class="truncate max-w-[95px]">TC Pusat Jakarta</span>
+                                <i data-lucide="chevron-down" class="w-3 h-3 shrink-0"></i>
+                            </button>
+
+                            <!-- Menu Popover Pilihan Lokasi TC -->
+                            <div
+                                id="recapLocationDropdownMenu"
+                                class="hidden absolute left-0 top-full mt-1 z-50 min-w-[175px] max-w-[220px] bg-white border border-slate-300 text-slate-900 rounded-lg shadow-2xl p-1 space-y-0.5 max-h-48 overflow-y-auto"
+                            ></div>
+                        </div>
+
+                        <!-- Tombol Atur Rentang Tanggal & Label Periode Aktif -->
+                        <div class="flex items-center gap-1 min-w-0">
+                            <button
+                                type="button"
+                                id="btnOpenRecapPeriodPopover"
+                                class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 font-bold text-[9.5px] h-6 px-2 rounded-md inline-flex items-center gap-1 transition cursor-pointer leading-none shrink-0"
+                            >
+                                <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
+                                <span>Atur</span>
+                            </button>
+                            <span id="recapActivePeriodBadge" class="text-[9px] font-bold text-slate-600 truncate max-w-[95px]">
+                                Semua Tanggal
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Panel Input Rentang Tanggal (Tersembunyi sampai tombol Atur diklik) -->
+                    <div id="recapPeriodInputPanel" class="hidden bg-white border border-slate-200 rounded-md p-2 space-y-1.5">
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div>
+                                <label for="recapStartDateInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Mulai</label>
+                                <input type="date" id="recapStartDateInput" class="w-full px-1.5 py-1 text-[10px] font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:border-teal-600">
+                            </div>
+                            <div>
+                                <label for="recapEndDateInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Selesai</label>
+                                <input type="date" id="recapEndDateInput" class="w-full px-1.5 py-1 text-[10px] font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:border-teal-600">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-1">
+                            <button type="button" id="btnResetRecapDates" class="px-2 py-0.5 rounded text-[9px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer">
+                                Reset
+                            </button>
+                            <button type="button" id="btnCloseRecapPeriodPanel" class="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer">
+                                Terapkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="recapFilterStatusInfo" class="text-[9px] font-bold text-slate-500 leading-tight">
+                        Pilih lokasi atau rentang tanggal
+                    </p>
+
+                    <!-- Ringkasan Total Pengeluaran -->
+                    <div id="recapTotalsContainer" class="hidden space-y-1.5 pt-0.5">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-md px-2 py-1.5 flex items-center justify-between gap-1">
+                            <div>
+                                <p class="text-[8.5px] font-extrabold text-emerald-900 uppercase">Total Catering</p>
+                                <span id="recapCateringDetailBadge" class="text-[8.5px] font-bold text-emerald-700">0 Porsi</span>
+                            </div>
+                            <p id="recapTotalCateringAmount" class="text-[11px] font-extrabold text-emerald-950">Rp 0</p>
+                        </div>
+
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-md px-2 py-1.5 flex items-center justify-between gap-1">
+                            <div>
+                                <p class="text-[8.5px] font-extrabold text-indigo-900 uppercase">Total Uang Jajan</p>
+                                <span id="recapAllowanceDetailBadge" class="text-[8.5px] font-bold text-indigo-700">0 Hari</span>
+                            </div>
+                            <p id="recapTotalAllowanceAmount" class="text-[11px] font-extrabold text-indigo-950">Rp 0</p>
+                        </div>
+
+                        <div class="bg-slate-900 text-white rounded-md px-2 py-1.5 flex items-center justify-between gap-1">
+                            <p class="text-[9px] font-extrabold uppercase tracking-wide text-amber-300">Grand Total</p>
+                            <p id="recapGrandTotalAmount" class="text-xs font-extrabold text-white">Rp 0</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-1.5 border-t border-slate-200 flex justify-end">
+                        <button type="button" id="btnFooterCloseSummaryRecap" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                            Tutup
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1251,75 +1253,77 @@
 
     <!-- Modal Kelola Admin & PIN (Diselaraskan dengan Popover Ceklis Hari Cepat) -->
     <div id="adminManageModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="adminManagePopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[84vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 shadow-2xl">
-            <div id="adminManageDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
-                <div>
-                    <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">Kelola Admin &amp; PIN</h3>
-                </div>
-                <button type="button" id="btnCloseAdminModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-
-            <div class="space-y-2">
-                <form id="addAdminForm" class="space-y-1.5 bg-slate-900/80 border border-slate-700 rounded-md p-2">
+        <div id="adminManagePopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-600 p-[1px] rounded-xl shadow-2xl">
+            <div class="w-full max-h-[82vh] overflow-y-auto bg-slate-100 text-slate-900 rounded-[11px] p-2.5">
+                <div id="adminManageDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-200">
                     <div>
-                        <label for="newAdminNameInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">NAMA ADMIN</label>
-                        <input 
-                            type="text" 
-                            id="newAdminNameInput" 
-                            inputmode="text"
-                            autocapitalize="characters"
-                            placeholder="CONTOH: SARI"
-                            required
-                            class="w-full px-2 py-1 text-[10px] font-bold uppercase text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
-                        >
+                        <h3 class="text-[11px] font-extrabold text-slate-900 uppercase leading-tight">Kelola Admin &amp; PIN</h3>
                     </div>
-                    <div>
-                        <label for="newAdminPinInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">PIN ADMIN (4-8 ANGKA)</label>
-                        <div class="flex items-center gap-1">
+                    <button type="button" id="btnCloseAdminModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2">
+                    <form id="addAdminForm" class="space-y-1.5 bg-white border border-slate-200 rounded-md p-2">
+                        <div>
+                            <label for="newAdminNameInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">NAMA ADMIN</label>
                             <input 
-                                type="password" 
-                                id="newAdminPinInput" 
-                                inputmode="numeric"
-                                pattern="[0-9]*"
-                                minlength="4"
-                                maxlength="8"
-                                placeholder="Contoh: 5678"
+                                type="text" 
+                                id="newAdminNameInput" 
+                                inputmode="text"
+                                autocapitalize="characters"
+                                placeholder="CONTOH: SARI"
                                 required
-                                class="flex-1 min-w-0 px-2 py-1 text-[10px] font-mono font-bold text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+                                class="w-full px-2 py-1 text-[10px] font-bold uppercase text-slate-900 bg-slate-50 border border-slate-300 rounded-md placeholder:text-slate-400 focus:outline-none focus:border-indigo-600"
                             >
-                            <button type="button" id="btnTogglePinVisibility" class="px-2 py-1 text-[9.5px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-md cursor-pointer shrink-0">
-                                Lihat
-                            </button>
+                        </div>
+                        <div>
+                            <label for="newAdminPinInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">PIN ADMIN (4-8 ANGKA)</label>
+                            <div class="flex items-center gap-1">
+                                <input 
+                                    type="password" 
+                                    id="newAdminPinInput" 
+                                    inputmode="numeric"
+                                    pattern="[0-9]*"
+                                    minlength="4"
+                                    maxlength="8"
+                                    placeholder="Contoh: 5678"
+                                    required
+                                    class="flex-1 min-w-0 px-2 py-1 text-[10px] font-mono font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-md placeholder:text-slate-400 focus:outline-none focus:border-indigo-600"
+                                >
+                                <button type="button" id="btnTogglePinVisibility" class="px-2 py-1 text-[9.5px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md cursor-pointer shrink-0">
+                                    Lihat
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="newAdminRoleAccessSelect" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">HAK AKSES ADMIN</label>
+                            <select 
+                                id="newAdminRoleAccessSelect" 
+                                class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:border-indigo-600 cursor-pointer"
+                            >
+                                <option value="FULL">Akses Penuh (Edit &amp; Kelola)</option>
+                                <option value="VIEW_ONLY">Hanya Lihat Saja (Read-Only)</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="btnSubmitAddAdmin" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer">
+                            + Simpan Admin &amp; PIN
+                        </button>
+                    </form>
+
+                    <div>
+                        <p class="text-[9px] font-extrabold text-slate-600 uppercase tracking-wide mb-1">Daftar Admin Terdaftar</p>
+                        <div class="max-h-36 overflow-y-auto border border-slate-200 rounded-md divide-y divide-slate-200 bg-white" id="adminListContainer">
+                            <p class="p-2 text-[10px] text-slate-500 text-center">Memuat daftar admin...</p>
                         </div>
                     </div>
-                    <div>
-                        <label for="newAdminRoleAccessSelect" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">HAK AKSES ADMIN</label>
-                        <select 
-                            id="newAdminRoleAccessSelect" 
-                            class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-indigo-400 cursor-pointer"
-                        >
-                            <option value="FULL">Akses Penuh (Edit &amp; Kelola)</option>
-                            <option value="VIEW_ONLY">Hanya Lihat Saja (Read-Only)</option>
-                        </select>
-                    </div>
-                    <button type="submit" id="btnSubmitAddAdmin" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer">
-                        + Simpan Admin &amp; PIN
-                    </button>
-                </form>
 
-                <div>
-                    <p class="text-[9px] font-extrabold text-slate-300 uppercase tracking-wide mb-1">Daftar Admin Terdaftar</p>
-                    <div class="max-h-36 overflow-y-auto border border-slate-700 rounded-md divide-y divide-slate-700 bg-slate-900/70" id="adminListContainer">
-                        <p class="p-2 text-[10px] text-slate-400 text-center">Memuat daftar admin...</p>
+                    <div class="pt-1.5 border-t border-slate-200 flex justify-end">
+                        <button type="button" id="btnFooterCloseAdminModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                            Tutup
+                        </button>
                     </div>
-                </div>
-
-                <div class="pt-1.5 border-t border-slate-700 flex justify-end">
-                    <button type="button" id="btnFooterCloseAdminModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                        Tutup
-                    </button>
                 </div>
             </div>
         </div>
@@ -1327,47 +1331,49 @@
 
     <!-- Modal Pengaturan Lokasi TC & Nominal Tarif (Diselaraskan dengan Popover Ceklis Hari Cepat) -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="settingsPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[84vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 shadow-2xl">
-            <div id="settingsDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
-                <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">
-                    Pengaturan Lokasi &amp; Tarif
-                </h3>
-                <button type="button" id="btnCloseSettingsModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-
-            <div class="space-y-2">
-                <form id="addTcLocationForm" class="bg-slate-900/80 border border-slate-700 rounded-md p-2 space-y-1.5">
-                    <p class="text-[9px] font-extrabold text-slate-200 uppercase tracking-wide">Tambah Lokasi TC Baru</p>
-                    <div>
-                        <label for="newTcLocationNameInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Nama Lokasi TC</label>
-                        <input type="text" id="newTcLocationNameInput" placeholder="Contoh: TC Bandung" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-cyan-400">
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <div>
-                            <label for="newTcCateringRateInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Catering (Rp)</label>
-                            <input type="number" id="newTcCateringRateInput" value="13000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-emerald-400">
-                        </div>
-                        <div>
-                            <label for="newTcAllowanceRateInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Uang Jajan (Rp)</label>
-                            <input type="number" id="newTcAllowanceRateInput" value="15000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-cyan-400">
-                        </div>
-                    </div>
-                    <button type="submit" id="btnAddTcLocationSubmit" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
-                        + Tambah Lokasi TC
+        <div id="settingsPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-600 p-[1px] rounded-xl shadow-2xl">
+            <div class="w-full max-h-[82vh] overflow-y-auto bg-slate-100 text-slate-900 rounded-[11px] p-2.5">
+                <div id="settingsDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-200">
+                    <h3 class="text-[11px] font-extrabold text-slate-900 uppercase leading-tight">
+                        Pengaturan Lokasi &amp; Tarif
+                    </h3>
+                    <button type="button" id="btnCloseSettingsModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
                     </button>
-                </form>
-
-                <div>
-                    <p class="text-[9px] font-extrabold text-slate-300 uppercase tracking-wide mb-1">Daftar Lokasi TC Tersimpan</p>
-                    <div id="settingsTcLocationList" class="space-y-1.5"></div>
                 </div>
 
-                <div class="pt-1.5 border-t border-slate-700 flex justify-end">
-                    <button type="button" id="btnFooterCloseSettingsModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                        Tutup
-                    </button>
+                <div class="space-y-2">
+                    <form id="addTcLocationForm" class="bg-white border border-slate-200 rounded-md p-2 space-y-1.5">
+                        <p class="text-[9px] font-extrabold text-slate-800 uppercase tracking-wide">Tambah Lokasi TC Baru</p>
+                        <div>
+                            <label for="newTcLocationNameInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Nama Lokasi TC</label>
+                            <input type="text" id="newTcLocationNameInput" placeholder="Contoh: TC Bandung" required class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-md placeholder:text-slate-400 focus:outline-none focus:border-cyan-600">
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div>
+                                <label for="newTcCateringRateInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Catering (Rp)</label>
+                                <input type="number" id="newTcCateringRateInput" value="13000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:border-emerald-600">
+                            </div>
+                            <div>
+                                <label for="newTcAllowanceRateInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Uang Jajan (Rp)</label>
+                                <input type="number" id="newTcAllowanceRateInput" value="15000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-md focus:outline-none focus:border-cyan-600">
+                            </div>
+                        </div>
+                        <button type="submit" id="btnAddTcLocationSubmit" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
+                            + Tambah Lokasi TC
+                        </button>
+                    </form>
+
+                    <div>
+                        <p class="text-[9px] font-extrabold text-slate-600 uppercase tracking-wide mb-1">Daftar Lokasi TC Tersimpan</p>
+                        <div id="settingsTcLocationList" class="space-y-1.5"></div>
+                    </div>
+
+                    <div class="pt-1.5 border-t border-slate-200 flex justify-end">
+                        <button type="button" id="btnFooterCloseSettingsModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                            Tutup
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1375,75 +1381,77 @@
 
     <!-- Modal Kelola Admin & PIN (Diselaraskan dengan Popover Ceklis Hari Cepat) -->
     <div id="adminManageModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="adminManagePopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[84vh] overflow-y-auto bg-slate-100 border border-slate-300 rounded-lg p-2.5 shadow-2xl">
-            <div id="adminManageDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-200">
-                <div>
-                    <h3 class="text-[11px] font-extrabold text-slate-900 uppercase leading-tight">Kelola Admin &amp; PIN</h3>
-                </div>
-                <button type="button" id="btnCloseAdminModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-
-            <div class="space-y-2">
-                <form id="addAdminForm" class="space-y-1.5 bg-slate-50 border border-slate-200 rounded-md p-2">
+        <div id="adminManagePopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-900 border border-slate-600 p-1.5 rounded-xl shadow-2xl">
+            <div class="w-full max-h-[82vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5">
+                <div id="adminManageDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
                     <div>
-                        <label for="newAdminNameInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">NAMA ADMIN</label>
-                        <input 
-                            type="text" 
-                            id="newAdminNameInput" 
-                            inputmode="text"
-                            autocapitalize="characters"
-                            placeholder="CONTOH: SARI"
-                            required
-                            class="w-full px-2 py-1 text-[10px] font-bold uppercase text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-indigo-600"
-                        >
+                        <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">Kelola Admin &amp; PIN</h3>
                     </div>
-                    <div>
-                        <label for="newAdminPinInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">PIN ADMIN (4-8 ANGKA)</label>
-                        <div class="flex items-center gap-1">
+                    <button type="button" id="btnCloseAdminModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2">
+                    <form id="addAdminForm" class="space-y-1.5 bg-slate-900/80 border border-slate-700 rounded-md p-2">
+                        <div>
+                            <label for="newAdminNameInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">NAMA ADMIN</label>
                             <input 
-                                type="password" 
-                                id="newAdminPinInput" 
-                                inputmode="numeric"
-                                pattern="[0-9]*"
-                                minlength="4"
-                                maxlength="8"
-                                placeholder="Contoh: 5678"
+                                type="text" 
+                                id="newAdminNameInput" 
+                                inputmode="text"
+                                autocapitalize="characters"
+                                placeholder="CONTOH: SARI"
                                 required
-                                class="flex-1 min-w-0 px-2 py-1 text-[10px] font-mono font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-indigo-600"
+                                class="w-full px-2 py-1 text-[10px] font-bold uppercase text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
                             >
-                            <button type="button" id="btnTogglePinVisibility" class="px-2 py-1 text-[9.5px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-md cursor-pointer shrink-0">
-                                Lihat
-                            </button>
+                        </div>
+                        <div>
+                            <label for="newAdminPinInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">PIN ADMIN (4-8 ANGKA)</label>
+                            <div class="flex items-center gap-1">
+                                <input 
+                                    type="password" 
+                                    id="newAdminPinInput" 
+                                    inputmode="numeric"
+                                    pattern="[0-9]*"
+                                    minlength="4"
+                                    maxlength="8"
+                                    placeholder="Contoh: 5678"
+                                    required
+                                    class="flex-1 min-w-0 px-2 py-1 text-[10px] font-mono font-bold text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+                                >
+                                <button type="button" id="btnTogglePinVisibility" class="px-2 py-1 text-[9.5px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-md cursor-pointer shrink-0">
+                                    Lihat
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="newAdminRoleAccessSelect" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">HAK AKSES ADMIN</label>
+                            <select 
+                                id="newAdminRoleAccessSelect" 
+                                class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-indigo-400 cursor-pointer"
+                            >
+                                <option value="FULL">Akses Penuh (Edit &amp; Kelola)</option>
+                                <option value="VIEW_ONLY">Hanya Lihat Saja (Read-Only)</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="btnSubmitAddAdmin" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer">
+                            + Simpan Admin &amp; PIN
+                        </button>
+                    </form>
+
+                    <div>
+                        <p class="text-[9px] font-extrabold text-slate-300 uppercase tracking-wide mb-1">Daftar Admin Terdaftar</p>
+                        <div class="max-h-36 overflow-y-auto border border-slate-700 rounded-md divide-y divide-slate-700 bg-slate-900/70" id="adminListContainer">
+                            <p class="p-2 text-[10px] text-slate-400 text-center">Memuat daftar admin...</p>
                         </div>
                     </div>
-                    <div>
-                        <label for="newAdminRoleAccessSelect" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">HAK AKSES ADMIN</label>
-                        <select 
-                            id="newAdminRoleAccessSelect" 
-                            class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-indigo-600 cursor-pointer"
-                        >
-                            <option value="FULL">Akses Penuh (Edit &amp; Kelola)</option>
-                            <option value="VIEW_ONLY">Hanya Lihat Saja (Read-Only)</option>
-                        </select>
-                    </div>
-                    <button type="submit" id="btnSubmitAddAdmin" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition cursor-pointer">
-                        + Simpan Admin &amp; PIN
-                    </button>
-                </form>
 
-                <div>
-                    <p class="text-[9px] font-extrabold text-slate-700 uppercase tracking-wide mb-1">Daftar Admin Terdaftar</p>
-                    <div class="max-h-36 overflow-y-auto border border-slate-200 rounded-md divide-y divide-slate-200 bg-white" id="adminListContainer">
-                        <p class="p-2 text-[10px] text-slate-500 text-center">Memuat daftar admin...</p>
+                    <div class="pt-1.5 border-t border-slate-700 flex justify-end">
+                        <button type="button" id="btnFooterCloseAdminModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+                            Tutup
+                        </button>
                     </div>
-                </div>
-
-                <div class="pt-1.5 border-t border-slate-200 flex justify-end">
-                    <button type="button" id="btnFooterCloseAdminModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
-                        Tutup
-                    </button>
                 </div>
             </div>
         </div>
@@ -1451,47 +1459,49 @@
 
     <!-- Modal Pengaturan Lokasi TC & Nominal Tarif (Diselaraskan dengan Popover Ceklis Hari Cepat) -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="settingsPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[84vh] overflow-y-auto bg-slate-100 border border-slate-300 rounded-lg p-2.5 shadow-2xl">
-            <div id="settingsDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-200">
-                <h3 class="text-[11px] font-extrabold text-slate-900 uppercase leading-tight">
-                    Pengaturan Lokasi &amp; Tarif
-                </h3>
-                <button type="button" id="btnCloseSettingsModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-
-            <div class="space-y-2">
-                <form id="addTcLocationForm" class="bg-slate-50 border border-slate-200 rounded-md p-2 space-y-1.5">
-                    <p class="text-[9px] font-extrabold text-slate-800 uppercase tracking-wide">Tambah Lokasi TC Baru</p>
-                    <div>
-                        <label for="newTcLocationNameInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Nama Lokasi TC</label>
-                        <input type="text" id="newTcLocationNameInput" placeholder="Contoh: TC Bandung" required class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-cyan-600">
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                        <div>
-                            <label for="newTcCateringRateInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Catering (Rp)</label>
-                            <input type="number" id="newTcCateringRateInput" value="13000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-emerald-600">
-                        </div>
-                        <div>
-                            <label for="newTcAllowanceRateInput" class="block text-[8.5px] font-bold text-slate-600 uppercase mb-0.5">Uang Jajan (Rp)</label>
-                            <input type="number" id="newTcAllowanceRateInput" value="15000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:border-cyan-600">
-                        </div>
-                    </div>
-                    <button type="submit" id="btnAddTcLocationSubmit" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
-                        + Tambah Lokasi TC
+        <div id="settingsPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-900 border border-slate-600 p-1.5 rounded-xl shadow-2xl">
+            <div class="w-full max-h-[82vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5">
+                <div id="settingsDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
+                    <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">
+                        Pengaturan Lokasi &amp; Tarif
+                    </h3>
+                    <button type="button" id="btnCloseSettingsModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
                     </button>
-                </form>
-
-                <div>
-                    <p class="text-[9px] font-extrabold text-slate-700 uppercase tracking-wide mb-1">Daftar Lokasi TC Tersimpan</p>
-                    <div id="settingsTcLocationList" class="space-y-1.5"></div>
                 </div>
 
-                <div class="pt-1.5 border-t border-slate-200 flex justify-end">
-                    <button type="button" id="btnFooterCloseSettingsModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
-                        Tutup
-                    </button>
+                <div class="space-y-2">
+                    <form id="addTcLocationForm" class="bg-slate-900/80 border border-slate-700 rounded-md p-2 space-y-1.5">
+                        <p class="text-[9px] font-extrabold text-slate-200 uppercase tracking-wide">Tambah Lokasi TC Baru</p>
+                        <div>
+                            <label for="newTcLocationNameInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Nama Lokasi TC</label>
+                            <input type="text" id="newTcLocationNameInput" placeholder="Contoh: TC Bandung" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div>
+                                <label for="newTcCateringRateInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Catering (Rp)</label>
+                                <input type="number" id="newTcCateringRateInput" value="13000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-emerald-400">
+                            </div>
+                            <div>
+                                <label for="newTcAllowanceRateInput" class="block text-[8.5px] font-bold text-slate-300 uppercase mb-0.5">Uang Jajan (Rp)</label>
+                                <input type="number" id="newTcAllowanceRateInput" value="15000" min="0" step="500" required class="w-full px-2 py-1 text-[10px] font-bold text-white bg-slate-800 border border-slate-600 rounded-md focus:outline-none focus:border-cyan-400">
+                            </div>
+                        </div>
+                        <button type="submit" id="btnAddTcLocationSubmit" class="w-full py-1 px-2.5 rounded-md text-[10px] font-bold bg-cyan-700 hover:bg-cyan-800 text-white transition cursor-pointer">
+                            + Tambah Lokasi TC
+                        </button>
+                    </form>
+
+                    <div>
+                        <p class="text-[9px] font-extrabold text-slate-300 uppercase tracking-wide mb-1">Daftar Lokasi TC Tersimpan</p>
+                        <div id="settingsTcLocationList" class="space-y-1.5"></div>
+                    </div>
+
+                    <div class="pt-1.5 border-t border-slate-700 flex justify-end">
+                        <button type="button" id="btnFooterCloseSettingsModal" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+                            Tutup
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1712,27 +1722,29 @@
     </div>
 
     <div id="bulkAddModal" class="fixed inset-0 z-50 hidden pointer-events-none">
-        <div id="bulkAddPopoverCard" class="bulk-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] bg-slate-800 border border-slate-700 text-slate-100 rounded-xl p-2.5 shadow-2xl">
-            <div id="bulkAddDragHandle" class="draggable-popup-header flex items-center justify-between mb-2">
-                <h3 class="text-[10.5px] font-extrabold text-white uppercase tracking-wide">Tambah Peserta</h3>
-                <button type="button" id="btnCloseBulkModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-            <textarea 
-                id="bulkNamesTextarea" 
-                rows="5" 
-                inputmode="text"
-                placeholder="CONTOH:&#10;BUDI SANTOSO&#10;SITI AMINAH&#10;AHMAD FAUZI"
-                class="w-full p-2 text-[10.5px] font-bold uppercase text-white bg-slate-900 border border-slate-600 rounded-lg placeholder:text-slate-500 focus:outline-none focus:border-blue-400 mb-2 leading-snug"
-            ></textarea>
-            <div class="flex items-center justify-end gap-1">
-                <button type="button" id="btnCancelBulk" class="px-2 py-1 rounded-lg text-[10px] font-bold text-slate-200 bg-slate-700 hover:bg-slate-600 transition cursor-pointer">
-                    BATAL
-                </button>
-                <button type="button" id="btnSubmitBulk" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
-                    SIMPAN SEMUA
-                </button>
+        <div id="bulkAddPopoverCard" class="bulk-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-600 p-[1px] rounded-xl shadow-2xl">
+            <div class="w-full bg-slate-100 text-slate-900 rounded-[11px] p-2.5">
+                <div id="bulkAddDragHandle" class="draggable-popup-header flex items-center justify-between mb-2">
+                    <h3 class="text-[10.5px] font-extrabold text-slate-900 uppercase tracking-wide">Tambah Peserta</h3>
+                    <button type="button" id="btnCloseBulkModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <textarea 
+                    id="bulkNamesTextarea" 
+                    rows="5" 
+                    inputmode="text"
+                    placeholder="CONTOH:&#10;BUDI SANTOSO&#10;SITI AMINAH&#10;AHMAD FAUZI"
+                    class="w-full p-2 text-[10.5px] font-bold uppercase text-slate-900 bg-white border border-slate-300 rounded-lg placeholder:text-slate-400 focus:outline-none focus:border-blue-600 mb-2 leading-snug"
+                ></textarea>
+                <div class="flex items-center justify-end gap-1">
+                    <button type="button" id="btnCancelBulk" class="px-2 py-1 rounded-lg text-[10px] font-bold text-slate-800 bg-slate-200 hover:bg-slate-300 transition cursor-pointer">
+                        BATAL
+                    </button>
+                    <button type="button" id="btnSubmitBulk" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer">
+                        SIMPAN SEMUA
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1755,29 +1767,31 @@
     </div>
 
     <div id="manageChecksModal" class="fixed inset-0 z-50 hidden pointer-events-none no-print">
-        <div id="manageChecksPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[82vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 shadow-2xl">
-            <div id="manageChecksDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-700">
-                <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">Atur Ceklis &amp; Baris</h3>
-                <button type="button" id="btnCloseManageChecksModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-            <p class="text-[9.5px] text-slate-300 mb-2 leading-snug">
-                Pilih tindakan untuk seluruh peserta pada periode aktif:
-            </p>
-            <div class="space-y-1.5">
-                <button type="button" id="btnTriggerCheckAllFromModal" class="w-full py-1.5 px-2.5 rounded-md text-[10px] font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
-                    <span>☑️</span>
-                    <span>Ceklis Semua Kotak</span>
-                </button>
-                <button type="button" id="btnTriggerClearAllFromModal" class="w-full py-1.5 px-2.5 rounded-md text-[10px] font-extrabold bg-slate-700 hover:bg-slate-600 text-rose-300 border border-slate-600 transition cursor-pointer flex items-center justify-center gap-1.5">
-                    <span>↺</span>
-                    <span>Kosongkan Semua Centang</span>
-                </button>
-                <button type="button" id="btnTriggerDeleteAllRowsFromModal" class="w-full py-1.5 px-2.5 rounded-md text-[10px] font-extrabold bg-red-600 hover:bg-red-700 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
-                    <span>🗑️</span>
-                    <span>Hapus Semua Baris Peserta</span>
-                </button>
+        <div id="manageChecksPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-600 p-[1px] rounded-xl shadow-2xl">
+            <div class="w-full max-h-[80vh] overflow-y-auto bg-slate-100 text-slate-900 rounded-[11px] p-2.5">
+                <div id="manageChecksDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5 pb-1 border-b border-slate-200">
+                    <h3 class="text-[11px] font-extrabold text-slate-900 uppercase leading-tight">Atur Ceklis &amp; Baris</h3>
+                    <button type="button" id="btnCloseManageChecksModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <p class="text-[9.5px] text-slate-600 mb-2 leading-snug">
+                    Pilih tindakan untuk seluruh peserta pada periode aktif:
+                </p>
+                <div class="space-y-1.5">
+                    <button type="button" id="btnTriggerCheckAllFromModal" class="w-full py-1.5 px-2.5 rounded-md text-[10px] font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>☑️</span>
+                        <span>Ceklis Semua Kotak</span>
+                    </button>
+                    <button type="button" id="btnTriggerClearAllFromModal" class="w-full py-1.5 px-2.5 rounded-md text-[10px] font-extrabold bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>↺</span>
+                        <span>Kosongkan Semua Centang</span>
+                    </button>
+                    <button type="button" id="btnTriggerDeleteAllRowsFromModal" class="w-full py-1.5 px-2.5 rounded-md text-[10px] font-extrabold bg-red-600 hover:bg-red-700 text-white transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>🗑️</span>
+                        <span>Hapus Semua Baris Peserta</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1829,130 +1843,134 @@
     </div>
 
     <div id="statusInputModal" class="fixed inset-0 z-50 hidden pointer-events-none">
-        <div id="statusInputPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[82vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 shadow-2xl">
-            <div id="statusInputDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5">
-                <h3 class="text-[11px] font-extrabold text-white leading-tight">
-                    Input Status: <span id="statusModalCategoryTitle" class="text-teal-400 uppercase">IZIN</span>
-                </h3>
-                <button type="button" id="btnCloseStatusInputModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-
-            <form id="statusInputForm" class="space-y-2">
-                <div>
-                    <label for="statusNoUrutInput" class="block text-[9px] font-bold text-slate-300 uppercase tracking-wide mb-0.5">
-                        Cari No Urut peserta:
-                    </label>
-                    <input 
-                        type="text" 
-                        id="statusNoUrutInput" 
-                        inputmode="numeric"
-                        placeholder="Cari No Urut peserta..." 
-                        required
-                        class="w-full px-2 py-1 text-[10px] font-semibold text-white bg-slate-900 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-500/40"
-                    >
-                    <p id="statusParticipantPreview" class="mt-0.5 text-[9px] font-bold text-slate-400 uppercase leading-tight"></p>
+        <div id="statusInputPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-600 p-[1px] rounded-xl shadow-2xl">
+            <div class="w-full max-h-[80vh] overflow-y-auto bg-slate-100 text-slate-900 rounded-[11px] p-2.5">
+                <div id="statusInputDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5">
+                    <h3 class="text-[11px] font-extrabold text-slate-900 leading-tight">
+                        Input Status: <span id="statusModalCategoryTitle" class="text-teal-700 uppercase">IZIN</span>
+                    </h3>
+                    <button type="button" id="btnCloseStatusInputModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
                 </div>
 
-                <div id="statusExpandedSection" class="hidden space-y-2 pt-0.5">
+                <form id="statusInputForm" class="space-y-2">
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <span id="statusPickDaysLabel" class="text-[9px] font-bold text-slate-300 uppercase tracking-wide">
-                                PILIH HARI (IZIN):
-                            </span>
-                            <button type="button" id="btnSelectAllStatusDays" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-700 hover:bg-slate-600 text-cyan-300 border border-slate-600 transition cursor-pointer leading-none">
-                                Pilih Semua
-                            </button>
+                        <label for="statusNoUrutInput" class="block text-[9px] font-bold text-slate-700 uppercase tracking-wide mb-0.5">
+                            Cari No Urut peserta:
+                        </label>
+                        <input 
+                            type="text" 
+                            id="statusNoUrutInput" 
+                            inputmode="numeric"
+                            placeholder="Cari No Urut peserta..." 
+                            required
+                            class="w-full px-2 py-1 text-[10px] font-semibold text-slate-900 bg-white border border-slate-300 rounded-md placeholder:text-slate-400 focus:outline-none focus:border-cyan-600 focus:ring-1 focus:ring-cyan-500/40"
+                        >
+                        <p id="statusParticipantPreview" class="mt-0.5 text-[9px] font-bold text-slate-600 uppercase leading-tight"></p>
+                    </div>
+
+                    <div id="statusExpandedSection" class="hidden space-y-2 pt-0.5">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="statusPickDaysLabel" class="text-[9px] font-bold text-slate-700 uppercase tracking-wide">
+                                    PILIH HARI (IZIN):
+                                </span>
+                                <button type="button" id="btnSelectAllStatusDays" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-white hover:bg-slate-200 text-cyan-800 border border-slate-300 transition cursor-pointer leading-none">
+                                    Pilih Semua
+                                </button>
+                            </div>
+
+                            <div id="statusDaysGrid" class="grid grid-cols-2 gap-1"></div>
                         </div>
 
-                        <div id="statusDaysGrid" class="grid grid-cols-2 gap-1"></div>
+                        <div class="flex items-center justify-end gap-1 pt-1.5 border-t border-slate-200">
+                            <button type="button" id="btnCancelStatusInput" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                                Batal
+                            </button>
+                            <button type="submit" id="btnSubmitStatusInput" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-teal-600 hover:bg-teal-700 text-white transition cursor-pointer">
+                                Simpan IZIN
+                            </button>
+                        </div>
                     </div>
-
-                    <div class="flex items-center justify-end gap-1 pt-1.5 border-t border-slate-700">
-                        <button type="button" id="btnCancelStatusInput" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" id="btnSubmitStatusInput" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-teal-600 hover:bg-teal-700 text-white transition cursor-pointer">
-                            Simpan IZIN
-                        </button>
-                    </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 
     <div id="quickCheckDaysModal" class="fixed inset-0 z-50 hidden pointer-events-none">
-        <div id="quickCheckDaysPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[225px] max-w-[84vw] max-h-[82vh] overflow-y-auto bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 shadow-2xl">
-            <div id="quickCheckDaysDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5">
-                <h3 class="text-[11px] font-extrabold text-white uppercase leading-tight">
-                    Ceklis Hari Cepat
-                </h3>
-                <button type="button" id="btnCloseQuickCheckDaysModal" class="w-5 h-5 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-3 h-3"></i>
-                </button>
-            </div>
-
-            <form id="quickCheckDaysForm" class="space-y-2">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-0.5">
-                        <label for="quickCheckNoUrutInput" class="block text-[9px] font-bold text-slate-300 uppercase tracking-wide">
-                            CARI NO URUT PESERTA:
-                        </label>
-                        <button type="button" id="btnQuickCheckSelectAllTarget" class="px-1.5 py-0.5 rounded text-[8.5px] font-bold bg-slate-700 hover:bg-slate-600 text-sky-300 border border-slate-600 transition cursor-pointer leading-none shrink-0">
-                            Semua
-                        </button>
-                    </div>
-                    <input 
-                        type="text" 
-                        id="quickCheckNoUrutInput" 
-                        inputmode="numeric"
-                        placeholder="No Urut atau klik Semua..." 
-                        class="w-full px-2 py-1 text-[10px] font-semibold text-white bg-slate-900 border border-slate-600 rounded-md placeholder:text-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-500/40"
-                    >
-                    <p id="quickCheckParticipantPreview" class="mt-0.5 text-[9px] font-bold text-slate-400 uppercase leading-tight"></p>
+        <div id="quickCheckDaysPopoverCard" class="status-popover-panel pointer-events-auto fixed w-[238px] max-w-[88vw] bg-slate-600 p-[1px] rounded-xl shadow-2xl">
+            <div class="w-full max-h-[80vh] overflow-y-auto bg-slate-100 text-slate-900 rounded-[11px] p-2.5">
+                <div id="quickCheckDaysDragHandle" class="draggable-popup-header flex items-center justify-between mb-1.5">
+                    <h3 class="text-[11px] font-extrabold text-slate-900 uppercase leading-tight">
+                        Ceklis Hari Cepat
+                    </h3>
+                    <button type="button" id="btnCloseQuickCheckDaysModal" class="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
                 </div>
 
-                <div id="quickCheckExpandedSection" class="hidden space-y-2 pt-0.5">
+                <form id="quickCheckDaysForm" class="space-y-2">
                     <div>
-                        <span class="block text-[9px] font-bold text-slate-300 uppercase tracking-wide mb-1">
-                            PILIH SESI:
-                        </span>
-                        <div class="grid grid-cols-2 gap-1">
-                            <label class="flex items-center gap-1.5 bg-slate-900/80 border border-slate-600 rounded-md px-2 py-1 text-[9.5px] font-bold text-slate-200 cursor-pointer select-none">
-                                <input type="checkbox" id="quickCheckSlotPagi" checked class="custom-checkbox slot-1">
-                                <span>PAGI (P)</span>
+                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                            <label for="quickCheckNoUrutInput" class="block text-[9px] font-bold text-slate-700 uppercase tracking-wide">
+                                CARI NO URUT PESERTA:
                             </label>
-                            <label class="flex items-center gap-1.5 bg-slate-900/80 border border-slate-600 rounded-md px-2 py-1 text-[9.5px] font-bold text-slate-200 cursor-pointer select-none">
-                                <input type="checkbox" id="quickCheckSlotSore" checked class="custom-checkbox slot-2">
-                                <span>SORE (S)</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[9px] font-bold text-slate-300 uppercase tracking-wide">
-                                PILIH HARI:
-                            </span>
-                            <button type="button" id="btnSelectAllQuickCheckDays" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-700 hover:bg-slate-600 text-sky-300 border border-slate-600 transition cursor-pointer leading-none">
-                                Pilih Semua
+                            <button type="button" id="btnQuickCheckSelectAllTarget" class="px-1.5 py-0.5 rounded text-[8.5px] font-bold bg-white hover:bg-slate-200 text-sky-800 border border-slate-300 transition cursor-pointer leading-none shrink-0">
+                                Semua
                             </button>
                         </div>
-
-                        <div id="quickCheckDaysGrid" class="grid grid-cols-2 gap-1"></div>
+                        <input 
+                            type="text" 
+                            id="quickCheckNoUrutInput" 
+                            inputmode="numeric"
+                            placeholder="No Urut atau klik Semua..." 
+                            class="w-full px-2 py-1 text-[10px] font-semibold text-slate-900 bg-white border border-slate-300 rounded-md placeholder:text-slate-400 focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-500/40"
+                        >
+                        <p id="quickCheckParticipantPreview" class="mt-0.5 text-[9px] font-bold text-slate-600 uppercase leading-tight"></p>
                     </div>
 
-                    <div class="flex items-center justify-end gap-1 pt-1.5 border-t border-slate-700">
-                        <button type="button" id="btnCancelQuickCheckDays" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" id="btnSubmitQuickCheckDays" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-sky-600 hover:bg-sky-700 text-white transition cursor-pointer">
-                            Terapkan
-                        </button>
+                    <div id="quickCheckExpandedSection" class="hidden space-y-2 pt-0.5">
+                        <div>
+                            <span class="block text-[9px] font-bold text-slate-700 uppercase tracking-wide mb-1">
+                                PILIH SESI:
+                            </span>
+                            <div class="grid grid-cols-2 gap-1">
+                                <label class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-md px-2 py-1 text-[9.5px] font-bold text-slate-800 cursor-pointer select-none">
+                                    <input type="checkbox" id="quickCheckSlotPagi" checked class="custom-checkbox slot-1">
+                                    <span>PAGI (P)</span>
+                                </label>
+                                <label class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-md px-2 py-1 text-[9.5px] font-bold text-slate-800 cursor-pointer select-none">
+                                    <input type="checkbox" id="quickCheckSlotSore" checked class="custom-checkbox slot-2">
+                                    <span>SORE (S)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[9px] font-bold text-slate-700 uppercase tracking-wide">
+                                    PILIH HARI:
+                                </span>
+                                <button type="button" id="btnSelectAllQuickCheckDays" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-white hover:bg-slate-200 text-sky-800 border border-slate-300 transition cursor-pointer leading-none">
+                                    Pilih Semua
+                                </button>
+                            </div>
+
+                            <div id="quickCheckDaysGrid" class="grid grid-cols-2 gap-1"></div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-1 pt-1.5 border-t border-slate-200">
+                            <button type="button" id="btnCancelQuickCheckDays" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                                Batal
+                            </button>
+                            <button type="submit" id="btnSubmitQuickCheckDays" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-sky-600 hover:bg-sky-700 text-white transition cursor-pointer">
+                                Terapkan
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -3245,19 +3263,19 @@
                 const canDelete = entries.length > 1;
                 const locCateringRate = getActiveLocationCateringRate(loc.key);
                 const editBtnClass = readOnly
-                    ? 'px-2 py-0.5 rounded text-[9px] font-bold bg-slate-700 text-slate-500 opacity-50 cursor-not-allowed pointer-events-none'
-                    : 'px-2 py-0.5 rounded text-[9px] font-bold bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-700/60 transition cursor-pointer';
+                    ? 'px-2 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-400 opacity-60 cursor-not-allowed pointer-events-none'
+                    : 'px-2 py-0.5 rounded text-[9px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition cursor-pointer';
                 const deleteBtnClass = readOnly
-                    ? 'px-2 py-0.5 rounded text-[9px] font-bold bg-slate-700 text-slate-500 opacity-50 cursor-not-allowed pointer-events-none'
-                    : 'px-2 py-0.5 rounded text-[9px] font-bold bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800/70 transition cursor-pointer';
+                    ? 'px-2 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-400 opacity-60 cursor-not-allowed pointer-events-none'
+                    : 'px-2 py-0.5 rounded text-[9px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition cursor-pointer';
 
                 return `
-                    <div class="bg-slate-900/85 border ${isActive ? 'border-cyan-500/70' : 'border-slate-700'} rounded-md p-2 space-y-1">
+                    <div class="bg-white border ${isActive ? 'border-cyan-600' : 'border-slate-200'} rounded-md p-2 space-y-1">
                         <div class="flex items-center justify-between gap-1">
-                            <p class="text-[10.5px] font-extrabold text-white uppercase truncate">${escapeHtml(loc.label)}</p>
-                            ${isActive ? '<span class="text-[8.5px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-700/60 px-1.5 py-0.2 rounded shrink-0">Aktif</span>' : ''}
+                            <p class="text-[10.5px] font-extrabold text-slate-900 uppercase truncate">${escapeHtml(loc.label)}</p>
+                            ${isActive ? '<span class="text-[8.5px] font-bold bg-cyan-100 text-cyan-800 border border-cyan-300 px-1.5 py-0.2 rounded shrink-0">Aktif</span>' : ''}
                         </div>
-                        <p class="text-[9px] font-semibold text-slate-400 leading-tight">Catering: ${formatRupiah(locCateringRate)} &bull; Jajan: ${formatRupiah(loc.allowanceRate)}</p>
+                        <p class="text-[9px] font-semibold text-slate-600 leading-tight">Catering: ${formatRupiah(locCateringRate)} &bull; Jajan: ${formatRupiah(loc.allowanceRate)}</p>
                         <div class="flex items-center justify-end gap-1 pt-0.5">
                             <button 
                                 type="button" 
@@ -3275,7 +3293,7 @@
                                     Hapus
                                 </button>
                             ` : `
-                                <span class="text-[8.5px] font-semibold text-slate-500">Min. 1</span>
+                                <span class="text-[8.5px] font-semibold text-slate-400">Min. 1</span>
                             `}
                         </div>
                     </div>
@@ -3541,10 +3559,10 @@
                 <button
                     type="button"
                     data-recap-loc="ALL_LOCATIONS"
-                    class="btn-choose-recap-loc w-full text-left px-2.5 py-1.5 rounded-md text-[10px] font-bold transition cursor-pointer flex items-center justify-between ${isAllSelected ? 'bg-cyan-950/90 text-cyan-300 font-extrabold' : 'text-slate-200 hover:bg-slate-700'}"
+                    class="btn-choose-recap-loc w-full text-left px-2.5 py-1.5 rounded-md text-[10px] font-bold transition cursor-pointer flex items-center justify-between ${isAllSelected ? 'bg-cyan-50 text-cyan-800 font-extrabold' : 'text-slate-700 hover:bg-slate-100'}"
                 >
                     <span class="truncate">🌐 Semua Lokasi TC</span>
-                    ${isAllSelected ? '<span class="text-cyan-300 font-extrabold">✓</span>' : ''}
+                    ${isAllSelected ? '<span class="text-cyan-700 font-extrabold">✓</span>' : ''}
                 </button>
             `;
 
@@ -3554,10 +3572,10 @@
                     <button
                         type="button"
                         data-recap-loc="${escapeHtml(loc.key)}"
-                        class="btn-choose-recap-loc w-full text-left px-2.5 py-1.5 rounded-md text-[10px] font-bold transition cursor-pointer flex items-center justify-between ${isSel ? 'bg-cyan-950/90 text-cyan-300 font-extrabold' : 'text-slate-200 hover:bg-slate-700'}"
+                        class="btn-choose-recap-loc w-full text-left px-2.5 py-1.5 rounded-md text-[10px] font-bold transition cursor-pointer flex items-center justify-between ${isSel ? 'bg-cyan-50 text-cyan-800 font-extrabold' : 'text-slate-700 hover:bg-slate-100'}"
                     >
                         <span class="truncate">📍 ${escapeHtml(loc.label)}</span>
-                        ${isSel ? '<span class="text-cyan-300 font-extrabold">✓</span>' : ''}
+                        ${isSel ? '<span class="text-cyan-700 font-extrabold">✓</span>' : ''}
                     </button>
                 `;
             }).join('');
@@ -4515,38 +4533,38 @@
 
         const STATUS_STYLES = {
             IZIN: {
-                activeBtn: 'bg-teal-600 text-white border-teal-500',
-                inactiveBtn: 'bg-slate-900/80 hover:bg-slate-700 text-slate-200 border-slate-600',
+                activeBtn: 'bg-teal-600 text-white border-teal-600',
+                inactiveBtn: 'bg-white hover:bg-slate-200 text-slate-800 border-slate-300',
                 submitBtn: 'bg-teal-600 hover:bg-teal-700 text-white',
-                titleColor: 'text-teal-400',
+                titleColor: 'text-teal-700',
                 cellClass: 'status-marked-izin'
             },
             SAKIT: {
-                activeBtn: 'bg-amber-500 text-white border-amber-400',
-                inactiveBtn: 'bg-slate-900/80 hover:bg-slate-700 text-slate-200 border-slate-600',
+                activeBtn: 'bg-amber-500 text-white border-amber-500',
+                inactiveBtn: 'bg-white hover:bg-slate-200 text-slate-800 border-slate-300',
                 submitBtn: 'bg-amber-500 hover:bg-amber-600 text-white',
-                titleColor: 'text-amber-400',
+                titleColor: 'text-amber-700',
                 cellClass: 'status-marked-sakit'
             },
             ALFA: {
-                activeBtn: 'bg-rose-600 text-white border-rose-500',
-                inactiveBtn: 'bg-slate-900/80 hover:bg-slate-700 text-slate-200 border-slate-600',
+                activeBtn: 'bg-rose-600 text-white border-rose-600',
+                inactiveBtn: 'bg-white hover:bg-slate-200 text-slate-800 border-slate-300',
                 submitBtn: 'bg-rose-600 hover:bg-rose-700 text-white',
-                titleColor: 'text-rose-400',
+                titleColor: 'text-rose-700',
                 cellClass: 'status-marked-alfa'
             },
             RESIGN: {
-                activeBtn: 'bg-purple-600 text-white border-purple-500',
-                inactiveBtn: 'bg-slate-900/80 hover:bg-slate-700 text-slate-200 border-slate-600',
+                activeBtn: 'bg-purple-600 text-white border-purple-600',
+                inactiveBtn: 'bg-white hover:bg-slate-200 text-slate-800 border-slate-300',
                 submitBtn: 'bg-purple-600 hover:bg-purple-700 text-white',
-                titleColor: 'text-purple-400',
+                titleColor: 'text-purple-700',
                 cellClass: 'status-marked-resign'
             },
             LULUS: {
-                activeBtn: 'bg-blue-600 text-white border-blue-500',
-                inactiveBtn: 'bg-slate-900/80 hover:bg-slate-700 text-slate-200 border-slate-600',
+                activeBtn: 'bg-blue-600 text-white border-blue-600',
+                inactiveBtn: 'bg-white hover:bg-slate-200 text-slate-800 border-slate-300',
                 submitBtn: 'bg-blue-600 hover:bg-blue-700 text-white',
-                titleColor: 'text-blue-400',
+                titleColor: 'text-blue-700',
                 cellClass: 'status-marked-lulus'
             }
         };
@@ -4557,13 +4575,13 @@
             if (!isNaN(rawNo) && rawNo >= 1 && rawNo <= participantsData.length) {
                 const target = participantsData[rawNo - 1];
                 statusParticipantPreview.textContent = `Peserta No. ${rawNo}: ${target.name}`;
-                statusParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-emerald-400 uppercase leading-tight';
+                statusParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-emerald-700 uppercase leading-tight';
                 if (expandedSection) expandedSection.classList.remove('hidden');
             } else if (statusNoUrutInput.value.trim()) {
                 statusParticipantPreview.textContent = participantsData.length > 0
                     ? `Nomor urut tidak ditemukan (1 - ${participantsData.length})`
                     : 'Belum ada data peserta';
-                statusParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-rose-400 leading-tight';
+                statusParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-rose-600 leading-tight';
                 if (expandedSection) expandedSection.classList.add('hidden');
             } else {
                 statusParticipantPreview.textContent = '';
@@ -4784,7 +4802,7 @@
 
             if (isQuickCheckAllTargetsMode && !rawStr) {
                 quickCheckParticipantPreview.textContent = `Target: Semua Peserta (${participantsData.length} orang)`;
-                quickCheckParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-sky-300 uppercase leading-tight';
+                quickCheckParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-sky-700 uppercase leading-tight';
                 if (expandedSection) expandedSection.classList.remove('hidden');
                 return;
             }
@@ -4800,13 +4818,13 @@
             if (!isNaN(rawNo) && rawNo >= 1 && rawNo <= participantsData.length) {
                 const target = participantsData[rawNo - 1];
                 quickCheckParticipantPreview.textContent = `Peserta No. ${rawNo}: ${target.name}`;
-                quickCheckParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-emerald-400 uppercase leading-tight';
+                quickCheckParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-emerald-700 uppercase leading-tight';
                 if (expandedSection) expandedSection.classList.remove('hidden');
             } else {
                 quickCheckParticipantPreview.textContent = participantsData.length > 0
                     ? `Nomor urut tidak ditemukan (1 - ${participantsData.length})`
                     : 'Belum ada data peserta';
-                quickCheckParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-rose-400 leading-tight';
+                quickCheckParticipantPreview.className = 'mt-0.5 text-[9px] font-bold text-rose-600 leading-tight';
                 if (expandedSection) expandedSection.classList.add('hidden');
             }
         }
@@ -4831,8 +4849,8 @@
             quickCheckDaysGrid.innerHTML = DAY_COLUMNS.map(col => {
                 const isSelected = selectedQuickCheckDays.has(col.key);
                 const btnCls = isSelected
-                    ? 'bg-sky-600 text-white border-sky-500'
-                    : 'bg-slate-900/80 hover:bg-slate-700 text-slate-200 border-slate-600';
+                    ? 'bg-sky-600 text-white border-sky-600'
+                    : 'bg-white hover:bg-slate-200 text-slate-800 border-slate-300';
                 return `
                     <button 
                         type="button" 
@@ -5751,8 +5769,8 @@
                 container.innerHTML = `
                     <div class="p-2 flex items-center justify-between gap-1">
                         <div class="min-w-0">
-                            <p class="text-[10px] font-extrabold text-white uppercase">ADMIN DEFAULT</p>
-                            <p class="text-[9px] text-slate-400">PIN Default: 11111 • Akses Penuh</p>
+                            <p class="text-[10px] font-extrabold text-slate-900 uppercase">ADMIN DEFAULT</p>
+                            <p class="text-[9px] text-slate-500">PIN Default: 11111 • Akses Penuh</p>
                         </div>
                     </div>
                 `;
@@ -5763,21 +5781,21 @@
             container.innerHTML = adminsList.map(adm => {
                 const isViewOnly = adm.accessMode === 'VIEW_ONLY';
                 const badgeCls = isViewOnly
-                    ? 'bg-amber-950/90 text-amber-300 border border-amber-700/60'
-                    : 'bg-emerald-950/90 text-emerald-300 border border-emerald-700/60';
+                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-300';
                 const badgeText = isViewOnly ? 'Hanya Lihat Saja' : 'Akses Penuh';
 
                 return `
                     <div class="p-2 flex items-center justify-between gap-1.5">
                         <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
-                            <span class="text-[10px] font-extrabold text-white uppercase truncate">${escapeHtml(adm.name)}</span>
+                            <span class="text-[10px] font-extrabold text-slate-900 uppercase truncate">${escapeHtml(adm.name)}</span>
                             <span class="px-1.5 py-0.5 rounded text-[8.5px] font-bold ${badgeCls}">${badgeText}</span>
                         </div>
                         ${!readOnly ? `
                             <button 
                                 type="button" 
                                 onclick="handleDeleteAdmin('${adm.id}', '${escapeHtml(adm.name).replace(/'/g, "\\'")}')"
-                                class="px-2 py-0.5 rounded text-[9px] font-bold bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-800/70 transition cursor-pointer shrink-0"
+                                class="px-2 py-0.5 rounded text-[9px] font-bold bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition cursor-pointer shrink-0"
                             >
                                 Hapus
                             </button>
@@ -7204,4 +7222,4 @@
         } catch (_) {}
     </script>
 </body>
-                                    </html>
+                            </html>
