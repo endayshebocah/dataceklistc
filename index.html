@@ -4171,6 +4171,7 @@
                 if (snapshot.empty) {
                     if (!isViewingArchiveMode) {
                         participantsData = [];
+                        previousChecksSnapshot = {};
                         if (isAdminLoggedIn) {
                             renderTable([]);
                         }
@@ -6495,6 +6496,13 @@
             const deletedParticipant = participantsData.find(p => p.id === targetId);
             pushUndoSnapshot(`Hapus Peserta (${deletedParticipant ? deletedParticipant.name : 'Peserta'})`);
             closeDeleteModal();
+            
+            // Hapus data secara lokal terlebih dahulu agar UI langsung bersih
+            participantsData = participantsData.filter(p => p.id !== targetId);
+            delete previousChecksSnapshot[targetId];
+            delete statusMarksMap[targetId];
+            renderTable([]);
+
             setConnectionStatus('SYNCING');
             try {
                 await Promise.all([
@@ -6505,8 +6513,6 @@
                         updatedBy: getCurrentActorLabel()
                     }).catch(() => {})
                 ]);
-                delete previousChecksSnapshot[targetId];
-                delete statusMarksMap[targetId];
                 setConnectionStatus('ONLINE');
                 showToast("Peserta & penanda statusnya berhasil dihapus");
             } catch (_) {
@@ -6980,4 +6986,4 @@
         } catch (_) {}
     </script>
 </body>
-                        </html>
+                            </html>
