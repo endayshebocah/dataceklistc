@@ -1493,10 +1493,10 @@
         </div>
     </div>
 
-    <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75">
-        <div class="bg-slate-100 border border-slate-300 rounded-xl w-[225px] max-w-[84vw] p-3 shadow-2xl max-h-[85vh] flex flex-col">
+    <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-slate-950/75">
+        <div class="bg-slate-100 border border-slate-300 rounded-xl w-[94vw] max-w-md p-3.5 sm:p-4 shadow-2xl max-h-[85vh] flex flex-col">
             <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
-                <h3 class="text-xs font-extrabold text-slate-900 uppercase">Menu Arsip Rekapan</h3>
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase">Menu Arsip Rekapan</h3>
                 <button type="button" id="btnCloseArchiveModal" aria-label="Tutup Menu Arsip" class="w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center transition cursor-pointer shrink-0">
                     <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
@@ -1507,7 +1507,7 @@
             </div>
 
             <div class="flex items-center justify-end gap-1.5 pt-2 mt-2 border-t border-slate-200">
-                <button type="button" id="btnFooterCloseArchiveModal" class="px-3 py-1 rounded-lg text-[10px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
+                <button type="button" id="btnFooterCloseArchiveModal" class="px-3 py-1 rounded-lg text-[10px] sm:text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer">
                     Tutup
                 </button>
             </div>
@@ -2428,10 +2428,14 @@
                                 statusMarksSnapshot: statusMarksMap
                             });
 
-                            // Hapus seluruh baris peserta & kosongkan semua kolom di dashboard aktif untuk periode baru
-                            await commitChunkedOperations(participantsData, (batch, p) => {
-                                batch.delete(getParticipantDocRef(p.id));
-                            });
+                            // Hapus seluruh dokumen peserta di server (termasuk data sisa jika ada)
+                            const serverSnap = await getDocs(getParticipantsColRef());
+                            const serverDocs = serverSnap.docs.map(d => d.ref);
+                            if (serverDocs.length > 0) {
+                                await commitChunkedOperations(serverDocs, (batch, docRef) => {
+                                    batch.delete(docRef);
+                                });
+                            }
 
                             previousChecksSnapshot = {};
                             participantsData = [];
@@ -2751,9 +2755,14 @@
                                 statusMarksSnapshot: statusMarksMap
                             });
                             autoArchivedCurrent = true;
+                        }
 
-                            await commitChunkedOperations(participantsData, (batch, p) => {
-                                batch.delete(getParticipantDocRef(p.id));
+                        // Hapus semua dokumen peserta yang ada di server sebelum memasukkan data arsip
+                        const existingSnap = await getDocs(getParticipantsColRef());
+                        const existingRefs = existingSnap.docs.map(d => d.ref);
+                        if (existingRefs.length > 0) {
+                            await commitChunkedOperations(existingRefs, (batch, docRef) => {
+                                batch.delete(docRef);
                             });
                         }
 
@@ -3580,7 +3589,7 @@
             summaryRecapPopoverCard.style.left = `${Math.round(leftPos)}px`;
             summaryRecapPopoverCard.style.top = '155px';
         }
-// ... existing code ... -->
+
         function openSummaryRecapModal() {
             closeNavDrawer();
             hasUserInteractedWithRecapFilter = false;
@@ -3952,7 +3961,6 @@
 
         function applyAdminReadOnlyRestrictions() {
             const readOnly = isAdminReadOnlyMode;
-            // Semua fitur tetap ditampilkan di interface (tidak disembunyikan)
             const restrictedIds = [
                 'btnOpenBulkModal',
                 'btnSaveArchiveData',
@@ -3970,12 +3978,9 @@
             restrictedIds.forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                // Tetap tampilkan semua tombol fitur
                 el.classList.remove('hidden');
             });
 
-            // Nonaktifkan tombol di dalam modal Atur Ceklis & Baris (Ploting, Ceklis Semua, Kosongkan Semua Centang, Hapus Semua Baris)
-            // Nonaktifkan tombol di dalam modal Atur Ceklis & Baris (Ceklis Semua, Kosongkan Semua Centang, Hapus Semua Baris)
             const manageCheckActionIds = [
                 'btnTriggerCheckAllFromModal',
                 'btnTriggerClearAllFromModal',
@@ -4000,7 +4005,6 @@
                 btn.title = readOnly ? 'Mode Lihat Saja: fitur dinonaktifkan' : '';
             });
 
-            // Nonaktifkan tombol simpan periode & kunci nama portal saat mode Lihat Saja
             const periodSubmitBtn = document.querySelector('#setPeriodForm button[type="submit"]');
             if (periodSubmitBtn) {
                 periodSubmitBtn.disabled = readOnly;
@@ -4332,7 +4336,6 @@
             const legendContainer = document.getElementById('statusColorLegend');
             const legendLeft = legendContainer ? legendContainer.getBoundingClientRect().left : rect.left;
 
-            // Posisi horizontal tetap di sisi kiri area tombol status
             let leftPos = Math.min(rect.left, legendLeft + 16);
             if (leftPos + popoverWidth > viewportWidth - 10) {
                 leftPos = viewportWidth - popoverWidth - 10;
@@ -4341,7 +4344,6 @@
                 leftPos = 10;
             }
 
-            // Posisi vertikal selalu tepat di bawah baris tombol status
             const popoverHeight = statusInputPopoverCard.offsetHeight || 260;
             let topPos = rect.bottom + 6;
             if (topPos + popoverHeight > viewportHeight - 10) {
@@ -5292,7 +5294,6 @@
             }
         }
 
-        // Global click handler to close menu when clicking outside
         document.addEventListener('click', function(e) {
             const menu = document.getElementById('modeDropdownMenu');
             const btnToggle = document.getElementById('btnModeDropdownToggle');
@@ -5448,46 +5449,80 @@
             resetModal.classList.add('flex');
         });
 
-        document.getElementById('btnTriggerDeleteAllRowsFromModal')?.addEventListener('click', () => {
-            if (isCurrentUserReadOnly()) {
-                showToast("Mode Lihat Saja: fitur hapus semua baris dinonaktifkan", true);
-                return;
-            }
-            if (!currentUser || participantsData.length === 0) {
-                showToast("Belum ada baris peserta untuk dihapus", true);
-                return;
-            }
-            closeManageChecksModal();
-            openConfirmPopup({
-                title: 'Hapus Semua Baris Peserta?',
-                message: `Seluruh (${participantsData.length}) baris peserta beserta data ceklis dan TTD pada ${getActiveLocationInfo().label} akan dihapus permanen!`,
-                confirmText: 'Ya, Hapus Semua Baris',
-                confirmClass: 'bg-red-600 hover:bg-red-700 text-white',
-                onConfirm: async () => {
-                    pushUndoSnapshot(`Hapus Semua Baris (${participantsData.length} Peserta)`);
-                    setConnectionStatus('SYNCING');
-                    try {
-                        await commitChunkedOperations(participantsData, (batch, p) => {
-                            batch.delete(getParticipantDocRef(p.id));
-                        });
-                        previousChecksSnapshot = {};
-                        participantsData = [];
-                        statusMarksMap = {};
-                        await setDoc(getMetaDocRef(), {
-                            statusMarks: {},
-                            updatedAt: Date.now(),
-                            updatedBy: getCurrentActorLabel()
-                        }, { merge: true });
-                        renderTable([]);
-                        setConnectionStatus('ONLINE');
-                        showToast("Seluruh baris peserta berhasil dihapus");
-                    } catch (_) {
-                        setConnectionStatus('OFFLINE');
-                        showToast("Gagal menghapus semua baris peserta", true);
-                    }
+        // Hapus Semua Baris Peserta - Permanen ke Firestore & Sinkronisasi ke Semua Sesi
+        const btnTriggerDeleteAllRows = document.getElementById('btnTriggerDeleteAllRowsFromModal');
+        if (btnTriggerDeleteAllRows) {
+            btnTriggerDeleteAllRows.onclick = () => {
+                if (isCurrentUserReadOnly()) {
+                    showToast("Mode Lihat Saja: fitur hapus semua baris dinonaktifkan", true);
+                    return;
                 }
-            });
-        });
+                if (!currentUser) {
+                    showToast("Menunggu koneksi server...", true);
+                    return;
+                }
+                if (participantsData.length === 0) {
+                    showToast("Belum ada baris peserta untuk dihapus", true);
+                    return;
+                }
+                closeManageChecksModal();
+                openConfirmPopup({
+                    title: 'Hapus Semua Baris Peserta?',
+                    message: `Seluruh (${participantsData.length}) baris peserta beserta data ceklis, TTD, dan penanda status pada ${getActiveLocationInfo().label} akan dihapus permanen dari database!`,
+                    confirmText: 'Ya, Hapus Semua Baris',
+                    confirmClass: 'bg-red-600 hover:bg-red-700 text-white',
+                    onConfirm: async () => {
+                        pushUndoSnapshot(`Hapus Semua Baris (${participantsData.length} Peserta)`);
+                        setConnectionStatus('SYNCING');
+                        try {
+                            if (isViewingArchiveMode && activeArchiveId) {
+                                participantsData = [];
+                                statusMarksMap = {};
+                                renderTable([]);
+                                await syncActiveArchiveSnapshotToFirestore();
+                                setConnectionStatus('ONLINE');
+                                showToast("Seluruh baris arsip berhasil dihapus permanen");
+                                return;
+                            }
+
+                            // Ambil langsung seluruh referensi dokumen dari Firestore agar tidak ada data tersisa
+                            const serverSnap = await getDocs(getParticipantsColRef());
+                            const docRefsToDelete = serverSnap.docs.map(d => d.ref);
+
+                            // Bersihkan state lokal segera
+                            participantsData = [];
+                            previousChecksSnapshot = {};
+                            statusMarksMap = {};
+                            portalSelectedParticipant = null;
+                            document.getElementById('portalParticipantCard')?.classList.add('hidden');
+                            document.getElementById('portalAllowanceResult')?.classList.add('hidden');
+                            renderTable([]);
+
+                            // Hapus seluruh dokumen dari server secara batch permanen
+                            if (docRefsToDelete.length > 0) {
+                                await commitChunkedOperations(docRefsToDelete, (batch, docRef) => {
+                                    batch.delete(docRef);
+                                });
+                            }
+
+                            // Hapus juga seluruh penanda statusMarks pada dokumen meta
+                            await setDoc(getMetaDocRef(), {
+                                statusMarks: {},
+                                updatedAt: Date.now(),
+                                updatedBy: getCurrentActorLabel()
+                            }, { merge: true });
+
+                            setConnectionStatus('ONLINE');
+                            showToast("Seluruh baris peserta berhasil dihapus permanen dari database");
+                        } catch (err) {
+                            console.error("Gagal menghapus semua baris peserta:", err);
+                            setConnectionStatus('OFFLINE');
+                            showToast("Gagal menghapus semua baris peserta", true);
+                        }
+                    }
+                });
+            };
+        }
 
         // =====================================================================
         // MODAL KELOLA ADMIN & PIN (POPOVER MENGAMBANG)
@@ -5793,7 +5828,6 @@
             const nextVal = !!checkboxEl.checked;
             const prevVal = !nextVal;
 
-            // Tanyakan konfirmasi saat kotak checkbox dicentang
             if (nextVal) {
                 checkboxEl.checked = prevVal;
                 const matchedDay = DAY_COLUMNS.find(col => col.slot1 === slotKey || col.slot2 === slotKey);
@@ -6004,8 +6038,6 @@
 
         // =====================================================================
         // TARIK DATA FINGERPRINT (.XLS / .XLSX / .CSV)
-        // Membaca sheet "Lap. Log Absen" pada Kolom K (index 10) sebagai Nama Peserta
-        // dan baris tepat di bawah nama sebagai Jam Absen untuk ceklis Pagi/Sore & Uang Jajan
         // =====================================================================
         const fingerprintFileInput = document.getElementById('fingerprintFileInput');
         document.getElementById('btnDrawerPullFingerprint')?.addEventListener('click', () => {
@@ -6020,15 +6052,10 @@
             }
         });
 
-        /**
-         * Mendeteksi pemetaan indeks kolom Excel terhadap hari Senin-Minggu (d1..d7)
-         * berdasarkan baris header tanggal (1..31 atau DD/MM) di 12 baris teratas sheet.
-         */
         function detectColumnDayMapping(rows2D, weekDates = []) {
             const colToDayKey = {};
             const dayNumToDayKey = {};
 
-            // Petakan tanggal dari periode aktif (Senin s/d Minggu) ke key d1..d7
             weekDates.forEach((wd, idx) => {
                 const dayNum = parseInt(String(wd.fullDateLabel || '').split('/')[0], 10);
                 if (!isNaN(dayNum) && DAY_COLUMNS[idx]) {
@@ -6036,7 +6063,6 @@
                 }
             });
 
-            // Cari baris header tanggal di 12 baris teratas sheet "Lap. Log Absen"
             let bestHeaderRowIdx = -1;
             let bestScore = 0;
 
@@ -6083,12 +6109,6 @@
             return colToDayKey;
         }
 
-        /**
-         * Mengonversi isi sel jam absen menjadi status centang sesi Pagi & Sore.
-         * - >= 2 jam (masuk & pulang) -> Pagi: true, Sore: true
-         * - 1 jam sebelum pukul 12:00 -> Pagi: true, Sore: false
-         * - 1 jam pukul 12:00 ke atas -> Pagi: false, Sore: true
-         */
         function parseAttendanceCellToSlots(cellVal) {
             if (typeof cellVal === 'number' && cellVal > 0 && cellVal < 1) {
                 const totalMinutes = Math.round(cellVal * 24 * 60);
@@ -6116,10 +6136,6 @@
             return { pagi: true, sore: false };
         }
 
-        /**
-         * Mengekstrak daftar nama peserta dari Kolom K (indeks 10)
-         * dan membaca baris tepat di bawah nama untuk menghitung kehadiran & slot ceklis.
-         */
         function extractFingerprintRecordsFromRows(rows2D, weekDates = []) {
             if (!Array.isArray(rows2D) || rows2D.length === 0) return [];
             const extracted = [];
@@ -6127,7 +6143,6 @@
             const colToDayKey = detectColumnDayMapping(rows2D, weekDates);
             const hasMappedHeader = Object.keys(colToDayKey).length > 0;
 
-            // Kolom K adalah indeks kolom ke-10 (A=0, B=1, ..., K=10)
             const COL_K_INDEX = 10;
 
             for (let r = 0; r < rows2D.length; r++) {
@@ -6144,7 +6159,6 @@
                     continue;
                 }
 
-                // Cek baris jam absen tepat di bawah baris nama
                 const nextRow = rows2D[r + 1] || [];
                 let filledAttendanceCols = 0;
                 const autoChecks = getEmptyChecksObject();
@@ -6168,7 +6182,6 @@
                     }
                 }
 
-                // Jika baris jam absen di bawahnya kosong, lewati nama tersebut
                 if (filledAttendanceCols === 0) continue;
 
                 autoChecks.fingerprintAllowanceCount = filledAttendanceCols;
@@ -6203,7 +6216,6 @@
                     const buffer = await file.arrayBuffer();
                     const workbook = XLSX.read(buffer, { type: 'array' });
 
-                    // Cari khusus sheet "Lap. Log Absen"
                     const exactLogAbsenSheet = workbook.SheetNames.find(
                         name => name.trim().toLowerCase() === 'lap. log absen'
                     );
@@ -6497,11 +6509,21 @@
             pushUndoSnapshot(`Hapus Peserta (${deletedParticipant ? deletedParticipant.name : 'Peserta'})`);
             closeDeleteModal();
             
-            // Hapus data secara lokal terlebih dahulu agar UI langsung bersih
             participantsData = participantsData.filter(p => p.id !== targetId);
             delete previousChecksSnapshot[targetId];
             delete statusMarksMap[targetId];
+            if (portalSelectedParticipant && portalSelectedParticipant.id === targetId) {
+                portalSelectedParticipant = null;
+                document.getElementById('portalParticipantCard')?.classList.add('hidden');
+                document.getElementById('portalAllowanceResult')?.classList.add('hidden');
+            }
             renderTable([]);
+
+            if (isViewingArchiveMode) {
+                await syncActiveArchiveSnapshotToFirestore();
+                showToast("Peserta & penanda statusnya berhasil dihapus dari arsip");
+                return;
+            }
 
             setConnectionStatus('SYNCING');
             try {
@@ -6514,7 +6536,7 @@
                     }).catch(() => {})
                 ]);
                 setConnectionStatus('ONLINE');
-                showToast("Peserta & penanda statusnya berhasil dihapus");
+                showToast("Peserta & penanda statusnya berhasil dihapus permanen");
             } catch (_) {
                 setConnectionStatus('OFFLINE');
                 showToast("Gagal menghapus peserta", true);
@@ -6552,54 +6574,6 @@
                 setConnectionStatus('OFFLINE');
                 showToast("Gagal mereset centang", true);
             }
-        });
-        document.getElementById('btnTriggerDeleteAllRowsFromModal')?.addEventListener('click', () => {
-            if (isCurrentUserReadOnly()) {
-                showToast("Mode Lihat Saja: fitur hapus semua baris dinonaktifkan", true);
-                return;
-            }
-            if (!currentUser || participantsData.length === 0) {
-                showToast("Belum ada baris peserta untuk dihapus", true);
-                return;
-            }
-            closeManageChecksModal();
-            openConfirmPopup({
-                title: 'Hapus Semua Baris Peserta?',
-                message: `Seluruh (${participantsData.length}) baris peserta beserta data ceklis dan TTD pada ${getActiveLocationInfo().label} akan dihapus permanen!`,
-                confirmText: 'Ya, Hapus Semua Baris',
-                confirmClass: 'bg-red-600 hover:bg-red-700 text-white',
-                onConfirm: async () => {
-                    pushUndoSnapshot(`Hapus Semua Baris (${participantsData.length} Peserta)`);
-                    setConnectionStatus('SYNCING');
-                    try {
-                        const targetListToDelete = [...participantsData];
-                        
-                        // Bersihkan data lokal terlebih dahulu
-                        participantsData = [];
-                        previousChecksSnapshot = {};
-                        statusMarksMap = {};
-                        renderTable([]);
-
-                        // Hapus dokumen secara permanen di database cloud
-                        await commitChunkedOperations(targetListToDelete, (batch, p) => {
-                            batch.delete(getParticipantDocRef(p.id));
-                        });
-
-                        // Bersihkan penanda meta status di database
-                        await setDoc(getMetaDocRef(), {
-                            statusMarks: {},
-                            updatedAt: Date.now(),
-                            updatedBy: getCurrentActorLabel()
-                        }, { merge: true });
-
-                        setConnectionStatus('ONLINE');
-                        showToast("Seluruh baris peserta berhasil dihapus secara permanen");
-                    } catch (_) {
-                        setConnectionStatus('OFFLINE');
-                        showToast("Gagal menghapus semua baris peserta", true);
-                    }
-                }
-            });
         });
 
         window.promptEditParticipant = function(id, currentName) {
@@ -7027,4 +7001,4 @@
         } catch (_) {}
     </script>
 </body>
-                                                                             </html>
+                        </html>
