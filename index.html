@@ -57,10 +57,14 @@
             position: sticky;
             bottom: 0;
             z-index: 25;
-            box-shadow: 0 -2px 5px -1px rgba(0, 0, 0, 0.12);
+            background-color: #e2e8f0;
+            box-shadow: 0 -2px 6px -1px rgba(15, 23, 42, 0.16);
         }
 
         .sticky-footer-row-1 {
+            position: sticky;
+            bottom: 29px;
+            z-index: 24;
             background-color: #e2e8f0;
         }
 
@@ -69,6 +73,9 @@
         }
 
         .sticky-footer-row-2 {
+            position: sticky;
+            bottom: 0;
+            z-index: 25;
             background-color: #fef3c7;
         }
 
@@ -1017,7 +1024,7 @@
                 </button>
             </div>
 
-            <div class="table-container bg-white border border-slate-300 rounded-lg shadow-2xs overflow-auto max-h-[calc(100vh-155px)] sm:max-h-[calc(100vh-140px)] flex-1 relative">
+            <div class="table-container bg-white border border-slate-300 rounded-lg shadow-2xs overflow-auto max-h-[calc(100dvh-190px)] sm:max-h-[calc(100dvh-145px)] flex-1 relative">
                 <table class="w-full border-collapse text-left select-none" id="checklistTable">
                     <thead id="tableHead">
                         <tr id="tableHeaderRow" class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider"></tr>
@@ -1033,7 +1040,7 @@
                             </td>
                         </tr>
                     </tbody>
-                    <tfoot id="tableFooter" class="bg-slate-100 border-t border-slate-400 font-bold text-[10px] sm:text-[11px] text-slate-800"></tfoot>
+                    <tfoot id="tableFooter" class="bg-slate-200 border-t-2 border-slate-400 font-bold text-[10px] sm:text-[11px] text-slate-900"></tfoot>
                 </table>
             </div>
         </main>
@@ -7222,4 +7229,4 @@
         } catch (_) {}
     </script>
 </body>
-                            </html>
+    </html>
